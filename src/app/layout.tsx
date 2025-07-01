@@ -5,7 +5,7 @@ import { Footer } from '@/components/Footer';
 import { Providers } from '@/components/Providers';
 
 export const metadata: Metadata = {
-  title: 'Ganganagar Homes Hub',
+  title: 'Ganganagar Property',
   description: 'Find your dream property in Ganganagar.',
 };
 
@@ -19,7 +19,7 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Lato:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased min-h-screen flex flex-col">
         <Providers>

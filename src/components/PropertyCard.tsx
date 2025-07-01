@@ -27,7 +27,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
     }
   };
   
-  const inquiryText = `Hello, I am interested in your property listed on Ganganagar Homes Hub: "${property.title}" (ID: ${property.id}). Please provide more details.`;
+  const inquiryText = `Hello, I am interested in your property listed on Ganganagar Property: "${property.title}" (ID: ${property.id}). Please provide more details.`;
   const whatsappUrl = `https://wa.me/919414876196?text=${encodeURIComponent(inquiryText)}`;
 
   return (
