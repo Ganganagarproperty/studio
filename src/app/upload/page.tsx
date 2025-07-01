@@ -11,15 +11,17 @@ export default function UploadPage() {
 
     if (!user) {
         return (
-            <div className="container py-24 text-center">
-                 <div className="flex justify-center mb-6">
-                    <Lock className="w-16 h-16 text-muted-foreground" />
-                 </div>
-                <h1 className="text-3xl font-bold font-headline mb-4">Access Denied</h1>
-                <p className="text-muted-foreground mb-6">You must be logged in to list a property.</p>
-                <LoginDialog>
-                    <Button size="lg">Login to Continue</Button>
-                </LoginDialog>
+            <div className="container py-24 flex justify-center items-center">
+                <div className="text-center py-20 px-10 bg-card rounded-lg flex flex-col items-center border border-dashed border-border max-w-2xl">
+                    <div className="p-4 bg-primary/10 rounded-full mb-6">
+                        <Lock className="w-12 h-12 text-primary" />
+                    </div>
+                    <h1 className="text-4xl font-bold font-headline mb-4">Access Denied</h1>
+                    <p className="text-muted-foreground mb-8">You must be logged in to list a new property on the platform.</p>
+                    <LoginDialog>
+                        <Button size="lg" className="rounded-full font-bold">Login to Continue</Button>
+                    </LoginDialog>
+                </div>
             </div>
         )
     }
@@ -27,7 +29,7 @@ export default function UploadPage() {
   return (
     <div className="container py-12">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl md:text-4xl font-bold font-headline mb-2">List Your Property</h1>
+        <h1 className="text-4xl font-bold font-headline mb-2">List Your Property</h1>
         <p className="text-muted-foreground mb-8">Fill in the details below to put your property on the market.</p>
         <UploadForm />
       </div>

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
 import { LoginDialog } from './LoginDialog';
-import { Home, LogOut, Heart, Upload, UserCircle } from 'lucide-react';
+import { Building2, LogOut, Heart, Upload, UserCircle } from 'lucide-react';
 
 export function Header() {
   const { user, logout } = useAppStore();
@@ -14,16 +14,16 @@ export function Header() {
     { href: '/#for-sale', label: 'For Sale' },
     { href: '/#for-rent', label: 'For Rent' },
     { href: '/favourites', label: 'Favourites', icon: <Heart className="md:hidden h-5 w-5" /> },
-    { href: '/upload', label: 'Upload Property', icon: <Upload className="md:hidden h-5 w-5" /> },
+    { href: '/upload', label: 'List Property', icon: <Upload className="md:hidden h-5 w-5" /> },
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center">
+    <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-20 items-center">
         <div className="mr-4 flex">
           <Link href="/" className="mr-6 flex items-center space-x-2">
-            <Home className="h-6 w-6 text-primary" />
-            <span className="hidden font-bold sm:inline-block font-headline text-lg">
+            <Building2 className="h-8 w-8 text-primary" />
+            <span className="hidden font-bold sm:inline-block font-headline text-xl">
               Ganganagar Property
             </span>
           </Link>
@@ -52,27 +52,21 @@ export function Header() {
                     Favourites
                 </Link>
             </Button>
-            <Button variant="outline" asChild>
+            <Button variant="outline" asChild className="rounded-full font-semibold">
                 <Link href="/upload">
-                    <Upload className="mr-2 h-4 w-4"/>
-                    Upload
+                    List Property
                 </Link>
             </Button>
            </div>
           {user ? (
             <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <UserCircle className="h-6 w-6 text-muted-foreground" />
-                <span className="text-sm font-medium hidden sm:block">{user.phone}</span>
-              </div>
               <Button onClick={logout} size="sm" variant="ghost">
-                <LogOut className="mr-2 h-4 w-4" />
-                Logout
+                <LogOut className="h-4 w-4" />
               </Button>
             </div>
           ) : (
             <LoginDialog>
-              <Button>Login</Button>
+              <Button className="rounded-full font-bold">Login / Sign Up</Button>
             </LoginDialog>
           )}
         </div>
