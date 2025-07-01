@@ -1,5 +1,5 @@
-# Firebase Studio
+# Ganganagar Homes Hub
 
-This is a NextJS starter in Firebase Studio.
+This is a Next.js application for Ganganagar Homes Hub, a modern, responsive real estate web application designed to simplify property discovery and listing in Ganganagar.
 
-To get started, take a look at src/app/page.tsx.
+Built with Next.js, Firebase, and Tailwind CSS.
