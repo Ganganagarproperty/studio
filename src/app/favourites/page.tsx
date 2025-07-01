@@ -6,10 +6,9 @@ import { Heart } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Property } from '@/lib/types';
-import { properties as staticProperties } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const PropertyCardSkeleton = () => (
@@ -36,20 +35,18 @@ export default function FavouritesPage() {
 
   useEffect(() => {
     const fetchProperties = async () => {
+      setLoading(true);
       try {
-        const querySnapshot = await getDocs(collection(db, "properties"));
+        const propertiesQuery = query(collection(db, "properties"), orderBy("createdAt", "desc"));
+        const querySnapshot = await getDocs(propertiesQuery);
         const dbProperties: Property[] = querySnapshot.docs.map(doc => {
             const data = doc.data();
             return { id: doc.id, ...data } as Property;
         });
-        
-        const combined = [...dbProperties, ...staticProperties];
-        const uniqueProperties = combined.filter((v,i,a)=>a.findIndex(t=>(t.id === v.id))===i);
-
-        setAllProperties(uniqueProperties);
+        setAllProperties(dbProperties);
       } catch (error) {
         console.error("Error fetching properties:", error);
-        setAllProperties(staticProperties);
+        setAllProperties([]); // Set to empty array on error
       } finally {
         setLoading(false);
       }

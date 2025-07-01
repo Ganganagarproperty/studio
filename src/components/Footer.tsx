@@ -21,8 +21,8 @@ export function Footer() {
             <h3 className="font-headline font-bold text-lg mb-4">Quick Links</h3>
             <ul className="space-y-2">
               <li><Link href="/" className="text-muted-foreground hover:text-primary transition-colors">Home</Link></li>
-              <li><Link href="/#for-sale" className="text-muted-foreground hover:text-primary transition-colors">For Sale</Link></li>
-              <li><Link href="/#for-rent" className="text-muted-foreground hover:text-primary transition-colors">For Rent</Link></li>
+              <li><Link href="/#listings" className="text-muted-foreground hover:text-primary transition-colors">Listings</Link></li>
+              <li><Link href="/upload" className="text-muted-foreground hover:text-primary transition-colors">List a Property</Link></li>
               <li><Link href="/favourites" className="text-muted-foreground hover:text-primary transition-colors">My Favourites</Link></li>
             </ul>
           </div>

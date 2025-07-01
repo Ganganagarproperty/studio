@@ -1,18 +1,18 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
+import { onAuthStateChanged, signOut, type User as FirebaseUser } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
-// NOTE: This is a mock user object. In a real implementation with Firebase Auth,
-// this would be the Firebase User object, which includes a `uid`.
+// NOTE: This is a simplified user object.
 type User = { 
-  phone: string;
-  uid: string; // Add UID for associating data with a user
+  phone: string | null;
+  uid: string; 
 };
 
 type AppState = {
   // Auth
   user: User | null;
-  login: (phone: string) => void;
   logout: () => void;
   
   // Favourites
@@ -30,32 +30,33 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem('user');
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser: FirebaseUser | null) => {
+      if (firebaseUser) {
+        setUser({
+          uid: firebaseUser.uid,
+          phone: firebaseUser.phoneNumber
+        });
+      } else {
+        setUser(null);
       }
+      setIsMounted(true);
+    });
+    
+    try {
       const storedFavourites = localStorage.getItem('favourites');
       if (storedFavourites) {
         setFavourites(JSON.parse(storedFavourites));
       }
     } catch (error) {
-      console.error("Failed to parse from localStorage", error);
+      console.error("Failed to parse favourites from localStorage", error);
     }
-    setIsMounted(true);
-  }, []);
 
-  const login = useCallback((phone: string) => {
-    // In a real Firebase Auth implementation, you would get the user object
-    // from the auth result, which contains the actual UID.
-    const newUser = { phone, uid: `mock-uid-for-${phone}` };
-    setUser(newUser);
-    localStorage.setItem('user', JSON.stringify(newUser));
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
   }, []);
 
   const logout = useCallback(() => {
-    setUser(null);
-    localStorage.removeItem('user');
+    signOut(auth);
   }, []);
 
   const addFavourite = useCallback((id: string) => {
@@ -79,14 +80,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [favourites]);
 
   if (!isMounted) {
-    // You can render a loading skeleton here to avoid layout shift
+    // Render a skeleton or null while auth state is being determined
     return null;
   }
 
   return React.createElement(
     AppContext.Provider,
     {
-      value: { user, login, logout, favourites, addFavourite, removeFavourite, isFavourite }
+      value: { user, logout, favourites, addFavourite, removeFavourite, isFavourite }
     },
     children
   );

@@ -5,14 +5,21 @@ import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
 import { LoginDialog } from './LoginDialog';
 import { Building2, LogOut, Heart, Upload, UserCircle } from 'lucide-react';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+  } from "@/components/ui/dropdown-menu"
 
 export function Header() {
   const { user, logout } = useAppStore();
 
   const navLinks = [
     { href: '/', label: 'Home' },
-    { href: '/#for-sale', label: 'For Sale' },
-    { href: '/#for-rent', label: 'For Rent' },
+    { href: '/#listings', label: 'Listings' },
     { href: '/favourites', label: 'Favourites', icon: <Heart className="md:hidden h-5 w-5" /> },
     { href: '/upload', label: 'List Property', icon: <Upload className="md:hidden h-5 w-5" /> },
   ];
@@ -28,7 +35,7 @@ export function Header() {
             </span>
           </Link>
           <nav className="hidden items-center space-x-6 text-sm font-medium md:flex">
-            {navLinks.slice(0, 3).map(link => (
+            {navLinks.slice(0, 2).map(link => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -59,11 +66,25 @@ export function Header() {
             </Button>
            </div>
           {user ? (
-            <div className="flex items-center gap-4">
-              <Button onClick={logout} size="sm" variant="ghost">
-                <LogOut className="h-4 w-4" />
-              </Button>
-            </div>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="secondary" size="icon" className="rounded-full">
+                        <UserCircle className="h-6 w-6" />
+                        <span className="sr-only">Toggle user menu</span>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem disabled>
+                       {user.phone || 'Profile'}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={logout}>
+                        <LogOut className="mr-2 h-4 w-4" />
+                        <span>Logout</span>
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
           ) : (
             <LoginDialog>
               <Button className="rounded-full font-bold">Login / Sign Up</Button>

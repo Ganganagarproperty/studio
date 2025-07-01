@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { properties as staticProperties } from '@/lib/data';
 import { PropertyCard } from '@/components/PropertyCard';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -16,7 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MoveRight, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { db } from '@/lib/firebase';
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import type { Property } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -43,38 +42,24 @@ export default function Home() {
 
   useEffect(() => {
     const fetchProperties = async () => {
+      setLoading(true);
       try {
         const propertiesCollection = collection(db, 'properties');
-        const querySnapshot = await getDocs(propertiesCollection);
+        const q = query(propertiesCollection, orderBy('createdAt', 'desc'));
+        const querySnapshot = await getDocs(q);
         
         const dbProperties: Property[] = querySnapshot.docs.map(doc => {
           const data = doc.data();
           return {
             id: doc.id,
-            title: data.title,
-            type: data.type,
-            propertyType: data.propertyType,
-            price: data.price,
-            address: data.address,
-            bedrooms: data.bedrooms,
-            bathrooms: data.bathrooms,
-            area: data.area,
-            images: data.images,
-            features: data.features,
-            isHotDeal: data.isHotDeal || false,
-            createdAt: data.createdAt,
+            ...data
           } as Property;
         });
         
-        dbProperties.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
-
-        const combined = [...dbProperties, ...staticProperties];
-        const uniqueProperties = combined.filter((v,i,a)=>a.findIndex(t=>(t.id === v.id))===i);
-
-        setAllProperties(uniqueProperties);
+        setAllProperties(dbProperties);
       } catch (error) {
         console.error("Error fetching properties:", error);
-        setAllProperties(staticProperties);
+        setAllProperties([]); // Fallback to empty array on error
       } finally {
         setLoading(false);
       }
