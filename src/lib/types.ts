@@ -11,4 +11,5 @@ export type Property = {
   images: string[];
   features: string[];
   isHotDeal?: boolean;
+  createdAt?: string;
 };
