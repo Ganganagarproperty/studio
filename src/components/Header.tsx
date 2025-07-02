@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
-import { LoginDialog } from './LoginDialog';
 import { Building2, LogOut, Heart, Upload, UserCircle } from 'lucide-react';
 import {
     DropdownMenu,
@@ -13,6 +12,12 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu"
+import dynamic from 'next/dynamic';
+
+const LoginDialog = dynamic(() => import('@/components/LoginDialog').then((mod) => mod.LoginDialog), {
+  ssr: false,
+  loading: () => <Button className="rounded-full font-bold" disabled>Loading...</Button>
+});
 
 export function Header() {
   const { user, logout } = useAppStore();

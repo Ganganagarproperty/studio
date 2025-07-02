@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from 'next/image';
@@ -13,9 +12,10 @@ import Link from 'next/link';
 interface PropertyCardProps {
   property: Property;
   aspectRatio?: string;
+  priority?: boolean;
 }
 
-export function PropertyCard({ property, aspectRatio = 'aspect-video' }: PropertyCardProps) {
+export function PropertyCard({ property, aspectRatio = 'aspect-video', priority = false }: PropertyCardProps) {
   const { isFavourite, addFavourite, removeFavourite } = useAppStore();
   const isFav = isFavourite(property.id);
 
@@ -46,6 +46,7 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video' }: Propert
             src={property.images[0]}
             alt={property.title}
             fill
+            priority={priority}
             className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
             data-ai-hint="house exterior"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"

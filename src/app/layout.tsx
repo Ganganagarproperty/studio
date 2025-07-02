@@ -3,11 +3,25 @@ import './globals.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Providers } from '@/components/Providers';
+import { Inter, Playfair_Display } from 'next/font/google';
 
 export const metadata: Metadata = {
   title: 'Ganganagar Property',
   description: 'Find your dream property in Ganganagar.',
 };
+
+const inter = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-inter',
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ['latin'],
+  display: 'swap',
+  weight: ['700', '900'],
+  variable: '--font-playfair-display',
+});
 
 export default function RootLayout({
   children,
@@ -15,12 +29,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="en" className={`${inter.variable} ${playfairDisplay.variable} dark`} suppressHydrationWarning>
+      <head />
       <body className="font-body antialiased min-h-screen flex flex-col">
         <Providers>
           <Header />
