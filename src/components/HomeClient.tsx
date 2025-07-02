@@ -13,15 +13,16 @@ import {
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MoveRight, Search } from 'lucide-react';
+import { MoveRight, Search, DatabaseZap, Info } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import type { Property } from '@/lib/types';
 
 interface HomeClientProps {
   initialProperties: Property[];
+  source: 'firestore' | 'sample';
 }
 
-export function HomeClient({ initialProperties }: HomeClientProps) {
+export function HomeClient({ initialProperties, source }: HomeClientProps) {
   const [allProperties, setAllProperties] = useState<Property[]>(initialProperties);
   const [searchQuery, setSearchQuery] = useState('');
   const plugin = useRef(
@@ -116,9 +117,22 @@ export function HomeClient({ initialProperties }: HomeClientProps) {
 
       <section id="listings" className="py-20 bg-background">
         <div className="container mx-auto">
-            <h2 className="text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
+            <h2 className="text-4xl font-bold font-headline mb-4 relative text-center after:content-[''] after:absolute after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
             Explore <span className="text-primary">Properties</span>
             </h2>
+            <div className="text-center mb-12 mt-8">
+              {source === 'firestore' ? (
+                <div className="inline-flex items-center gap-2 rounded-full bg-green-500/10 px-4 py-2 text-sm font-medium text-green-400 border border-green-500/20">
+                  <DatabaseZap className="h-4 w-4" />
+                  <span>Live data from Firestore</span>
+                </div>
+              ) : (
+                <div className="inline-flex items-center gap-2 rounded-full bg-amber-500/10 px-4 py-2 text-sm font-medium text-amber-400 border border-amber-500/20">
+                  <Info className="h-4 w-4" />
+                  <span>Displaying sample data. Add a property to see live data.</span>
+                </div>
+              )}
+            </div>
           <Tabs defaultValue="for-sale" className="w-full">
             <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 h-12 rounded-full">
               <TabsTrigger value="for-sale" className="text-base rounded-full">For Sale ({forSale.length})</TabsTrigger>

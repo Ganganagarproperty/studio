@@ -4,7 +4,12 @@ import { db } from '@/lib/firebase';
 import type { Property } from '@/lib/types';
 import { properties as sampleProperties } from '@/lib/data';
 
-async function getProperties(): Promise<Property[]> {
+interface GetPropertiesResult {
+  properties: Property[];
+  source: 'firestore' | 'sample';
+}
+
+async function getProperties(): Promise<GetPropertiesResult> {
   try {
     const propertiesCollection = collection(db, 'properties');
     const q = query(propertiesCollection, orderBy('createdAt', 'desc'));
@@ -36,19 +41,19 @@ async function getProperties(): Promise<Property[]> {
           createdAt: serializedCreatedAt,
         } as Property;
       });
-      return dbProperties;
+      return { properties: dbProperties, source: 'firestore' };
     } else {
       // Fallback to sample data if Firestore is empty to ensure the page renders
-      return sampleProperties;
+      return { properties: sampleProperties, source: 'sample' };
     }
   } catch (error) {
     console.error("Error fetching properties on server, falling back to sample data:", error);
     // In case of an error (e.g., permissions), fall back to sample data
-    return sampleProperties;
+    return { properties: sampleProperties, source: 'sample' };
   }
 }
 
 export default async function Home() {
-  const initialProperties = await getProperties();
-  return <HomeClient initialProperties={initialProperties} />;
+  const { properties, source } = await getProperties();
+  return <HomeClient initialProperties={properties} source={source} />;
 }
