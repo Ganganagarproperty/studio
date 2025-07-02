@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { PropertyCard } from '@/components/PropertyCard';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -16,12 +16,67 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MoveRight, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import type { Property } from '@/lib/types';
+import { db } from '@/lib/firebase';
+import { collection, getDocs, query, orderBy } from 'firebase/firestore';
+import { properties as sampleProperties } from '@/lib/data';
+import { Skeleton } from './ui/skeleton';
 
-export function HomeClient({ allProperties }: { allProperties: Property[] }) {
+const PropertyCardSkeleton = () => (
+    <div className="space-y-2 rounded-lg border bg-card p-1">
+      <Skeleton className="w-full aspect-video" />
+      <div className="p-4 space-y-3">
+        <Skeleton className="h-6 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="h-8 w-1/3" />
+        <div className="flex justify-between border-t pt-3 mt-3">
+          <Skeleton className="h-5 w-1/4" />
+          <Skeleton className="h-5 w-1/4" />
+          <Skeleton className="h-5 w-1/4" />
+        </div>
+        <Skeleton className="h-10 w-full pt-4" />
+      </div>
+    </div>
+);
+
+export function HomeClient() {
+  const [allProperties, setAllProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const plugin = useRef(
     Autoplay({ delay: 5000, stopOnInteraction: true })
   );
+
+  useEffect(() => {
+    const fetchProperties = async () => {
+      setLoading(true);
+      try {
+        const propertiesCollection = collection(db, 'properties');
+        const q = query(propertiesCollection, orderBy('createdAt', 'desc'));
+        const querySnapshot = await getDocs(q);
+        
+        const dbProperties: Property[] = querySnapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            ...data
+          } as Property;
+        });
+        
+        if (dbProperties.length > 0) {
+          setAllProperties(dbProperties);
+        } else {
+          setAllProperties(sampleProperties);
+        }
+      } catch (error) {
+        console.error("Error fetching properties, falling back to sample data:", error);
+        setAllProperties(sampleProperties);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchProperties();
+  }, []);
 
   const filteredProperties = useMemo(() => {
     const query = searchQuery.toLowerCase();
@@ -46,6 +101,36 @@ export function HomeClient({ allProperties }: { allProperties: Property[] }) {
      </div>
    ) : <p className="text-center mt-12 text-muted-foreground text-lg">No properties found.</p>
  );
+
+ if (loading) {
+    return (
+        <div className="flex flex-col">
+            <section className="relative w-full bg-card overflow-hidden">
+                <div className="container mx-auto px-0 sm:px-4 relative z-10 py-6">
+                    <div className="text-center mb-6 px-4">
+                        <Skeleton className="h-10 w-3/4 mx-auto" />
+                        <Skeleton className="h-5 w-1/2 mx-auto mt-4" />
+                    </div>
+                    <div className="w-full max-w-6xl mx-auto p-1">
+                        <Skeleton className="w-full aspect-[2.5/1] rounded-lg" />
+                    </div>
+                    <div className="mt-6 mx-auto max-w-3xl w-full">
+                         <Skeleton className="h-16 w-full rounded-full" />
+                    </div>
+                </div>
+            </section>
+            <section id="listings" className="py-20 bg-background">
+                <div className="container mx-auto">
+                    <Skeleton className="h-10 w-1/3 mx-auto mb-12" />
+                    <Skeleton className="h-12 w-full max-w-md mx-auto rounded-full mb-12" />
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mt-12">
+                        {[...Array(8)].map((_, i) => <PropertyCardSkeleton key={i} />)}
+                    </div>
+                </div>
+            </section>
+        </div>
+    )
+ }
 
   return (
     <div className="flex flex-col">

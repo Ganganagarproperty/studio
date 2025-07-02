@@ -1,3 +1,4 @@
+'use client';
 
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -10,37 +11,108 @@ import { BedDouble, Bath, Maximize, CheckCircle, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { useEffect, useState } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
-async function getProperty(id: string): Promise<Property | null> {
-    const docRef = doc(db, 'properties', id);
-    const docSnap = await getDoc(docRef);
+const PropertyDetailsSkeleton = () => {
+    return (
+        <div className="bg-background">
+            <div className="container py-12 md:py-20">
+                <div className="grid md:grid-cols-5 gap-8 lg:gap-12">
+                    <div className="md:col-span-3">
+                        <Skeleton className="w-full aspect-video rounded-lg" />
+                    </div>
+                    <div className="md:col-span-2">
+                         <Card className="h-full flex flex-col p-6 space-y-6">
+                            <div className='space-y-3'>
+                                <Skeleton className="h-5 w-1/4" />
+                                <Skeleton className="h-8 w-3/4" />
+                                <Skeleton className="h-5 w-1/2" />
+                            </div>
+                            <Skeleton className="h-10 w-1/3 mt-4" />
+                            <Separator />
+                            <div className="grid grid-cols-3 gap-4 text-center">
+                                <Skeleton className="h-20 w-full rounded-md" />
+                                <Skeleton className="h-20 w-full rounded-md" />
+                                <Skeleton className="h-20 w-full rounded-md" />
+                            </div>
+                            <div className="mt-auto pt-4">
+                               <Skeleton className="h-12 w-full rounded-full" />
+                            </div>
+                        </Card>
+                    </div>
+                </div>
+                <div className="grid md:grid-cols-5 gap-8 lg:gap-12 mt-12">
+                     <div className="md:col-span-3">
+                        <Card className="p-6 space-y-4">
+                            <Skeleton className="h-8 w-1/2" />
+                            <Skeleton className="h-5 w-full" />
+                            <Skeleton className="h-5 w-full" />
+                            <Skeleton className="h-5 w-4/5" />
+                        </Card>
+                    </div>
+                    <div className="md:col-span-2">
+                        <Card className="p-6 space-y-4">
+                            <Skeleton className="h-8 w-1/2" />
+                            <Skeleton className="h-5 w-full" />
+                            <Skeleton className="h-5 w-full" />
+                            <Skeleton className="h-5 w-4/5" />
+                        </Card>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
 
-    if (docSnap.exists()) {
-        const data = docSnap.data();
-        return { 
-            id: docSnap.id,
-            // Ensure all fields from the Property type are mapped
-            title: data.title || '',
-            type: data.type || 'sale',
-            propertyType: data.propertyType || '',
-            description: data.description || '',
-            price: data.price || 0,
-            address: data.address || '',
-            bedrooms: data.bedrooms || 0,
-            bathrooms: data.bathrooms || 0,
-            area: data.area || 0,
-            images: data.images || [],
-            features: data.features || [],
-            isHotDeal: data.isHotDeal || false,
-            createdAt: data.createdAt || '',
-        } as Property;
-    } else {
-        return null;
+export default function PropertyDetailsPage({ params }: { params: { id: string } }) {
+    const [property, setProperty] = useState<Property | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        async function getProperty(id: string) {
+            setLoading(true);
+            try {
+                const docRef = doc(db, 'properties', id);
+                const docSnap = await getDoc(docRef);
+    
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    setProperty({ 
+                        id: docSnap.id,
+                        title: data.title || '',
+                        type: data.type || 'sale',
+                        propertyType: data.propertyType || '',
+                        description: data.description || '',
+                        price: data.price || 0,
+                        address: data.address || '',
+                        bedrooms: data.bedrooms || 0,
+                        bathrooms: data.bathrooms || 0,
+                        area: data.area || 0,
+                        images: data.images || [],
+                        features: data.features || [],
+                        isHotDeal: data.isHotDeal || false,
+                        createdAt: data.createdAt || '',
+                    } as Property);
+                } else {
+                    setProperty(null);
+                }
+            } catch (error) {
+                console.error("Error fetching property details:", error);
+                setProperty(null);
+            } finally {
+                setLoading(false);
+            }
+        }
+    
+        if (params.id) {
+            getProperty(params.id);
+        }
+    }, [params.id]);
+    
+    if (loading) {
+        return <PropertyDetailsSkeleton />;
     }
-}
-
-export default async function PropertyDetailsPage({ params }: { params: { id: string } }) {
-    const property = await getProperty(params.id);
 
     if (!property) {
         notFound();
