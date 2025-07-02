@@ -8,9 +8,7 @@ import * as admin from 'firebase-admin';
 // to point to your service account JSON key file.
 
 if (!admin.apps.length) {
-    admin.initializeApp({
-        storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
-    });
+    admin.initializeApp();
 }
 
 const adminDb = admin.firestore();
