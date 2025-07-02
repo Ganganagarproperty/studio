@@ -23,7 +23,7 @@ import { properties as sampleProperties } from '@/lib/data';
 
 const PropertyCardSkeleton = () => (
   <div className="space-y-2 rounded-lg border bg-card p-1">
-    <Skeleton className="w-full aspect-[4/3]" />
+    <Skeleton className="w-full aspect-video" />
     <div className="p-4 space-y-3">
       <Skeleton className="h-6 w-3/4" />
       <Skeleton className="h-4 w-1/2" />
@@ -104,12 +104,12 @@ export default function Home() {
   return (
     <div className="flex flex-col">
       <section className="relative w-full bg-card overflow-hidden">
-         <div className="container mx-auto px-0 sm:px-4 relative z-10 py-12 md:py-20">
-          <div className="text-center mb-12 px-4">
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-headline text-foreground">
+         <div className="container mx-auto px-0 sm:px-4 relative z-10 py-8">
+          <div className="text-center mb-8 px-4">
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold font-headline text-foreground">
                 Welcome to <span className="text-primary">Ganganagar Property</span>
               </h1>
-              <p className="mt-4 text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
+              <p className="mt-3 text-base md:text-lg text-muted-foreground max-w-3xl mx-auto">
                 Discover your dream property in the heart of Ganganagar. Your next home is just a click away.
               </p>
           </div>
@@ -146,7 +146,7 @@ export default function Home() {
              </div>
           )}
 
-          <div className="mt-12 mx-auto max-w-3xl w-full">
+          <div className="mt-8 mx-auto max-w-3xl w-full">
             <div className="relative">
                 <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-6 w-6 text-muted-foreground" />
                 <Input

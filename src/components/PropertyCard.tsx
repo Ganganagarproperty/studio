@@ -31,7 +31,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
 
   return (
     <div className="group relative block w-full overflow-hidden rounded-lg bg-card shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-accent/20 hover:shadow-2xl">
-      <div className="relative block w-full aspect-[4/3] overflow-hidden">
+      <div className="relative block w-full aspect-video overflow-hidden">
         <Image
           src={property.images[0]}
           alt={property.title}
