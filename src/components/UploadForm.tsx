@@ -152,33 +152,24 @@ export function UploadForm() {
         toast({ variant: "destructive", title: "Authentication Error", description: "You must be logged in to submit a property." });
         return;
     }
-    
-    // Note: The prompt mentions a limit of 3 listings per user.
-    // In a real application, you would query Firestore here to check the user's current listing count
-    // before proceeding with the upload.
 
     setIsSubmitting(true);
     try {
-        // 1. Upload images to Firebase Storage
         const imageUrls = await Promise.all(
             data.images.map(async (image) => {
                 const storageRef = ref(storage, `properties/${user.uid}/${Date.now()}-${image.name}`);
                 await uploadBytes(storageRef, image);
-                // The prompt mentions auto-conversion to WebP. This would typically be handled
-                // by a Firebase Extension like "Resize Images" which can also convert formats.
-                // For now, we'll just use the uploaded image URL.
                 return await getDownloadURL(storageRef);
             })
         );
         
-        // 2. Save property data to Firestore
         const featuresArray = data.keyFeatures.split(',').map(f => f.trim());
         const { images, keyFeatures, ...restOfData } = data;
 
         await addDoc(collection(db, "properties"), {
             ...restOfData,
             images: imageUrls,
-            features: featuresArray, // Store features as an array
+            features: featuresArray,
             userId: user.uid,
             createdAt: new Date().toISOString(),
         });
@@ -190,14 +181,27 @@ export function UploadForm() {
         
         form.reset();
         setImagePreviews([]);
-        router.push('/'); // Redirect to home after successful submission
+        router.push('/');
 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Submission error:", error);
+        let errorMessage = "An unknown error occurred. Please try again.";
+        if (error.code) {
+            switch (error.code) {
+                case 'storage/unauthorized':
+                    errorMessage = "You don't have permission to upload images. Please check your Storage security rules in the Firebase console.";
+                    break;
+                case 'permission-denied':
+                    errorMessage = "You don't have permission to save data. Please check your Firestore security rules in the Firebase console.";
+                    break;
+                default:
+                    errorMessage = error.message;
+            }
+        }
         toast({
             variant: "destructive",
             title: "Submission Failed",
-            description: "There was an error submitting your property. Please check your Firebase setup and try again.",
+            description: errorMessage,
         });
     } finally {
         setIsSubmitting(false);
@@ -214,28 +218,26 @@ export function UploadForm() {
             <FormItem>
               <FormLabel>Property Images</FormLabel>
               <FormControl>
-                <div>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {imagePreviews.map((src, index) => (
-                      <div key={index} className="relative group">
-                        <Image src={src} alt={`Preview ${index + 1}`} width={200} height={200} className="rounded-md object-cover aspect-square w-full" />
-                        <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeImage(index, field.onChange)}>
-                          <Trash2 className="h-4 w-4" />
-                          <span className="sr-only">Remove image</span>
-                        </Button>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {imagePreviews.map((src, index) => (
+                    <div key={index} className="relative group">
+                      <Image src={src} alt={`Preview ${index + 1}`} width={200} height={200} className="rounded-md object-cover aspect-square w-full" />
+                      <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeImage(index, field.onChange)}>
+                        <Trash2 className="h-4 w-4" />
+                        <span className="sr-only">Remove image</span>
+                      </Button>
+                    </div>
+                  ))}
+                  {imagePreviews.length < MAX_IMAGES && (
+                    <label className="flex flex-col items-center justify-center w-full h-full aspect-square rounded-md border-2 border-dashed border-muted-foreground/50 cursor-pointer hover:bg-muted/50 transition-colors">
+                      <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center">
+                        <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
+                        <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                        <p className="text-xs text-muted-foreground">PNG, JPG, WebP (Max {MAX_IMAGES})</p>
                       </div>
-                    ))}
-                    {imagePreviews.length < MAX_IMAGES && (
-                      <label className="flex flex-col items-center justify-center w-full h-full aspect-square rounded-md border-2 border-dashed border-muted-foreground/50 cursor-pointer hover:bg-muted/50 transition-colors">
-                        <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center">
-                          <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
-                          <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
-                          <p className="text-xs text-muted-foreground">PNG, JPG, WebP (Max {MAX_IMAGES})</p>
-                        </div>
-                        <input type="file" className="hidden" multiple accept="image/png, image/jpeg, image/webp" onChange={(e) => handleImageChange(e, field.onChange)} />
-                      </label>
-                    )}
-                  </div>
+                      <input type="file" className="hidden" multiple accept="image/png, image/jpeg, image/webp" onChange={(e) => handleImageChange(e, field.onChange)} />
+                    </label>
+                  )}
                 </div>
               </FormControl>
               <FormDescription>Upload up to {MAX_IMAGES} images. The first image will be the main one.</FormDescription>

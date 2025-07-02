@@ -1,0 +1,11 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow anyone to read images from the properties folder
+    match /properties/{userId}/{imageId} {
+      allow read: if true;
+      // Only allow authenticated users to write images, and only into their own user folder
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
