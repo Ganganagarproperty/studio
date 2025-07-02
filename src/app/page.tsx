@@ -82,6 +82,16 @@ export default function Home() {
   const forSale = filteredProperties.filter(p => p.type === 'sale');
   const forRent = filteredProperties.filter(p => p.type === 'rent');
 
+  const renderProperties = (properties: Property[]) => (
+    properties.length > 0 ? (
+     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mt-12">
+       {properties.slice(0, 8).map((property) => (
+         <PropertyCard key={property.id} property={property} />
+       ))}
+     </div>
+   ) : <p className="text-center mt-12 text-muted-foreground text-lg">No properties match your search.</p>
+ );
+
   return (
     <div className="flex flex-col">
       <section className="relative py-24 md:py-40 bg-card overflow-hidden">
@@ -154,16 +164,6 @@ export default function Home() {
                 <TabsTrigger value="for-rent" className="text-base rounded-full">For Rent ({forRent.length})</TabsTrigger>
               </TabsList>
               
-              const renderProperties = (properties: Property[]) => (
-                 properties.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mt-12">
-                    {properties.slice(0, 8).map((property) => (
-                      <PropertyCard key={property.id} property={property} />
-                    ))}
-                  </div>
-                ) : <p className="text-center mt-12 text-muted-foreground text-lg">No properties match your search.</p>
-              );
-
               <TabsContent value="for-sale" id="for-sale">
                 {renderProperties(forSale)}
               </TabsContent>
