@@ -60,11 +60,15 @@ export function UploadForm() {
   const form = useForm<UploadFormValues>({
     resolver: zodResolver(uploadFormSchema),
     defaultValues: {
+      type: "sale",
+      propertyType: "",
       title: "",
       description: "",
+      price: 0,
       address: "",
       bedrooms: 0,
       bathrooms: 0,
+      area: 0,
       keyFeatures: "",
       images: [],
       isHotDeal: false,
