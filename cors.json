@@ -1,10 +1,6 @@
 [
   {
-    "origin": [
-      "https://6000-firebase-studio-1751395294174.cluster-w5vd22whf5gmav2vgkomwtc4go.cloudworkstations.dev",
-      "http://localhost:9002",
-      "http://localhost:3000"
-    ],
+    "origin": ["*"],
     "method": [
       "GET",
       "POST",
