@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { PropertyCard } from '@/components/PropertyCard';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -11,6 +11,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import Autoplay from "embla-carousel-autoplay";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MoveRight, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -39,6 +40,9 @@ export default function Home() {
   const [allProperties, setAllProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  const plugin = useRef(
+    Autoplay({ delay: 5000, stopOnInteraction: true })
+  );
 
   useEffect(() => {
     const fetchProperties = async () => {
@@ -94,37 +98,47 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
-      <section className="relative py-20 bg-card overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-t from-background to-card opacity-70"></div>
-         <div className="container mx-auto relative z-10">
-          <h2 className="text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
-            Today's<span className="text-primary"> Hot Deals</span>
-          </h2>
+      <section className="relative w-full bg-card overflow-hidden">
+         <div className="container mx-auto px-0 sm:px-4 relative z-10 py-12 md:py-20">
+          <div className="text-center mb-12 px-4">
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-headline text-foreground">
+                Welcome to <span className="text-primary">Ganganagar Property</span>
+              </h1>
+              <p className="mt-4 text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
+                Discover your dream property in the heart of Ganganagar. Your next home is just a click away.
+              </p>
+          </div>
           
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                {[...Array(4)].map((_, i) => <PropertyCardSkeleton key={i} />)}
-            </div>
+            <div className="w-full aspect-video bg-muted rounded-lg animate-pulse" />
           ) : hotDeals.length > 0 ? (
             <Carousel
+              plugins={[plugin.current]}
               opts={{
                 align: "start",
-                loop: hotDeals.length > 3,
+                loop: true,
               }}
-              className="w-full"
+              className="w-full max-w-6xl mx-auto"
+              onMouseEnter={plugin.current.stop}
+              onMouseLeave={plugin.current.reset}
             >
-              <CarouselContent className="-ml-4">
+              <CarouselContent>
                 {hotDeals.map((property) => (
-                  <CarouselItem key={property.id} className="md:basis-1/2 lg:basis-1/3 xl:basis-1/4 pl-4">
-                      <PropertyCard property={property} />
+                  <CarouselItem key={property.id} className="basis-full">
+                      <div className="p-1">
+                        <PropertyCard property={property} />
+                      </div>
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              <CarouselPrevious className="ml-20 hidden md:inline-flex" />
-              <CarouselNext className="mr-20 hidden md:inline-flex" />
+              <CarouselPrevious className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm" />
+              <CarouselNext className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm" />
             </Carousel>
           ) : (
-            <p className="text-center text-muted-foreground py-8">No hot deals available at the moment.</p>
+             <div className="text-center py-20 bg-background/50 rounded-lg flex flex-col items-center border border-dashed border-border max-w-6xl mx-auto">
+                <h2 className="text-3xl font-headline font-bold mb-2">No Hot Deals Currently</h2>
+                <p className="text-muted-foreground mb-6 max-w-sm">Check back later for exclusive deals on the best properties.</p>
+             </div>
           )}
 
           <div className="mt-12 mx-auto max-w-3xl w-full">
