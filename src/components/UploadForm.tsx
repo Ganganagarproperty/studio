@@ -26,6 +26,7 @@ import { db, storage } from "@/lib/firebase";
 import { addDoc, collection } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useRouter } from "next/navigation";
+import { Switch } from "./ui/switch";
 
 const MAX_IMAGES = 3;
 
@@ -43,6 +44,7 @@ const uploadFormSchema = z.object({
   area: z.coerce.number().min(1, "Area must be a positive number."),
   keyFeatures: z.string().min(5, { message: "Please list at least one key feature." }),
   images: z.array(z.instanceof(File)).min(1, "Please upload at least one image.").max(MAX_IMAGES, `You can upload a maximum of ${MAX_IMAGES} images.`),
+  isHotDeal: z.boolean().default(false),
 });
 
 type UploadFormValues = z.infer<typeof uploadFormSchema>;
@@ -65,6 +67,7 @@ export function UploadForm() {
       bathrooms: 0,
       keyFeatures: "",
       images: [],
+      isHotDeal: false,
     },
     mode: "onChange",
   });
@@ -337,6 +340,29 @@ export function UploadForm() {
               <FormMessage />
             </FormItem>
           )}
+        />
+
+        <FormField
+            control={form.control}
+            name="isHotDeal"
+            render={({ field }) => (
+            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 bg-card">
+                <div className="space-y-0.5">
+                <FormLabel>
+                    Mark as Hot Deal
+                </FormLabel>
+                <FormDescription>
+                    Hot deals are featured prominently on the homepage.
+                </FormDescription>
+                </div>
+                <FormControl>
+                <Switch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                />
+                </FormControl>
+            </FormItem>
+            )}
         />
 
         <Button type="submit" size="lg" disabled={isSubmitting}>

@@ -19,6 +19,7 @@ import { db } from '@/lib/firebase';
 import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import type { Property } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { properties as sampleProperties } from '@/lib/data';
 
 const PropertyCardSkeleton = () => (
   <div className="space-y-2 rounded-lg border bg-card p-1">
@@ -60,10 +61,14 @@ export default function Home() {
           } as Property;
         });
         
-        setAllProperties(dbProperties);
+        if (dbProperties.length > 0) {
+          setAllProperties(dbProperties);
+        } else {
+          setAllProperties(sampleProperties);
+        }
       } catch (error) {
         console.error("Error fetching properties:", error);
-        setAllProperties([]); // Fallback to empty array on error
+        setAllProperties(sampleProperties); // Fallback to sample data on error
       } finally {
         setLoading(false);
       }
