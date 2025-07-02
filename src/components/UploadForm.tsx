@@ -214,7 +214,7 @@ export function UploadForm() {
             <FormItem>
               <FormLabel>Property Images</FormLabel>
               <FormControl>
-                <>
+                <div>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     {imagePreviews.map((src, index) => (
                       <div key={index} className="relative group">
@@ -236,7 +236,7 @@ export function UploadForm() {
                       </label>
                     )}
                   </div>
-                </>
+                </div>
               </FormControl>
               <FormDescription>Upload up to {MAX_IMAGES} images. The first image will be the main one.</FormDescription>
               <FormMessage />
