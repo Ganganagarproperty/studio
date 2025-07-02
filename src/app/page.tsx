@@ -104,18 +104,18 @@ export default function Home() {
   return (
     <div className="flex flex-col">
       <section className="relative w-full bg-card overflow-hidden">
-         <div className="container mx-auto px-0 sm:px-4 relative z-10 py-8">
-          <div className="text-center mb-8 px-4">
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold font-headline text-foreground">
+         <div className="container mx-auto px-0 sm:px-4 relative z-10 py-6">
+          <div className="text-center mb-6 px-4">
+              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold font-headline text-foreground">
                 Welcome to <span className="text-primary">Ganganagar Property</span>
               </h1>
-              <p className="mt-3 text-base md:text-lg text-muted-foreground max-w-3xl mx-auto">
+              <p className="mt-2 text-sm md:text-base text-muted-foreground max-w-3xl mx-auto">
                 Discover your dream property in the heart of Ganganagar. Your next home is just a click away.
               </p>
           </div>
           
           {loading ? (
-            <div className="w-full aspect-video bg-muted rounded-lg animate-pulse" />
+            <div className="w-full aspect-[2.5/1] bg-muted rounded-lg animate-pulse" />
           ) : hotDeals.length > 0 ? (
             <Carousel
               plugins={[plugin.current]}
@@ -131,7 +131,7 @@ export default function Home() {
                 {hotDeals.map((property) => (
                   <CarouselItem key={property.id} className="basis-full">
                       <div className="p-1">
-                        <PropertyCard property={property} />
+                        <PropertyCard property={property} aspectRatio="aspect-[2.5/1]" />
                       </div>
                   </CarouselItem>
                 ))}
@@ -146,7 +146,7 @@ export default function Home() {
              </div>
           )}
 
-          <div className="mt-8 mx-auto max-w-3xl w-full">
+          <div className="mt-6 mx-auto max-w-3xl w-full">
             <div className="relative">
                 <Search className="absolute left-6 top-1/2 -translate-y-1/2 h-6 w-6 text-muted-foreground" />
                 <Input

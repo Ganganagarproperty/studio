@@ -10,9 +10,10 @@ import { Badge } from './ui/badge';
 
 interface PropertyCardProps {
   property: Property;
+  aspectRatio?: string;
 }
 
-export function PropertyCard({ property }: PropertyCardProps) {
+export function PropertyCard({ property, aspectRatio = 'aspect-video' }: PropertyCardProps) {
   const { isFavourite, addFavourite, removeFavourite } = useAppStore();
   const isFav = isFavourite(property.id);
 
@@ -31,7 +32,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
 
   return (
     <div className="group relative block w-full overflow-hidden rounded-lg bg-card shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-accent/20 hover:shadow-2xl">
-      <div className="relative block w-full aspect-video overflow-hidden">
+      <div className={cn("relative block w-full overflow-hidden", aspectRatio)}>
         <Image
           src={property.images[0]}
           alt={property.title}
