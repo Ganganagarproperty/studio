@@ -1,8 +1,10 @@
+
 export type Property = {
   id: string;
   title: string;
   type: 'sale' | 'rent';
-  propertyType: 'House' | 'Apartment' | 'Commercial' | 'Land';
+  propertyType: string;
+  description: string;
   price: number;
   address: string;
   bedrooms: number;
