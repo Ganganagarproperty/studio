@@ -3,7 +3,7 @@
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Property } from '@/lib/types';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Badge } from '@/components/ui/badge';
@@ -65,7 +65,8 @@ const PropertyDetailsSkeleton = () => {
     );
 };
 
-export default function PropertyDetailsPage({ params }: { params: { id: string } }) {
+export default function PropertyDetailsPage() {
+    const params = useParams<{ id: string }>();
     const [property, setProperty] = useState<Property | null>(null);
     const [loading, setLoading] = useState(true);
 
