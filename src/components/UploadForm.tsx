@@ -19,12 +19,9 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { useState, useTransition } from "react";
-import { generateCaptionAction } from "@/lib/actions";
+import { generateCaptionAction, uploadPropertyAction } from "@/lib/actions";
 import { Sparkles, Trash2, UploadCloud } from "lucide-react";
 import { useAppStore } from "@/hooks/use-app-store";
-import { db, storage } from "@/lib/firebase";
-import { addDoc, collection } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useRouter } from "next/navigation";
 import { Switch } from "./ui/switch";
 
@@ -154,54 +151,49 @@ export function UploadForm() {
     }
 
     setIsSubmitting(true);
+    
+    const formData = new FormData();
+    formData.append('type', data.type);
+    formData.append('propertyType', data.propertyType);
+    formData.append('title', data.title);
+    formData.append('description', data.description);
+    formData.append('price', data.price.toString());
+    formData.append('address', data.address);
+    formData.append('bedrooms', data.bedrooms.toString());
+    formData.append('bathrooms', data.bathrooms.toString());
+    formData.append('area', data.area.toString());
+    formData.append('keyFeatures', data.keyFeatures);
+    formData.append('isHotDeal', String(data.isHotDeal));
+    formData.append('userId', user.uid);
+    
+    data.images.forEach((file) => {
+        formData.append('images', file);
+    });
+
     try {
-        const imageUrls = await Promise.all(
-            data.images.map(async (image) => {
-                const storageRef = ref(storage, `properties/${user.uid}/${Date.now()}-${image.name}`);
-                await uploadBytes(storageRef, image);
-                return await getDownloadURL(storageRef);
-            })
-        );
-        
-        const featuresArray = data.keyFeatures.split(',').map(f => f.trim());
-        const { images, keyFeatures, ...restOfData } = data;
+        const result = await uploadPropertyAction(formData);
 
-        await addDoc(collection(db, "properties"), {
-            ...restOfData,
-            images: imageUrls,
-            features: featuresArray,
-            userId: user.uid,
-            createdAt: new Date().toISOString(),
-        });
-
-        toast({
-            title: "Property Submitted!",
-            description: "Your property has been listed successfully.",
-        });
-        
-        form.reset();
-        setImagePreviews([]);
-        router.push('/');
-
+        if (result?.error) {
+            toast({
+                variant: "destructive",
+                title: "Submission Failed",
+                description: result.error,
+            });
+        } else {
+            toast({
+                title: "Property Submitted!",
+                description: "Your property has been listed successfully.",
+            });
+            form.reset();
+            setImagePreviews([]);
+            router.push('/');
+        }
     } catch (error: any) {
         console.error("Submission error:", error);
-        let errorMessage = "An unknown error occurred. Please try again.";
-        if (error.code) {
-            switch (error.code) {
-                case 'storage/unauthorized':
-                    errorMessage = "You don't have permission to upload images. Please check your Storage security rules in the Firebase console.";
-                    break;
-                case 'permission-denied':
-                    errorMessage = "You don't have permission to save data. Please check your Firestore security rules in the Firebase console.";
-                    break;
-                default:
-                    errorMessage = error.message;
-            }
-        }
         toast({
             variant: "destructive",
-            title: "Submission Failed",
-            description: errorMessage,
+            title: "An Unexpected Error Occurred",
+            description: error.message || "Please check the console and try again.",
         });
     } finally {
         setIsSubmitting(false);
