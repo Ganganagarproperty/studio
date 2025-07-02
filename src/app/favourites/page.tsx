@@ -10,6 +10,7 @@ import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Property } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { properties as sampleProperties } from '@/lib/data';
 
 const PropertyCardSkeleton = () => (
     <div className="space-y-2 rounded-lg border bg-card p-1">
@@ -39,14 +40,19 @@ export default function FavouritesPage() {
       try {
         const propertiesQuery = query(collection(db, "properties"), orderBy("createdAt", "desc"));
         const querySnapshot = await getDocs(propertiesQuery);
-        const dbProperties: Property[] = querySnapshot.docs.map(doc => {
-            const data = doc.data();
-            return { id: doc.id, ...data } as Property;
-        });
-        setAllProperties(dbProperties);
+
+        if (querySnapshot.empty) {
+          setAllProperties(sampleProperties);
+        } else {
+          const dbProperties: Property[] = querySnapshot.docs.map(doc => {
+              const data = doc.data();
+              return { id: doc.id, ...data } as Property;
+          });
+          setAllProperties(dbProperties);
+        }
       } catch (error) {
         console.error("Error fetching properties:", error);
-        setAllProperties([]); // Set to empty array on error
+        setAllProperties(sampleProperties); // Fallback to sample data on error
       } finally {
         setLoading(false);
       }
