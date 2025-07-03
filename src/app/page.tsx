@@ -54,6 +54,6 @@ async function getProperties(): Promise<GetPropertiesResult> {
 }
 
 export default async function Home() {
-  const { properties, source } = await getProperties();
-  return <HomeClient initialProperties={properties} source={source} />;
+  const { properties } = await getProperties();
+  return <HomeClient initialProperties={properties} />;
 }
