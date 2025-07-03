@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useRef, type FC } from 'react';
@@ -109,7 +110,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
 };
 
 const QuickLinksSection: FC = () => (
-    <section className="py-12 bg-card">
+    <section className="py-8 bg-card">
         <div className="container text-center">
             <h2 className="text-3xl md:text-4xl font-bold font-headline mb-4">Start Your Search</h2>
             <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
