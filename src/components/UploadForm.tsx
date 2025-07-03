@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,6 +31,7 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const MAX_IMAGES = 3;
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 const uploadFormSchema = z.object({
   type: z.enum(["sale", "rent"], {
@@ -44,7 +46,14 @@ const uploadFormSchema = z.object({
   bathrooms: z.coerce.number().min(0).max(10),
   area: z.coerce.number().min(1, "Area must be a positive number."),
   keyFeatures: z.string().min(5, { message: "Please list at least one key feature." }),
-  images: z.array(z.instanceof(File)).min(1, "Please upload at least one image.").max(MAX_IMAGES, `You can upload a maximum of ${MAX_IMAGES} images.`),
+  images: z
+    .array(z.instanceof(File))
+    .min(1, "Please upload at least one image.")
+    .max(MAX_IMAGES, `You can upload a maximum of ${MAX_IMAGES} images.`)
+    .refine(
+      (files) => files.every((file) => file.size <= MAX_FILE_SIZE),
+      `Each image size must be less than 10MB.`
+    ),
   isHotDeal: z.boolean().default(false),
 });
 
@@ -93,23 +102,37 @@ export function UploadForm() {
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>, fieldChange: (files: File[]) => void) => {
     const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
     const currentFiles = form.getValues('images') || [];
 
     if (files.length + currentFiles.length > MAX_IMAGES) {
+      toast({
+        variant: 'destructive',
+        title: 'Too many images',
+        description: `You can only upload up to ${MAX_IMAGES} images.`,
+      });
+      return;
+    }
+
+    for (const file of files) {
+      if (file.size > MAX_FILE_SIZE) {
         toast({
-            variant: "destructive",
-            title: "Too many images",
-            description: `You can only upload up to ${MAX_IMAGES} images.`,
+          variant: 'destructive',
+          title: 'Image too large',
+          description: `"${file.name}" exceeds the 10MB size limit.`,
         });
         return;
+      }
     }
 
     const newFiles = [...currentFiles, ...files];
     fieldChange(newFiles);
 
-    const newPreviews = files.map(file => URL.createObjectURL(file));
-    setImagePreviews(prev => [...prev, ...newPreviews]);
+    const newPreviews = files.map((file) => URL.createObjectURL(file));
+    setImagePreviews((prev) => [...prev, ...newPreviews]);
   };
+
 
   const removeImage = (index: number, fieldChange: (files: File[]) => void) => {
       const currentFiles = form.getValues('images') || [];
@@ -238,14 +261,14 @@ export function UploadForm() {
                       <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center">
                         <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
                         <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
-                        <p className="text-xs text-muted-foreground">PNG, JPG, WebP (Max {MAX_IMAGES})</p>
+                        <p className="text-xs text-muted-foreground">PNG, JPG, WebP (Max 10MB)</p>
                       </div>
                       <input type="file" className="hidden" multiple accept="image/png, image/jpeg, image/webp" onChange={(e) => handleImageChange(e, field.onChange)} />
                     </label>
                   )}
                 </div>
               </FormControl>
-              <FormDescription>Upload up to {MAX_IMAGES} images. The first image will be the main one.</FormDescription>
+              <FormDescription>Upload 1 to {MAX_IMAGES} images. The first image will be the main one.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
