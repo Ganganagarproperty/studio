@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useRef, type FC } from 'react';
@@ -127,7 +128,7 @@ const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property
 };
 
 const ViewAllPropertiesSection: FC = () => (
-    <section className="py-20 bg-card text-center">
+    <section className="py-20 bg-background text-center">
         <div className="container">
             <h2 className="text-3xl font-bold font-headline mb-4">There's More to Discover</h2>
             <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
@@ -144,9 +145,17 @@ const ViewAllPropertiesSection: FC = () => (
 
 
 export function HomeClient({ initialProperties }: HomeClientProps) {
+  const hotDeals = useMemo(() => 
+    initialProperties
+      .filter(p => p.isHotDeal)
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+      .slice(0, 8),
+    [initialProperties]
+  );
+
   const newForSale = useMemo(() => 
     initialProperties
-      .filter(p => p.type === 'sale')
+      .filter(p => p.type === 'sale' && !p.isHotDeal)
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
       .slice(0, 8),
     [initialProperties]
@@ -154,7 +163,7 @@ export function HomeClient({ initialProperties }: HomeClientProps) {
 
   const newForRent = useMemo(() => 
     initialProperties
-      .filter(p => p.type === 'rent')
+      .filter(p => p.type === 'rent' && !p.isHotDeal)
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
       .slice(0, 8),
     [initialProperties]
@@ -165,6 +174,12 @@ export function HomeClient({ initialProperties }: HomeClientProps) {
         <HeroSection />
         <WhyChooseUsSection />
         
+        <ListingsCarouselSection 
+            title={<><span className="text-primary">Hot</span> Deals</>}
+            properties={hotDeals}
+            sectionClassName="bg-card"
+        />
+
         <ListingsCarouselSection 
             title={<>Latest Properties for <span className="text-primary">Sale</span></>}
             properties={newForSale}
