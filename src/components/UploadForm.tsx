@@ -29,6 +29,7 @@ import { db, storage } from "@/lib/firebase";
 import { addDoc, collection, Timestamp } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cn } from "@/lib/utils";
 
 const MAX_IMAGES = 3;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -99,6 +100,16 @@ export function UploadForm() {
     },
     mode: "onChange",
   });
+
+  const propertyType = form.watch("propertyType");
+  const showResidentialFields = [
+    'Apartment', 
+    'House', 
+    'Villa', 
+    'Farm House', 
+    'PG/Hostel For Girls', 
+    'PG/Hostel For Boys'
+  ].includes(propertyType);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>, fieldChange: (files: File[]) => void) => {
     const files = Array.from(e.target.files || []);
@@ -339,21 +350,28 @@ export function UploadForm() {
                       </FormItem>
                     )}
                   />
-                 <div className="grid grid-cols-3 gap-4">
-                    <FormField control={form.control} name="bedrooms" render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Bedrooms</FormLabel>
-                        <FormControl><Input type="number" placeholder="e.g. 3" {...field} /></FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )} />
-                    <FormField control={form.control} name="bathrooms" render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Bathrooms</FormLabel>
-                        <FormControl><Input type="number" placeholder="e.g. 2" {...field} /></FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )} />
+                 <div className={cn(
+                    "grid gap-4",
+                    showResidentialFields ? "grid-cols-3" : "grid-cols-1"
+                  )}>
+                    {showResidentialFields && (
+                      <FormField control={form.control} name="bedrooms" render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Bedrooms</FormLabel>
+                          <FormControl><Input type="number" placeholder="e.g. 3" {...field} /></FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )} />
+                    )}
+                    {showResidentialFields && (
+                      <FormField control={form.control} name="bathrooms" render={({ field }) => (
+                          <FormItem>
+                          <FormLabel>Bathrooms</FormLabel>
+                          <FormControl><Input type="number" placeholder="e.g. 2" {...field} /></FormControl>
+                          <FormMessage />
+                          </FormItem>
+                      )} />
+                    )}
                     <FormField control={form.control} name="area" render={({ field }) => (
                         <FormItem>
                         <FormLabel>Area (sqft)</FormLabel>
