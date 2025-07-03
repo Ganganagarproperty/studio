@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useRef, type FC, useState, useEffect } from 'react';
@@ -69,7 +70,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   if (properties.length === 0) return <HeroSection />;
 
   return (
-    <section className="relative w-full h-[70vh] md:h-[80vh] overflow-hidden bg-background mt-8">
+    <section className="relative w-full h-[80vh] md:h-[80vh] overflow-hidden bg-background mt-8">
       <Carousel
         setApi={setApi}
         plugins={[plugin.current]}
@@ -78,7 +79,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
         onMouseLeave={plugin.current.reset}
         opts={{ align: "center", loop: true }}
       >
-        <CarouselContent className="-ml-4 h-full items-center">
+        <CarouselContent className="-ml-4 h-full">
           {properties.map((property, index) => (
             <CarouselItem key={property.id} className="pl-4 basis-4/5 md:basis-2/3 lg:basis-1/2">
                  <div className={cn(
