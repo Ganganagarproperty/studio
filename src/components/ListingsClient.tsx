@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, type FC, useEffect } from 'react';
@@ -40,6 +41,7 @@ const propertyTypes = [
   'House',
   'Villa',
   'Land',
+  'Plot',
   'Office Space',
   'Shop/Retail',
   'Warehouse',

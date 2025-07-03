@@ -65,6 +65,7 @@ const propertyTypes = [
   'House', 
   'Villa', 
   'Land', 
+  'Plot',
   'Office Space', 
   'Shop/Retail', 
   'Warehouse', 
