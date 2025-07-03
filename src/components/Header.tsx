@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -83,6 +82,12 @@ export function Header() {
                     <DropdownMenuSeparator />
                     <DropdownMenuItem disabled>
                        {user.phone || 'Profile'}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                        <Link href="/my-properties">
+                            <Building2 className="mr-2 h-4 w-4" />
+                            <span>My Properties</span>
+                        </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={logout}>
                         <LogOut className="mr-2 h-4 w-4" />
