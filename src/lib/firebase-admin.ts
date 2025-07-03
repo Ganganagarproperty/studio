@@ -1,48 +1,39 @@
-import * as admin from 'firebase-admin';
 
-if (!admin.apps.length) {
-    try {
-        const projectId = process.env.FIREBASE_PROJECT_ID;
-        const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-        const privateKey = process.env.FIREBASE_PRIVATE_KEY;
-        const storageBucket = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
+import { initializeApp, getApps, getApp, type ServiceAccount, cert } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 
-        if (!projectId) {
-            throw new Error('FIREBASE_PROJECT_ID is not set correctly in your .env file.');
-        }
-        if (!clientEmail) {
-            throw new Error('FIREBASE_CLIENT_EMAIL is not set correctly in your .env file.');
-        }
-        if (!privateKey) {
-            throw new Error('FIREBASE_PRIVATE_KEY is not set correctly in your .env file.');
-        }
-        if (!storageBucket) {
-            throw new Error('NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET is not set correctly in your .env file.');
-        }
+const getFirebaseAdminApp = () => {
+  if (getApps().length > 0) {
+    return getApp();
+  }
 
-        const serviceAccount = {
-            projectId,
-            clientEmail,
-            privateKey: privateKey.replace(/\\n/g, '\n'),
-        };
+  const projectId = process.env.FIREBASE_PROJECT_ID;
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY;
+  const storageBucket = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
 
-        const credential = admin.credential.cert(serviceAccount);
+  if (!projectId || !clientEmail || !privateKey || !storageBucket) {
+    throw new Error(
+      'Firebase Admin SDK environment variables are not set correctly. ' +
+      'Please ensure FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, and NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET are all present in your .env file and the server has been restarted.'
+    );
+  }
 
-        admin.initializeApp({
-            credential,
-            storageBucket
-        });
+  const serviceAccount: ServiceAccount = {
+    projectId,
+    clientEmail,
+    privateKey: privateKey.replace(/\\n/g, '\n'),
+  };
 
-    } catch (error: any) {
-        // This will now catch the specific error thrown above.
-        throw new Error(
-            'Failed to initialize Firebase Admin SDK. A specific error occurred: ' + error.message + ' ' +
-            'Please double-check your .env file and ensure the server has been restarted.'
-        );
-    }
-}
+  return initializeApp({
+    credential: cert(serviceAccount),
+    storageBucket,
+  });
+};
 
-const adminDb = admin.firestore();
-const adminStorageBucket = admin.storage().bucket();
+const app = getFirebaseAdminApp();
+const adminDb = getFirestore(app);
+const adminStorageBucket = getStorage(app).bucket();
 
 export { adminDb, adminStorageBucket };
