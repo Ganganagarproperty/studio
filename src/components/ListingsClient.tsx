@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useMemo, type FC } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { PropertyCard } from '@/components/PropertyCard';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -11,6 +12,7 @@ import { Search, ListRestart } from 'lucide-react';
 import type { Property } from '@/lib/types';
 import { Card } from './ui/card';
 import { Label } from './ui/label';
+import { Switch } from './ui/switch';
 
 interface ListingsClientProps {
   initialProperties: Property[];
@@ -33,12 +35,15 @@ const propertyTypes = [
 ];
 
 export const ListingsClient: FC<ListingsClientProps> = ({ initialProperties }) => {
+  const searchParams = useSearchParams();
+
   const [searchQuery, setSearchQuery] = useState('');
-  const [listingType, setListingType] = useState('all');
-  const [propertyType, setPropertyType] = useState('all');
+  const [listingType, setListingType] = useState(searchParams.get('type') || 'all');
+  const [propertyType, setPropertyType] = useState(searchParams.get('propertyType') || 'all');
   const [priceRange, setPriceRange] = useState([0, MAX_PRICE]);
   const [bedrooms, setBedrooms] = useState('any');
   const [sortBy, setSortBy] = useState('newest');
+  const [isHotDeal, setIsHotDeal] = useState(searchParams.get('hotDeal') === 'true');
 
   const filteredAndSortedProperties = useMemo(() => {
     let properties = initialProperties.filter(property => {
@@ -50,8 +55,9 @@ export const ListingsClient: FC<ListingsClientProps> = ({ initialProperties }) =
       const propertyTypeMatch = propertyType === 'all' || property.propertyType === propertyType;
       const priceMatch = property.price >= priceRange[0] && property.price <= priceRange[1];
       const bedroomsMatch = bedrooms === 'any' || property.bedrooms >= parseInt(bedrooms, 10);
+      const hotDealMatch = !isHotDeal || property.isHotDeal;
       
-      return searchMatch && listingTypeMatch && propertyTypeMatch && priceMatch && bedroomsMatch;
+      return searchMatch && listingTypeMatch && propertyTypeMatch && priceMatch && bedroomsMatch && hotDealMatch;
     });
 
     switch (sortBy) {
@@ -68,7 +74,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({ initialProperties }) =
     }
 
     return properties;
-  }, [searchQuery, listingType, propertyType, priceRange, bedrooms, sortBy, initialProperties]);
+  }, [searchQuery, listingType, propertyType, priceRange, bedrooms, sortBy, isHotDeal, initialProperties]);
 
   const resetFilters = () => {
     setSearchQuery('');
@@ -77,6 +83,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({ initialProperties }) =
     setPriceRange([0, MAX_PRICE]);
     setBedrooms('any');
     setSortBy('newest');
+    setIsHotDeal(false);
   };
 
   return (
@@ -169,8 +176,18 @@ export const ListingsClient: FC<ListingsClientProps> = ({ initialProperties }) =
                 className="w-full"
             />
         </div>
-        <div className="mt-6 text-right">
-            <Button onClick={resetFilters} variant="ghost">
+        <div className="mt-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div className="flex items-center space-x-3 self-start sm:self-center">
+                <Switch
+                    id="hot-deals"
+                    checked={isHotDeal}
+                    onCheckedChange={setIsHotDeal}
+                />
+                <Label htmlFor="hot-deals" className="text-base font-semibold text-primary cursor-pointer">
+                    Show Hot Deals Only
+                </Label>
+            </div>
+            <Button onClick={resetFilters} variant="ghost" className="self-end sm:self-center">
                 <ListRestart className="mr-2 h-4 w-4" />
                 Reset Filters
             </Button>

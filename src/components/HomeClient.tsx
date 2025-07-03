@@ -13,9 +13,8 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import Autoplay from "embla-carousel-autoplay";
-import { Search, Award, KeyRound, Wallet, ArrowRight } from 'lucide-react';
+import { Search, Award, KeyRound, ArrowRight, Flame, Tag, Home, Building2 } from 'lucide-react';
 import type { Property } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
@@ -54,7 +53,7 @@ const HeroSection: FC = () => (
 
 const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
-  if (properties.length === 0) return null;
+  if (properties.length === 0) return <HeroSection />;
 
   return (
     <section className="relative w-full h-[60vh] md:h-[80vh] overflow-hidden bg-background">
@@ -110,49 +109,48 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   );
 };
 
-
-const WhyChooseUsSection: FC = () => {
-    const features = [
-      {
-        icon: Award,
-        title: "Quality Listings",
-        description: "We provide verified listings with high-quality photos and accurate details."
-      },
-      {
-        icon: KeyRound,
-        title: "Easy Access",
-        description: "Our user-friendly platform makes finding your perfect property a breeze."
-      },
-      {
-        icon: Wallet,
-        title: "Best Prices",
-        description: "Get the best deals on the market, whether you're buying or renting."
-      }
-    ];
-  
-    return (
-      <section className="py-20 bg-background">
-        <div className="container">
-          <h2 className="text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
-            Why <span className="text-primary">Choose Us</span>
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <Card key={index} className="text-center bg-card border-border/50 p-8 transform hover:-translate-y-2 transition-transform duration-300">
-                  <div className="flex justify-center mb-4">
-                    <div className="p-4 bg-primary/20 rounded-full">
-                        <feature.icon className="w-10 h-10 text-primary" />
-                    </div>
-                  </div>
-                <CardTitle className="text-xl font-bold font-headline mb-2">{feature.title}</CardTitle>
-                <CardContent className="p-0 text-muted-foreground">{feature.description}</CardContent>
-              </Card>
-            ))}
-          </div>
+const QuickLinksSection: FC = () => (
+    <section className="py-20 bg-card">
+        <div className="container text-center">
+            <h2 className="text-3xl md:text-4xl font-bold font-headline mb-4">Start Your Search</h2>
+            <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
+                Quickly find properties for sale, for rent, or check out the hottest deals on the market.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-4">
+                <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
+                    <Link href="/listings?type=sale">
+                        <Tag className="mr-2 h-5 w-5" />
+                        For Sale
+                    </Link>
+                </Button>
+                <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
+                    <Link href="/listings?type=rent">
+                        <KeyRound className="mr-2 h-5 w-5" />
+                        For Rent
+                    </Link>
+                </Button>
+                <Button asChild size="lg" className="rounded-full font-bold">
+                    <Link href="/listings?hotDeal=true">
+                        <Flame className="mr-2 h-5 w-5" />
+                        Hot Deals
+                    </Link>
+                </Button>
+                <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
+                    <Link href="/listings?propertyType=House">
+                        <Home className="mr-2 h-5 w-5" />
+                        Houses
+                    </Link>
+                </Button>
+                <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
+                    <Link href="/listings?propertyType=Apartment">
+                        <Building2 className="mr-2 h-5 w-5" />
+                        Apartments
+                    </Link>
+                </Button>
+            </div>
         </div>
-      </section>
-    );
-};
+    </section>
+);
 
 const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property[]; sectionClassName?: string }> = ({ title, properties, sectionClassName }) => {
     const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
@@ -237,7 +235,7 @@ export function HomeClient({ initialProperties }: HomeClientProps) {
           <HeroSection />
         )}
         
-        <WhyChooseUsSection />
+        <QuickLinksSection />
 
         <ListingsCarouselSection 
             title={<>Latest Properties for <span className="text-primary">Sale</span></>}
