@@ -27,6 +27,7 @@ import { Switch } from "./ui/switch";
 import { db, storage } from "@/lib/firebase";
 import { addDoc, collection, Timestamp } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const MAX_IMAGES = 3;
 
@@ -34,7 +35,7 @@ const uploadFormSchema = z.object({
   type: z.enum(["sale", "rent"], {
     required_error: "You need to select a listing type.",
   }),
-  propertyType: z.string().min(1, { message: "Property type is required" }),
+  propertyType: z.string().min(1, { message: "Please select a property type." }),
   title: z.string().min(5, { message: "Title must be at least 5 characters." }),
   description: z.string().min(10, { message: "Description must be at least 10 characters." }).max(1000, "Description is too long."),
   price: z.coerce.number().min(0, { message: "Price must be a positive number." }),
@@ -48,6 +49,20 @@ const uploadFormSchema = z.object({
 });
 
 type UploadFormValues = z.infer<typeof uploadFormSchema>;
+
+const propertyTypes = [
+  'Apartment', 
+  'House', 
+  'Villa', 
+  'Land', 
+  'Office Space', 
+  'Shop/Retail', 
+  'Warehouse', 
+  'Farm House', 
+  'PG/Hostel For Girls', 
+  'PG/Hostel For Boys'
+];
+
 
 export function UploadForm() {
   const { toast } = useToast();
@@ -279,13 +294,28 @@ export function UploadForm() {
                 )} />
             </div>
             <div className="space-y-8">
-                 <FormField control={form.control} name="propertyType" render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Property Type</FormLabel>
-                    <FormControl><Input placeholder="e.g. House, Apartment, Commercial" {...field} /></FormControl>
-                    <FormMessage />
-                    </FormItem>
-                 )} />
+                 <FormField
+                    control={form.control}
+                    name="propertyType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Property Type</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select a property type" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {propertyTypes.map(type => (
+                              <SelectItem key={type} value={type}>{type}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                  <div className="grid grid-cols-3 gap-4">
                     <FormField control={form.control} name="bedrooms" render={({ field }) => (
                         <FormItem>
