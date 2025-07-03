@@ -1,7 +1,6 @@
-
 'use client';
 
-import { useState, useMemo, useRef, type FC } from 'react';
+import { useMemo, useRef, type FC } from 'react';
 import { PropertyCard } from '@/components/PropertyCard';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -13,10 +12,11 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import Autoplay from "embla-carousel-autoplay";
-import { Search, Award, KeyRound, Wallet } from 'lucide-react';
+import { Search, Award, KeyRound, Wallet, ArrowRight } from 'lucide-react';
 import type { Property } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 interface HomeClientProps {
   initialProperties: Property[];
@@ -93,48 +93,91 @@ const WhyChooseUsSection: FC = () => {
     );
 };
 
-const FeaturedListingsSection: FC<{ hotDeals: Property[] }> = ({ hotDeals }) => {
+const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property[]; sectionClassName?: string }> = ({ title, properties, sectionClassName }) => {
     const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
   
-    if (hotDeals.length === 0) return null;
+    if (properties.length === 0) return null;
   
     return (
-      <section className="py-20 bg-card">
+      <section className={cn("py-20", sectionClassName)}>
         <div className="container">
           <h2 className="text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
-            Featured <span className="text-primary">Listings</span>
+            {title}
           </h2>
           <Carousel
             plugins={[plugin.current]}
-            opts={{ align: "start", loop: true }}
+            opts={{ align: "start", loop: properties.length > 4 }} // Only loop if more than 4 properties are available
             className="w-full"
             onMouseEnter={plugin.current.stop}
             onMouseLeave={plugin.current.reset}
           >
             <CarouselContent className="-ml-4">
-              {hotDeals.map((property, index) => (
-                <CarouselItem key={property.id} className="pl-4 md:basis-1/2 lg:basis-1/3">
-                  <PropertyCard property={property} priority={index < 3} />
+              {properties.map((property, index) => (
+                <CarouselItem key={property.id} className="pl-4 md:basis-1/2 lg:basis-1/3 xl:basis-1/4">
+                  <PropertyCard property={property} priority={index < 4} />
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 z-10" />
-            <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 z-10" />
+            <CarouselPrevious className="absolute left-[-1rem] top-1/2 -translate-y-1/2 z-10 h-12 w-12" />
+            <CarouselNext className="absolute right-[-1rem] top-1/2 -translate-y-1/2 z-10 h-12 w-12" />
           </Carousel>
         </div>
       </section>
     );
 };
 
+const ViewAllPropertiesSection: FC = () => (
+    <section className="py-20 bg-card text-center">
+        <div className="container">
+            <h2 className="text-3xl font-bold font-headline mb-4">There's More to Discover</h2>
+            <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
+                We have a wide range of properties to suit every need and budget. Explore all our listings to find your perfect match.
+            </p>
+            <Button asChild size="lg" className="rounded-full font-bold">
+                <Link href="/listings">
+                    View All Properties <ArrowRight className="ml-2 h-5 w-5" />
+                </Link>
+            </Button>
+        </div>
+    </section>
+);
+
 
 export function HomeClient({ initialProperties }: HomeClientProps) {
-  const hotDeals = useMemo(() => initialProperties.filter(p => p.isHotDeal), [initialProperties]);
+  const newForSale = useMemo(() => 
+    initialProperties
+      .filter(p => p.type === 'sale')
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+      .slice(0, 8),
+    [initialProperties]
+  );
+
+  const newForRent = useMemo(() => 
+    initialProperties
+      .filter(p => p.type === 'rent')
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
+      .slice(0, 8),
+    [initialProperties]
+  );
 
   return (
     <div className="flex flex-col">
         <HeroSection />
         <WhyChooseUsSection />
-        <FeaturedListingsSection hotDeals={hotDeals} />
+        
+        <ListingsCarouselSection 
+            title={<>Latest Properties for <span className="text-primary">Sale</span></>}
+            properties={newForSale}
+            sectionClassName="bg-background"
+        />
+
+        <ListingsCarouselSection 
+            title={<>Latest Properties for <span className="text-primary">Rent</span></>}
+            properties={newForRent}
+            sectionClassName="bg-card"
+        />
+
+        <ViewAllPropertiesSection />
     </div>
   );
 }
