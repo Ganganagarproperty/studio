@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useRef, type FC } from 'react';
@@ -24,7 +23,7 @@ interface HomeClientProps {
 }
 
 const HeroSection: FC = () => (
-    <section className="relative h-[60vh] md:h-[70vh] w-full flex items-center justify-center text-center text-white overflow-hidden">
+    <section className="relative h-[60vh] md:h-[70vh] w-full flex items-center justify-center text-center text-white overflow-hidden mt-8">
       <Image
         src="https://placehold.co/1920x1080.png"
         alt="Modern buildings"
@@ -56,7 +55,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   if (properties.length === 0) return <HeroSection />;
 
   return (
-    <section className="relative w-full h-[60vh] md:h-[80vh] overflow-hidden bg-background">
+    <section className="relative w-full h-[60vh] md:h-[80vh] overflow-hidden bg-background mt-8">
       <Carousel
         plugins={[plugin.current]}
         className="w-full h-full"
