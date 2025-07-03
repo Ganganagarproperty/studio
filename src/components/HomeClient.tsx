@@ -70,7 +70,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   if (properties.length === 0) return <HeroSection />;
 
   return (
-    <section className="relative w-full h-[55vh] md:h-[65vh] overflow-hidden bg-background mt-8">
+    <section className="relative w-full h-[60vh] md:h-[75vh] overflow-hidden bg-background mt-8">
       <Carousel
         setApi={setApi}
         plugins={[plugin.current]}
@@ -81,9 +81,9 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
       >
         <CarouselContent className="-ml-4 h-full items-center">
           {properties.map((property, index) => (
-            <CarouselItem key={property.id} className="pl-4 basis-5/6 md:basis-3/4 lg:basis-2/3">
+            <CarouselItem key={property.id} className="pl-4 basis-4/5 md:basis-2/3 lg:basis-1/2">
                  <div className={cn(
-                    "transition-all duration-500 ease-in-out",
+                    "transition-all duration-500 ease-in-out h-full",
                     index === current ? "opacity-100 scale-100" : "opacity-40 scale-90"
                   )}>
                   <Link href={`/property/${property.id}`} className="block h-full w-full relative group rounded-xl overflow-hidden shadow-lg border">
@@ -94,7 +94,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
                       priority={index < 3}
                       className="object-cover"
                       data-ai-hint="house luxury"
-                      sizes="(max-width: 768px) 83vw, (max-width: 1200px) 75vw, 66vw"
+                      sizes="(max-width: 768px) 80vw, (max-width: 1200px) 66vw, 50vw"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
                     <div className="relative z-10 h-full flex flex-col justify-end items-start text-white p-6 md:p-8">
@@ -132,7 +132,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
 
 
 const QuickLinksSection: FC = () => (
-    <section className="py-8 bg-card">
+    <section className="py-2 bg-card">
         <div className="container text-center">
             <h2 className="text-3xl md:text-4xl font-bold font-headline mb-4">Start Your Search</h2>
             <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
