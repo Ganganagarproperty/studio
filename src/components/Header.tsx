@@ -1,9 +1,10 @@
+
 'use client';
 
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
-import { Building2, LogOut, Heart, Upload, UserCircle } from 'lucide-react';
+import { Building2, LogOut, Heart, Upload, UserCircle, Search } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -24,9 +25,7 @@ export function Header() {
 
   const navLinks = [
     { href: '/', label: 'Home' },
-    { href: '/#listings', label: 'Listings' },
-    { href: '/favourites', label: 'Favourites', icon: <Heart className="md:hidden h-5 w-5" /> },
-    { href: '/upload', label: 'List Property', icon: <Upload className="md:hidden h-5 w-5" /> },
+    { href: '/listings', label: 'Listings' },
   ];
 
   return (
@@ -40,7 +39,7 @@ export function Header() {
             </span>
           </Link>
           <nav className="hidden items-center space-x-6 text-sm font-medium md:flex">
-            {navLinks.slice(0, 2).map(link => (
+            {navLinks.map(link => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -54,6 +53,7 @@ export function Header() {
 
         <div className="flex flex-1 items-center justify-end space-x-2">
            <nav className="flex items-center space-x-2 md:hidden">
+             <Link href="/listings" className="p-2 transition-colors hover:text-primary"><Search className="h-5 w-5" /></Link>
              <Link href="/favourites" className="p-2 transition-colors hover:text-primary"><Heart className="h-5 w-5" /></Link>
              <Link href="/upload" className="p-2 transition-colors hover:text-primary"><Upload className="h-5 w-5" /></Link>
            </nav>
