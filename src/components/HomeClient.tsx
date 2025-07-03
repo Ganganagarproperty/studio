@@ -18,6 +18,7 @@ import Autoplay from "embla-carousel-autoplay";
 import { Search, Award, KeyRound, Wallet, ArrowRight } from 'lucide-react';
 import type { Property } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { Badge } from './ui/badge';
 
 interface HomeClientProps {
   initialProperties: Property[];
@@ -50,6 +51,65 @@ const HeroSection: FC = () => (
       </div>
     </section>
 );
+
+const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
+  const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
+  if (properties.length === 0) return null;
+
+  return (
+    <section className="relative w-full h-[60vh] md:h-[80vh] overflow-hidden bg-background">
+      <Carousel
+        plugins={[plugin.current]}
+        className="w-full h-full"
+        onMouseEnter={plugin.current.stop}
+        onMouseLeave={plugin.current.reset}
+        opts={{ loop: true }}
+      >
+        <CarouselContent className="h-full">
+          {properties.map((property, index) => (
+            <CarouselItem key={property.id} className="h-full">
+              <Link href={`/property/${property.id}`} className="block h-full w-full relative group">
+                <Image
+                  src={property.images[0]}
+                  alt={property.title}
+                  fill
+                  priority={index === 0}
+                  className="object-cover"
+                  data-ai-hint="house luxury"
+                  sizes="100vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
+                <div className="relative z-10 container h-full flex flex-col justify-end items-start text-white pb-12 md:pb-20">
+                    <Badge variant="destructive" className="text-base font-bold mb-4 shadow-lg accent-glow py-2 px-4 border-2 border-white/50">
+                      <Award className="mr-2 h-5 w-5" />
+                      Hot Deal
+                    </Badge>
+                    <h2 className="text-3xl md:text-5xl font-extrabold font-headline mb-2 text-glow">
+                      {property.title}
+                    </h2>
+                    <p className="text-md md:text-lg text-neutral-200 mb-4 max-w-2xl">
+                      {property.address}
+                    </p>
+                    <p className="text-3xl font-bold font-headline text-accent mb-6">
+                        ₹{property.price.toLocaleString('en-IN')}
+                        {property.type === 'rent' && <span className="text-lg text-neutral-300 font-body font-normal"> / month</span>}
+                    </p>
+                    <Button size="lg" className="rounded-full font-bold text-lg transition-transform duration-300 group-hover:scale-105 pointer-events-none">
+                      <span>View Details</span>
+                      <ArrowRight className="ml-2 h-5 w-5" />
+                    </Button>
+                </div>
+              </Link>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm" />
+        <CarouselNext className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm" />
+      </Carousel>
+    </section>
+  );
+};
+
 
 const WhyChooseUsSection: FC = () => {
     const features = [
@@ -171,25 +231,24 @@ export function HomeClient({ initialProperties }: HomeClientProps) {
 
   return (
     <div className="flex flex-col">
-        <HeroSection />
-        <WhyChooseUsSection />
+        {hotDeals.length > 0 ? (
+          <HeroCarousel properties={hotDeals} />
+        ) : (
+          <HeroSection />
+        )}
         
-        <ListingsCarouselSection 
-            title={<><span className="text-primary">Hot</span> Deals</>}
-            properties={hotDeals}
-            sectionClassName="bg-card"
-        />
+        <WhyChooseUsSection />
 
         <ListingsCarouselSection 
             title={<>Latest Properties for <span className="text-primary">Sale</span></>}
             properties={newForSale}
-            sectionClassName="bg-background"
+            sectionClassName="bg-card"
         />
 
         <ListingsCarouselSection 
             title={<>Latest Properties for <span className="text-primary">Rent</span></>}
             properties={newForRent}
-            sectionClassName="bg-card"
+            sectionClassName="bg-background"
         />
 
         <ViewAllPropertiesSection />
