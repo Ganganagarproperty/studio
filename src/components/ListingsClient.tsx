@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, type FC } from 'react';
@@ -93,7 +92,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({ initialProperties }) =
         <p className="text-muted-foreground">Find your next home or investment from our complete collection of listings.</p>
       </div>
 
-      <Card className="p-6 mb-12 sticky top-[81px] z-40 bg-background/90 backdrop-blur-sm">
+      <Card className="p-6 mb-12 lg:sticky top-[81px] z-40 bg-background/90 backdrop-blur-sm">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
             <div className="lg:col-span-4">
                 <Label htmlFor="search">Search</Label>
