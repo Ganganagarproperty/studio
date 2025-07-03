@@ -19,11 +19,14 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { useState, useTransition } from "react";
-import { generateCaptionAction, uploadPropertyAction } from "@/lib/actions";
+import { generateCaptionAction } from "@/lib/actions";
 import { Sparkles, Trash2, UploadCloud } from "lucide-react";
 import { useAppStore } from "@/hooks/use-app-store";
 import { useRouter } from "next/navigation";
 import { Switch } from "./ui/switch";
+import { db, storage } from "@/lib/firebase";
+import { addDoc, collection, Timestamp } from "firebase/firestore";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 const MAX_IMAGES = 3;
 
@@ -152,42 +155,37 @@ export function UploadForm() {
 
     setIsSubmitting(true);
     
-    const formData = new FormData();
-    formData.append('type', data.type);
-    formData.append('propertyType', data.propertyType);
-    formData.append('title', data.title);
-    formData.append('description', data.description);
-    formData.append('price', data.price.toString());
-    formData.append('address', data.address);
-    formData.append('bedrooms', data.bedrooms.toString());
-    formData.append('bathrooms', data.bathrooms.toString());
-    formData.append('area', data.area.toString());
-    formData.append('keyFeatures', data.keyFeatures);
-    formData.append('isHotDeal', String(data.isHotDeal));
-    formData.append('userId', user.uid);
-    
-    data.images.forEach((file) => {
-        formData.append('images', file);
-    });
-
     try {
-        const result = await uploadPropertyAction(formData);
+        const imageUrls = await Promise.all(
+            data.images.map(async (image) => {
+                const storageRef = ref(storage, `properties/${user.uid}/${Date.now()}-${image.name}`);
+                await uploadBytes(storageRef, image);
+                return getDownloadURL(storageRef);
+            })
+        );
+        
+        const featuresArray = data.keyFeatures.split(',').map(f => f.trim());
 
-        if (result?.error) {
-            toast({
-                variant: "destructive",
-                title: "Submission Failed",
-                description: result.error,
-            });
-        } else {
-            toast({
-                title: "Property Submitted!",
-                description: "Your property has been listed successfully.",
-            });
-            form.reset();
-            setImagePreviews([]);
-            router.push('/');
-        }
+        const { images, keyFeatures, ...propertyData } = data;
+        
+        const docData = {
+            ...propertyData,
+            userId: user.uid,
+            images: imageUrls,
+            features: featuresArray,
+            createdAt: Timestamp.now(),
+        };
+
+        await addDoc(collection(db, "properties"), docData);
+
+        toast({
+            title: "Property Submitted!",
+            description: "Your property has been listed successfully.",
+        });
+        form.reset();
+        setImagePreviews([]);
+        router.push('/');
+
     } catch (error: any) {
         console.error("Submission error:", error);
         toast({
