@@ -275,12 +275,16 @@ export default function PropertyDetailsPage() {
                             </CardHeader>
                             <CardContent>
                                 <ul className="space-y-3">
-                                    {property.features.map((feature, index) => (
-                                        <li key={index} className="flex items-center gap-3">
-                                            <CheckCircle className="h-5 w-5 text-green-500" />
-                                            <span className="text-muted-foreground">{feature}</span>
-                                        </li>
-                                    ))}
+                                    {property.features.length > 0 ? (
+                                        property.features.map((feature, index) => (
+                                            <li key={index} className="flex items-center gap-3">
+                                                <CheckCircle className="h-5 w-5 text-green-500" />
+                                                <span className="text-muted-foreground">{feature}</span>
+                                            </li>
+                                        ))
+                                    ) : (
+                                        <li className="text-muted-foreground">No features listed.</li>
+                                    )}
                                 </ul>
                             </CardContent>
                         </Card>
