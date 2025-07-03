@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useRef, type FC, useState, useEffect } from 'react';
@@ -25,7 +24,7 @@ interface HomeClientProps {
 }
 
 const HeroSection: FC = () => (
-    <section className="relative h-[60vh] md:h-[70vh] w-full flex items-center justify-center text-center text-white overflow-hidden mt-8">
+    <section className="relative h-[70vh] md:h-[80vh] w-full flex items-center justify-center text-center text-white overflow-hidden mt-8">
       <Image
         src="https://placehold.co/1920x1080.png"
         alt="Modern buildings"
@@ -70,7 +69,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   if (properties.length === 0) return <HeroSection />;
 
   return (
-    <section className="relative w-full h-[60vh] md:h-[75vh] overflow-hidden bg-background mt-8">
+    <section className="relative w-full h-[70vh] md:h-[80vh] overflow-hidden bg-background mt-8">
       <Carousel
         setApi={setApi}
         plugins={[plugin.current]}
@@ -132,7 +131,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
 
 
 const QuickLinksSection: FC = () => (
-    <section className="py-2 bg-card">
+    <section className="py-8 bg-card">
         <div className="container text-center">
             <h2 className="text-3xl md:text-4xl font-bold font-headline mb-4">Start Your Search</h2>
             <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
