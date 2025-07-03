@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { useAppStore } from '@/hooks/use-app-store';
-import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
+import { collection, query, where, getDocs, type Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Property } from '@/lib/types';
 import Link from 'next/link';
@@ -62,13 +62,24 @@ export default function MyPropertiesPage() {
         const fetchProperties = async () => {
             setLoading(true);
             try {
+                // The query is modified to remove `orderBy` to avoid needing a composite index.
+                // Sorting is now handled on the client-side after fetching.
                 const q = query(
                     collection(db, "properties"),
-                    where("userId", "==", user.uid),
-                    orderBy("createdAt", "desc")
+                    where("userId", "==", user.uid)
                 );
                 const querySnapshot = await getDocs(q);
-                const userProperties = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Property));
+                const userProperties = querySnapshot.docs.map(doc => {
+                    const data = doc.data();
+                    // Firestore Timestamps are converted to strings for correct sorting and type safety.
+                    const createdAt = data.createdAt as Timestamp;
+                    const serializedCreatedAt = createdAt?.toDate().toISOString() || new Date(0).toISOString();
+
+                    return { id: doc.id, ...data, createdAt: serializedCreatedAt } as Property;
+                });
+
+                // Sort properties by newest first on the client
+                userProperties.sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());
                 setProperties(userProperties);
             } catch (error) {
                 console.error("Error fetching user properties:", error);
