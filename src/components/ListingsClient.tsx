@@ -18,6 +18,20 @@ interface ListingsClientProps {
 
 const MAX_PRICE = 10000000; // 1 Crore
 
+const propertyTypes = [
+  'all',
+  'Apartment', 
+  'House', 
+  'Villa', 
+  'Land', 
+  'Office Space', 
+  'Shop/Retail', 
+  'Warehouse', 
+  'Farm House', 
+  'PG/Hostel For Girls', 
+  'PG/Hostel For Boys'
+];
+
 export const ListingsClient: FC<ListingsClientProps> = ({ initialProperties }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [listingType, setListingType] = useState('all');
@@ -25,11 +39,6 @@ export const ListingsClient: FC<ListingsClientProps> = ({ initialProperties }) =
   const [priceRange, setPriceRange] = useState([0, MAX_PRICE]);
   const [bedrooms, setBedrooms] = useState('any');
   const [sortBy, setSortBy] = useState('newest');
-
-  const uniquePropertyTypes = useMemo(() => {
-    const types = new Set(initialProperties.map(p => p.propertyType).filter(Boolean));
-    return ['all', ...Array.from(types)];
-  }, [initialProperties]);
 
   const filteredAndSortedProperties = useMemo(() => {
     let properties = initialProperties.filter(property => {
@@ -111,7 +120,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({ initialProperties }) =
                 <Select value={propertyType} onValueChange={setPropertyType}>
                     <SelectTrigger className="h-11"><SelectValue placeholder="Select type" /></SelectTrigger>
                     <SelectContent>
-                        {uniquePropertyTypes.map(type => (
+                        {propertyTypes.map(type => (
                             <SelectItem key={type} value={type} className="capitalize">{type}</SelectItem>
                         ))}
                     </SelectContent>
