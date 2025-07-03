@@ -21,34 +21,27 @@ export function BottomNav() {
     const isHotDeal = searchParams.get('hotDeal') === 'true';
 
     if (item.id === 'map') {
-      return pathname === '/map';
+        return pathname === '/map';
     }
 
+    // All other buttons are only active on the listings page
     if (pathname !== '/listings') {
-      return false;
+        return false;
     }
 
-    // This is the active item if the 'hotDeal' param is set
-    if (item.id === 'hot') {
-      return isHotDeal;
+    // The logic is now mutually exclusive based on the item's ID
+    switch (item.id) {
+        case 'hot':
+            return isHotDeal;
+        case 'rent':
+            // 'rent' is only active if 'hot deals' is not selected
+            return !isHotDeal && type === 'rent';
+        case 'sale':
+            // 'sale' is active if 'hot deals' is not selected, AND type is either 'sale' or not specified (making it the default)
+            return !isHotDeal && (type === 'sale' || type === null);
+        default:
+            return false;
     }
-    
-    // If hot deals are being shown, sale/rent should not be shown as active
-    if (isHotDeal) {
-      return false;
-    }
-
-    // This is the active item for 'sale', or if no type is specified (making it the default)
-    if (item.id === 'sale') {
-      return type === 'sale' || type === null;
-    }
-
-    // This is the active item for 'rent'
-    if (item.id === 'rent') {
-      return type === 'rent';
-    }
-
-    return false;
   };
 
   return (
