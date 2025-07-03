@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, type FC } from 'react';
+import { useState, useMemo, type FC, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { PropertyCard } from '@/components/PropertyCard';
 import { Input } from '@/components/ui/input';
@@ -66,6 +66,13 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   const [isHotDeal, setIsHotDeal] = useState(
     searchParams.get('hotDeal') === 'true'
   );
+
+  // Sync state with URL search params
+  useEffect(() => {
+    setListingType(searchParams.get('type') || 'all');
+    setPropertyType(searchParams.get('propertyType') || 'all');
+    setIsHotDeal(searchParams.get('hotDeal') === 'true');
+  }, [searchParams]);
 
   const filteredAndSortedProperties = useMemo(() => {
     let properties = initialProperties.filter((property) => {
