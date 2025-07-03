@@ -33,7 +33,7 @@ export function Header() {
         <div className="mr-4 flex">
           <Link href="/" className="mr-6 flex items-center space-x-2">
             <Building2 className="h-8 w-8 text-primary" />
-            <span className="hidden font-bold sm:inline-block font-headline text-xl">
+            <span className="font-bold font-headline text-xl">
               Ganganagar Property
             </span>
           </Link>

@@ -70,7 +70,8 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   if (properties.length === 0) return <HeroSection />;
 
   return (
-    <section className="relative w-full h-[70vh] overflow-hidden bg-background mt-8">
+    <section className="relative w-full h-[52vh] overflow-hidden bg-background mt-8">
+
       <Carousel
         setApi={setApi}
         plugins={[plugin.current]}
