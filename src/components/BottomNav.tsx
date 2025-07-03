@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Flame, KeyRound, Map as MapIcon, Tag } from 'lucide-react';
+import { Flame, KeyRound, Map as MapIcon, Tag, Home } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
+  { id: 'home', href: '/', label: 'Home', icon: Home },
   { id: 'sale', href: '/listings?type=sale', label: 'Sale', icon: Tag },
   { id: 'rent', href: '/listings?type=rent', label: 'Rent', icon: KeyRound },
   { id: 'hot', href: '/listings?hotDeal=true', label: 'Hot Deals', icon: Flame },
@@ -19,6 +20,10 @@ export function BottomNav() {
   const isActive = (item: typeof navItems[0]) => {
     const type = searchParams.get('type');
     const isHotDeal = searchParams.get('hotDeal') === 'true';
+
+    if (item.id === 'home') {
+        return pathname === '/';
+    }
 
     if (item.id === 'map') {
         return pathname === '/map';
