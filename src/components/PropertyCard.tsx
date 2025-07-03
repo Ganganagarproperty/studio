@@ -60,7 +60,7 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
               <Button
                 size="icon"
                 variant="secondary"
-                className={cn("rounded-full h-10 w-10 bg-white/20 backdrop-blur-sm border-white/30 transition-colors", isFav ? 'text-red-500' : 'text-white')}
+                className={cn("rounded-full h-9 w-9 sm:h-10 sm:w-10 bg-white/20 backdrop-blur-sm border-white/30 transition-colors", isFav ? 'text-red-500' : 'text-white')}
                 onClick={toggleFavourite}
                 aria-label={isFav ? 'Remove from Favourites' : 'Add to Favourites'}
               >
@@ -68,20 +68,20 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
               </Button>
           </div>
 
-          <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-              <h3 className="text-xl font-headline font-bold truncate">{property.title}</h3>
+          <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 text-white">
+              <h3 className="text-lg sm:text-xl font-headline font-bold truncate">{property.title}</h3>
               <p className="text-sm text-neutral-300 truncate">{property.address}</p>
           </div>
         </div>
         
-        <div className="p-4 space-y-4 flex flex-col flex-grow">
+        <div className="p-3 sm:p-4 space-y-3 sm:space-y-4 flex flex-col flex-grow">
           <div className="flex items-baseline justify-between">
-              <p className="text-2xl font-bold font-headline text-primary">
+              <p className="text-xl sm:text-2xl font-bold font-headline text-primary">
               ₹{property.price.toLocaleString('en-IN')}
               </p>
-              {property.type === 'rent' && <span className="text-muted-foreground">/ month</span>}
+              {property.type === 'rent' && <span className="text-sm text-muted-foreground">/ month</span>}
           </div>
-          <div className="flex justify-around text-sm text-muted-foreground border-t pt-4">
+          <div className="flex justify-around text-sm text-muted-foreground border-t pt-3 sm:pt-4">
             <div className="flex flex-col items-center gap-1">
               <BedDouble className="h-5 w-5 text-accent" />
               <span className="text-xs text-foreground">{property.bedrooms} Beds</span>
@@ -95,7 +95,7 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
               <span className="text-xs text-foreground">{property.area} sqft</span>
             </div>
           </div>
-           <div className="mt-auto pt-4">
+           <div className="mt-auto pt-3 sm:pt-4">
             <Button onClick={handleInquire} className="w-full font-bold rounded-full bg-primary/90 hover:bg-primary hover:scale-105 transition-transform">
               Inquire Now
             </Button>
