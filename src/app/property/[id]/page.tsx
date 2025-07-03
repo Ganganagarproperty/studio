@@ -1,6 +1,6 @@
 'use client';
 
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where, limit, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Property } from '@/lib/types';
 import { notFound, useParams } from 'next/navigation';
@@ -13,6 +13,24 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PropertyCard } from '@/components/PropertyCard';
+
+const PropertyCardSkeleton = () => (
+    <div className="space-y-2 rounded-lg border bg-card p-1">
+      <Skeleton className="w-full aspect-video" />
+      <div className="p-4 space-y-3">
+        <Skeleton className="h-6 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="h-8 w-1/3" />
+        <div className="flex justify-between border-t pt-3 mt-3">
+          <Skeleton className="h-5 w-1/4" />
+          <Skeleton className="h-5 w-1/4" />
+          <Skeleton className="h-5 w-1/4" />
+        </div>
+        <Skeleton className="h-10 w-full pt-4" />
+      </div>
+    </div>
+  );
 
 const PropertyDetailsSkeleton = () => {
     return (
@@ -60,6 +78,13 @@ const PropertyDetailsSkeleton = () => {
                         </Card>
                     </div>
                 </div>
+
+                 <div className="mt-20">
+                    <Skeleton className="h-10 w-1/3 mx-auto mb-12" />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                        {[...Array(4)].map((_, i) => <PropertyCardSkeleton key={i} />)}
+                    </div>
+                </div>
             </div>
         </div>
     );
@@ -68,18 +93,24 @@ const PropertyDetailsSkeleton = () => {
 export default function PropertyDetailsPage() {
     const params = useParams<{ id: string }>();
     const [property, setProperty] = useState<Property | null>(null);
+    const [similarProperties, setSimilarProperties] = useState<Property[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         async function getProperty(id: string) {
+            if (!id) return;
             setLoading(true);
+            setProperty(null);
+            setSimilarProperties([]);
+            window.scrollTo(0, 0);
+
             try {
                 const docRef = doc(db, 'properties', id);
                 const docSnap = await getDoc(docRef);
     
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-                    setProperty({ 
+                    const mainProperty = { 
                         id: docSnap.id,
                         title: data.title || '',
                         type: data.type || 'sale',
@@ -94,7 +125,40 @@ export default function PropertyDetailsPage() {
                         features: data.features || [],
                         isHotDeal: data.isHotDeal || false,
                         createdAt: data.createdAt || '',
-                    } as Property);
+                    } as Property;
+                    setProperty(mainProperty);
+
+                    if (mainProperty.propertyType) {
+                        const propertiesQuery = query(
+                            collection(db, "properties"),
+                            where("propertyType", "==", mainProperty.propertyType),
+                            limit(5)
+                        );
+                        const querySnapshot = await getDocs(propertiesQuery);
+                        const similar: Property[] = [];
+                        querySnapshot.forEach(doc => {
+                            if (doc.id !== id) {
+                                const docData = doc.data();
+                                similar.push({
+                                    id: doc.id,
+                                    title: docData.title || '',
+                                    type: docData.type || 'sale',
+                                    propertyType: docData.propertyType || '',
+                                    description: docData.description || '',
+                                    price: docData.price || 0,
+                                    address: docData.address || '',
+                                    bedrooms: docData.bedrooms || 0,
+                                    bathrooms: docData.bathrooms || 0,
+                                    area: docData.area || 0,
+                                    images: docData.images || [],
+                                    features: docData.features || [],
+                                    isHotDeal: docData.isHotDeal || false,
+                                    createdAt: docData.createdAt || '',
+                                } as Property);
+                            }
+                        });
+                        setSimilarProperties(similar.slice(0, 4));
+                    }
                 } else {
                     setProperty(null);
                 }
@@ -107,7 +171,7 @@ export default function PropertyDetailsPage() {
         }
     
         if (params.id) {
-            getProperty(params.id);
+            getProperty(params.id as string);
         }
     }, [params.id]);
     
@@ -238,6 +302,20 @@ export default function PropertyDetailsPage() {
                         </Card>
                     </div>
                 </div>
+
+                {/* Similar Properties Section */}
+                {!loading && similarProperties.length > 0 && (
+                    <div className="mt-20">
+                        <h2 className="text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
+                            Similar <span className="text-primary">Properties</span>
+                        </h2>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                            {similarProperties.map((p) => (
+                                <PropertyCard key={p.id} property={p} />
+                            ))}
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );
