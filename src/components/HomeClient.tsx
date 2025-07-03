@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useMemo, useRef, type FC } from 'react';
+import { useMemo, useRef, type FC, useState, useEffect } from 'react';
 import { PropertyCard } from '@/components/PropertyCard';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -12,6 +12,7 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 import { Search, Award, KeyRound, ArrowRight, Flame, Tag, Home, Building2 } from 'lucide-react';
@@ -53,52 +54,72 @@ const HeroSection: FC = () => (
 
 const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
+  const [api, setApi] = useState<CarouselApi>();
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    if (!api) {
+      return;
+    }
+    setCurrent(api.selectedScrollSnap());
+    api.on("select", () => {
+      setCurrent(api.selectedScrollSnap());
+    });
+  }, [api]);
+
   if (properties.length === 0) return <HeroSection />;
 
   return (
-    <section className="relative w-full h-[60vh] md:h-[80vh] overflow-hidden bg-background mt-8">
+    <section className="relative w-full h-[55vh] md:h-[65vh] overflow-hidden bg-background mt-8">
       <Carousel
+        setApi={setApi}
         plugins={[plugin.current]}
         className="w-full h-full"
         onMouseEnter={plugin.current.stop}
         onMouseLeave={plugin.current.reset}
-        opts={{ loop: true }}
+        opts={{ align: "center", loop: true }}
       >
-        <CarouselContent className="h-full">
+        <CarouselContent className="-ml-4 h-full items-center">
           {properties.map((property, index) => (
-            <CarouselItem key={property.id} className="h-full">
-              <Link href={`/property/${property.id}`} className="block h-full w-full relative group">
-                <Image
-                  src={property.images[0]}
-                  alt={property.title}
-                  fill
-                  priority={index === 0}
-                  className="object-cover"
-                  data-ai-hint="house luxury"
-                  sizes="100vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
-                <div className="relative z-10 container h-full flex flex-col justify-end items-start text-white pb-12 md:pb-20">
-                    <Badge variant="destructive" className="text-base font-bold mb-4 shadow-lg accent-glow py-2 px-4 border-2 border-white/50">
-                      <Award className="mr-2 h-5 w-5" />
-                      Hot Deal
-                    </Badge>
-                    <h2 className="text-3xl md:text-5xl font-extrabold font-headline mb-2 text-glow">
-                      {property.title}
-                    </h2>
-                    <p className="text-md md:text-lg text-neutral-200 mb-4 max-w-2xl">
-                      {property.address}
-                    </p>
-                    <p className="text-3xl font-bold font-headline text-accent mb-6">
-                        ₹{property.price.toLocaleString('en-IN')}
-                        {property.type === 'rent' && <span className="text-lg text-neutral-300 font-body font-normal"> / month</span>}
-                    </p>
-                    <Button size="lg" className="rounded-full font-bold text-lg transition-transform duration-300 group-hover:scale-105 pointer-events-none">
-                      <span>View Details</span>
-                      <ArrowRight className="ml-2 h-5 w-5" />
-                    </Button>
+            <CarouselItem key={property.id} className="pl-4 basis-5/6 md:basis-3/4 lg:basis-2/3">
+                 <div className={cn(
+                    "transition-all duration-500 ease-in-out",
+                    index === current ? "opacity-100 scale-100" : "opacity-40 scale-90"
+                  )}>
+                  <Link href={`/property/${property.id}`} className="block h-full w-full relative group rounded-xl overflow-hidden shadow-lg border">
+                    <Image
+                      src={property.images[0]}
+                      alt={property.title}
+                      fill
+                      priority={index < 3}
+                      className="object-cover"
+                      data-ai-hint="house luxury"
+                      sizes="(max-width: 768px) 83vw, (max-width: 1200px) 75vw, 66vw"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+                    <div className="relative z-10 h-full flex flex-col justify-end items-start text-white p-6 md:p-8">
+                        <Badge variant="destructive" className="text-base font-bold mb-3 shadow-lg accent-glow py-1 px-3 border-2 border-white/50">
+                          <Award className="mr-2 h-5 w-5" />
+                          Hot Deal
+                        </Badge>
+                        <h2 className="text-xl md:text-3xl font-extrabold font-headline mb-1 text-glow">
+                          {property.title}
+                        </h2>
+                        <p className="text-sm md:text-base text-neutral-200 mb-2 max-w-2xl">
+                          {property.address}
+                        </p>
+                        <p className="text-2xl font-bold font-headline text-accent mb-4">
+                            ₹{property.price.toLocaleString('en-IN')}
+                            {property.type === 'rent' && <span className="text-base text-neutral-300 font-body font-normal"> / month</span>}
+                        </p>
+                        <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                           <Button size="icon" className="rounded-full pointer-events-none">
+                             <ArrowRight className="h-5 w-5" />
+                           </Button>
+                        </div>
+                    </div>
+                  </Link>
                 </div>
-              </Link>
             </CarouselItem>
           ))}
         </CarouselContent>
@@ -109,8 +130,9 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   );
 };
 
+
 const QuickLinksSection: FC = () => (
-    <section className="pt-4 pb-12 bg-card">
+    <section className="py-8 bg-card">
         <div className="container text-center">
             <h2 className="text-3xl md:text-4xl font-bold font-headline mb-4">Start Your Search</h2>
             <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
