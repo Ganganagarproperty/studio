@@ -14,8 +14,6 @@ async function getProperties(): Promise<GetPropertiesResult> {
   // If adminDb is not initialized, fall back to sample data.
   // This allows the build to succeed even if credentials are not present.
   if (!adminDb) {
-    // This console.warn is helpful for debugging but can be removed if noisy.
-    console.warn('Server: Firebase Admin not initialized, falling back to sample data for build.');
     return { properties: sampleProperties, source: 'sample' };
   }
   try {

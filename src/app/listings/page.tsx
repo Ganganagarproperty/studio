@@ -8,7 +8,6 @@ import type { Timestamp } from 'firebase-admin/firestore';
 
 async function getProperties() {
   if (!adminDb) {
-    // console.warn('Server: Firebase Admin not initialized, falling back to sample data for build.');
     return sampleProperties;
   }
   try {
