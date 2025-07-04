@@ -1,7 +1,6 @@
 
 
 import { ListingsClient } from '@/components/ListingsClient';
-import { collection, getDocs, orderBy, query } from 'firebase-admin/firestore';
 import { adminDb } from '@/lib/firebase-admin';
 import type { Property } from '@/lib/types';
 import { properties as sampleProperties } from '@/lib/data';
@@ -13,9 +12,9 @@ async function getProperties() {
     return sampleProperties;
   }
   try {
-    const propertiesCollection = collection(adminDb, 'properties');
-    const q = query(propertiesCollection, orderBy('createdAt', 'desc'));
-    const querySnapshot = await getDocs(q);
+    const propertiesCollection = adminDb.collection('properties');
+    const q = propertiesCollection.orderBy('createdAt', 'desc');
+    const querySnapshot = await q.get();
     
     if (!querySnapshot.empty) {
       const dbProperties: Property[] = querySnapshot.docs.map(doc => {
