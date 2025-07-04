@@ -1,6 +1,7 @@
 
 import Link from 'next/link';
-import { Building2, Facebook, Twitter, Instagram } from 'lucide-react';
+import { Facebook, Twitter, Instagram } from 'lucide-react';
+import { Logo } from './Logo';
 
 export function Footer() {
   return (
@@ -9,7 +10,7 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-1 space-y-4">
             <Link href="/" className="flex items-center space-x-2">
-              <Building2 className="h-8 w-8 text-primary" />
+              <Logo className="h-10 w-auto" />
               <span className="font-headline font-bold text-xl">
                 Ganganagar Property
               </span>

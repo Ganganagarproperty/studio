@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
-import { Building2, LogOut, Heart, Upload, UserCircle, Search } from 'lucide-react';
+import { LogOut, Heart, Upload, UserCircle, Search } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -13,6 +13,7 @@ import {
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu"
 import dynamic from 'next/dynamic';
+import { Logo } from './Logo';
 
 const LoginDialog = dynamic(() => import('@/components/LoginDialog').then((mod) => mod.LoginDialog), {
   ssr: false,
@@ -32,7 +33,7 @@ export function Header() {
       <div className="container flex h-20 items-center">
         <div className="mr-4 flex">
           <Link href="/" className="mr-6 flex items-center space-x-2">
-            <Building2 className="h-8 w-8 text-primary" />
+            <Logo className="h-10 w-auto" />
             <span className="font-bold font-headline text-xl">
               Ganganagar Property
             </span>
@@ -85,7 +86,7 @@ export function Header() {
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                         <Link href="/my-properties">
-                            <Building2 className="mr-2 h-4 w-4" />
+                            <Logo className="mr-2 h-4 w-4" />
                             <span>My Properties</span>
                         </Link>
                     </DropdownMenuItem>

@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { deletePropertyAction } from '@/lib/actions';
 import { LoginDialog } from "@/components/LoginDialog";
+import { Logo } from '@/components/Logo';
 
 const MyPropertiesSkeleton = () => (
      <div className="container py-12">
