@@ -1,9 +1,10 @@
 
 import { HomeClient } from '@/components/HomeClient';
-import { collection, getDocs, orderBy, query, Timestamp } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { collection, getDocs, orderBy, query } from 'firebase-admin/firestore';
+import { adminDb } from '@/lib/firebase-admin';
 import type { Property } from '@/lib/types';
 import { properties as sampleProperties } from '@/lib/data';
+import type { Timestamp } from 'firebase-admin/firestore';
 
 interface GetPropertiesResult {
   properties: Property[];
@@ -11,8 +12,15 @@ interface GetPropertiesResult {
 }
 
 async function getProperties(): Promise<GetPropertiesResult> {
+  // If adminDb is not initialized, fall back to sample data.
+  // This allows the build to succeed even if credentials are not present.
+  if (!adminDb) {
+    // This console.warn is helpful for debugging but can be removed if noisy.
+    // console.warn('Server: Firebase Admin not initialized, falling back to sample data for build.');
+    return { properties: sampleProperties, source: 'sample' };
+  }
   try {
-    const propertiesCollection = collection(db, 'properties');
+    const propertiesCollection = collection(adminDb, 'properties');
     const q = query(propertiesCollection, orderBy('createdAt', 'desc'));
     const querySnapshot = await getDocs(q);
     

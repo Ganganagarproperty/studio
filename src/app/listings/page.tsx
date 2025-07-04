@@ -1,13 +1,19 @@
 
+
 import { ListingsClient } from '@/components/ListingsClient';
-import { collection, getDocs, orderBy, query, Timestamp } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { collection, getDocs, orderBy, query } from 'firebase-admin/firestore';
+import { adminDb } from '@/lib/firebase-admin';
 import type { Property } from '@/lib/types';
 import { properties as sampleProperties } from '@/lib/data';
+import type { Timestamp } from 'firebase-admin/firestore';
 
 async function getProperties() {
+  if (!adminDb) {
+    // console.warn('Server: Firebase Admin not initialized, falling back to sample data for build.');
+    return sampleProperties;
+  }
   try {
-    const propertiesCollection = collection(db, 'properties');
+    const propertiesCollection = collection(adminDb, 'properties');
     const q = query(propertiesCollection, orderBy('createdAt', 'desc'));
     const querySnapshot = await getDocs(q);
     
