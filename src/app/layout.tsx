@@ -3,7 +3,7 @@ import './globals.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Providers } from '@/components/Providers';
-import { Inter, Playfair_Display } from 'next/font/google';
+import { Inter, Playfair_Display, Noto_Sans_Devanagari } from 'next/font/google';
 import { BottomNav } from '@/components/BottomNav';
 
 export const metadata: Metadata = {
@@ -24,13 +24,20 @@ const playfairDisplay = Playfair_Display({
   variable: '--font-playfair-display',
 });
 
+const notoSansDevanagari = Noto_Sans_Devanagari({
+  subsets: ['devanagari'],
+  weight: ['400', '700'],
+  display: 'swap',
+  variable: '--font-noto-sans-devanagari',
+});
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfairDisplay.variable} dark`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${playfairDisplay.variable} ${notoSansDevanagari.variable} dark`} suppressHydrationWarning>
       <head />
       <body className="font-body antialiased min-h-screen flex flex-col">
         <Providers>

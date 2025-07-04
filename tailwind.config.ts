@@ -17,8 +17,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        body: ['var(--font-inter)', 'sans-serif'],
-        headline: ['var(--font-playfair-display)', 'serif'],
+        body: ['var(--font-inter)', 'var(--font-noto-sans-devanagari)', 'sans-serif'],
+        headline: ['var(--font-playfair-display)', 'var(--font-noto-sans-devanagari)', 'serif'],
         code: ['monospace'],
       },
       colors: {

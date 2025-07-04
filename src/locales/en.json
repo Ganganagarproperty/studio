@@ -1,0 +1,17 @@
+{
+  "home": "Home",
+  "listings": "Listings",
+  "favourites": "Favourites",
+  "listProperty": "List Property",
+  "loginSignUp": "Login / Sign Up",
+  "myAccount": "My Account",
+  "profile": "Profile",
+  "myProperties": "My Properties",
+  "logout": "Logout",
+  "quickLinks": "Quick Links",
+  "contactUs": "Contact Us",
+  "followUs": "Follow Us",
+  "copyright": "© {year} Ganganagar Property. All Rights Reserved. Designed with creativity.",
+  "tagline": "Your trusted partner in finding the perfect property in Ganganagar.",
+  "upload": "List a Property"
+}

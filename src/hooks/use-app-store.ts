@@ -20,6 +20,10 @@ type AppState = {
   addFavourite: (id: string) => void;
   removeFavourite: (id: string) => void;
   isFavourite: (id: string) => boolean;
+
+  // Language
+  language: 'en' | 'hi';
+  setLanguage: (lang: 'en' | 'hi') => void;
 };
 
 const AppContext = createContext<AppState | undefined>(undefined);
@@ -27,6 +31,7 @@ const AppContext = createContext<AppState | undefined>(undefined);
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [favourites, setFavourites] = useState<string[]>([]);
+  const [language, setLanguageState] = useState<'en' | 'hi'>('en');
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
@@ -47,8 +52,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       if (storedFavourites) {
         setFavourites(JSON.parse(storedFavourites));
       }
+      const storedLanguage = localStorage.getItem('language');
+      if (storedLanguage === 'hi' || storedLanguage === 'en') {
+        setLanguageState(storedLanguage);
+      }
     } catch (error) {
-      console.error("Failed to parse favourites from localStorage", error);
+      console.error("Failed to parse from localStorage", error);
     }
 
     // Cleanup subscription on unmount
@@ -79,6 +88,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     return favourites.includes(id);
   }, [favourites]);
 
+  const setLanguage = useCallback((lang: 'en' | 'hi') => {
+    setLanguageState(lang);
+    localStorage.setItem('language', lang);
+  }, []);
+
   if (!isMounted) {
     // Render a skeleton or null while auth state is being determined
     return null;
@@ -87,7 +101,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   return React.createElement(
     AppContext.Provider,
     {
-      value: { user, logout, favourites, addFavourite, removeFavourite, isFavourite }
+      value: { user, logout, favourites, addFavourite, removeFavourite, isFavourite, language, setLanguage }
     },
     children
   );
