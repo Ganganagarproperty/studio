@@ -1,23 +1,25 @@
 
+'use server';
+
 import { ListingsClient } from '@/components/ListingsClient';
-import { collection, getDocs, query, orderBy, Timestamp } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { adminDb } from '@/lib/firebase-admin';
 import type { Property } from '@/lib/types';
 import { properties as sampleProperties } from '@/lib/data';
+import type { Timestamp } from 'firebase-admin/firestore';
 
 async function getProperties() {
   try {
-    const propertiesCollection = collection(db, 'properties');
-    const q = query(propertiesCollection, orderBy('createdAt', 'desc'));
-    const querySnapshot = await getDocs(q);
+    const propertiesCollection = adminDb.collection('properties');
+    const q = propertiesCollection.orderBy('createdAt', 'desc');
+    const querySnapshot = await q.get();
     
-    if (querySnapshot.docs.length > 0) {
+    if (!querySnapshot.empty) {
       const dbProperties: Property[] = querySnapshot.docs.map(doc => {
         const data = doc.data();
-        const createdAt = data.createdAt;
-        const serializedCreatedAt = createdAt instanceof Timestamp 
-          ? createdAt.toDate().toISOString() 
-          : (typeof createdAt === 'string' ? createdAt : new Date().toISOString());
+        const createdAt = data.createdAt as Timestamp;
+        const serializedCreatedAt = createdAt
+          ? createdAt.toDate().toISOString()
+          : new Date().toISOString();
 
         return {
           id: doc.id,

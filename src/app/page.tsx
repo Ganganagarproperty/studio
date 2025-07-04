@@ -1,8 +1,11 @@
+
+'use server';
+
 import { HomeClient } from '@/components/HomeClient';
-import { collection, getDocs, query, orderBy, Timestamp } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { adminDb } from '@/lib/firebase-admin';
 import type { Property } from '@/lib/types';
 import { properties as sampleProperties } from '@/lib/data';
+import type { Timestamp } from 'firebase-admin/firestore';
 
 interface GetPropertiesResult {
   properties: Property[];
@@ -11,18 +14,18 @@ interface GetPropertiesResult {
 
 async function getProperties(): Promise<GetPropertiesResult> {
   try {
-    const propertiesCollection = collection(db, 'properties');
-    const q = query(propertiesCollection, orderBy('createdAt', 'desc'));
-    const querySnapshot = await getDocs(q);
+    const propertiesCollection = adminDb.collection('properties');
+    const q = propertiesCollection.orderBy('createdAt', 'desc');
+    const querySnapshot = await q.get();
     
-    if (querySnapshot.docs.length > 0) {
+    if (!querySnapshot.empty) {
       const dbProperties: Property[] = querySnapshot.docs.map(doc => {
         const data = doc.data();
-        const createdAt = data.createdAt;
+        const createdAt = data.createdAt as Timestamp;
         // Firebase Timestamps are not serializable, so we convert them to strings
-        const serializedCreatedAt = createdAt instanceof Timestamp 
+        const serializedCreatedAt = createdAt
           ? createdAt.toDate().toISOString() 
-          : (typeof createdAt === 'string' ? createdAt : new Date().toISOString());
+          : new Date().toISOString();
 
         return {
           id: doc.id,
