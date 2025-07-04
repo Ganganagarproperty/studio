@@ -93,11 +93,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem('language', lang);
   }, []);
 
-  if (!isMounted) {
-    // Render a skeleton or null while auth state is being determined
-    return null;
-  }
-
   const value = useMemo(() => ({
     user,
     logout,
@@ -108,6 +103,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     language,
     setLanguage,
   }), [user, favourites, language, logout, addFavourite, removeFavourite, isFavourite, setLanguage]);
+
+  if (!isMounted) {
+    // Render a skeleton or null while auth state is being determined
+    return null;
+  }
 
   return React.createElement(AppContext.Provider, { value }, children);
 };
