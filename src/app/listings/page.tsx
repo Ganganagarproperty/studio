@@ -9,7 +9,6 @@ export const dynamic = 'force-dynamic';
 
 async function getProperties() {
   if (!adminDb) {
-    console.log("Firebase Admin not initialized, falling back to sample data for build.");
     return sampleProperties;
   }
   try {

@@ -14,7 +14,6 @@ interface GetPropertiesResult {
 
 async function getProperties(): Promise<GetPropertiesResult> {
   if (!adminDb) {
-    console.log("Firebase Admin not initialized, falling back to sample data for build.");
     return { properties: sampleProperties, source: 'sample' };
   }
   
