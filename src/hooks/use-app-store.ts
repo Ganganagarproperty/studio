@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback, useMemo } from 'react';
 import { onAuthStateChanged, signOut, type User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 
@@ -98,7 +98,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     return null;
   }
 
-  const value = {
+  const value = useMemo(() => ({
     user,
     logout,
     favourites,
@@ -107,7 +107,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     isFavourite,
     language,
     setLanguage,
-  };
+  }), [user, favourites, language, logout, addFavourite, removeFavourite, isFavourite, setLanguage]);
 
   return React.createElement(AppContext.Provider, { value }, children);
 };

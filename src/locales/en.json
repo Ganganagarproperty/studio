@@ -13,5 +13,8 @@
   "followUs": "Follow Us",
   "copyright": "© {year} Ganganagar Property. All Rights Reserved. Designed with creativity.",
   "tagline": "Your trusted partner in finding the perfect property in Ganganagar.",
-  "upload": "List a Property"
+  "upload": "List a Property",
+  "contactEmail": "Email: contact@gprop.dev",
+  "contactPhone": "Phone: +91 94148 76196",
+  "contactAddress": "Address: Ganganagar, Rajasthan"
 }
