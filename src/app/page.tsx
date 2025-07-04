@@ -1,11 +1,11 @@
 
-'use server';
-
 import { HomeClient } from '@/components/HomeClient';
 import { adminDb } from '@/lib/firebase-admin';
 import type { Property } from '@/lib/types';
 import { properties as sampleProperties } from '@/lib/data';
 import type { Timestamp } from 'firebase-admin/firestore';
+
+export const dynamic = 'force-dynamic';
 
 interface GetPropertiesResult {
   properties: Property[];
