@@ -8,6 +8,10 @@ import { properties as sampleProperties } from '@/lib/data';
 import type { Timestamp } from 'firebase-admin/firestore';
 
 async function getProperties() {
+  if (!adminDb) {
+    console.log("Firebase Admin not initialized, falling back to sample data for build.");
+    return sampleProperties;
+  }
   try {
     const propertiesCollection = adminDb.collection('properties');
     const q = propertiesCollection.orderBy('createdAt', 'desc');

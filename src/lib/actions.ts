@@ -11,28 +11,6 @@ const schema = z.object({
   image: z.instanceof(File),
 });
 
-function fileToDataURI(file: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (typeof reader.result === 'string') {
-                resolve(reader.result);
-            } else {
-                reject(new Error('Failed to read file as data URI'));
-            }
-        };
-        reader.onerror = (error) => {
-            reject(error);
-        };
-        // This is a browser API, but since the form submission originates from the client,
-        // the File object is transferred and can be handled by the server action environment.
-        // A more robust solution for server-side file reading might be needed if this were not a browser-initiated action.
-        // For Next.js Server Actions, this is a common pattern.
-        const blob = new Blob([file], { type: file.type });
-        reader.readAsDataURL(blob);
-    });
-}
-
 // A helper to convert a File object from FormData to a Base64 Data URI
 async function fileToGenerativePart(file: File) {
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -79,6 +57,10 @@ export async function generateCaptionAction(formData: FormData) {
 }
 
 export async function deletePropertyAction(propertyId: string, userId: string) {
+  if (!adminDb || !adminStorageBucket) {
+    return { error: 'Server configuration error. Firebase Admin not initialized.' };
+  }
+
   if (!propertyId || !userId) {
     return { error: 'Invalid input. Property ID and User ID are required.' };
   }
