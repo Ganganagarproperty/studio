@@ -18,13 +18,16 @@ import { Search, Award, KeyRound, ArrowRight, Flame, Tag, Home, Building2 } from
 import type { Property } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
+import { useTranslation } from '@/hooks/use-translation';
 
 interface HomeClientProps {
   initialProperties: Property[];
 }
 
-const HeroSection: FC = () => (
-    <section className="relative h-[50vh] sm:h-[60vh] md:h-[75vh] min-h-[300px] w-full flex items-center justify-center text-center text-white overflow-hidden mt-8">
+const HeroSection: FC = () => {
+  const { t } = useTranslation();
+  return (
+    <section className="relative h-[40vh] sm:h-[50vh] md:h-[60vh] min-h-[300px] w-full flex items-center justify-center text-center text-white overflow-hidden mt-8">
       <Image
         src="https://placehold.co/1920x1080.png"
         alt="Modern buildings"
@@ -36,25 +39,27 @@ const HeroSection: FC = () => (
       <div className="absolute inset-0 bg-black/60" />
       <div className="relative z-10 container flex flex-col items-center px-4">
         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-headline mb-4 text-glow animate-fade-in-down">
-          Find Your Dream Property
+          {t('findYourDreamProperty')}
         </h1>
         <p className="text-sm sm:text-base md:text-xl text-neutral-200 mb-8 max-w-3xl animate-fade-in-up">
-          Discover the finest selection of properties in Ganganagar. Your next home is just a search away.
+          {t('discoverFineSelection')}
         </p>
         <Button size="lg" asChild className="rounded-full font-bold text-lg animate-fade-in-up hover:scale-105 transition-transform duration-300 hover:accent-glow" style={{ animationDelay: '0.5s' }}>
           <Link href="/listings">
             <Search className="mr-3 h-5 w-5" />
-            Start Searching
+            {t('startSearching')}
           </Link>
         </Button>
       </div>
     </section>
-);
+  );
+};
 
 const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (!api) return;
@@ -65,7 +70,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   if (properties.length === 0) return <HeroSection />;
 
   return (
-    <section className="relative w-full h-[50vh] sm:h-[60vh] md:h-[75vh] min-h-[300px] overflow-hidden bg-background mt-8">
+    <section className="relative w-full h-[40vh] sm:h-[50vh] md:h-[60vh] min-h-[300px] overflow-hidden bg-background mt-8">
       <Carousel
         setApi={setApi}
         plugins={[plugin.current]}
@@ -95,7 +100,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
                   <div className="relative z-10 h-full flex flex-col justify-end items-start text-white p-4 sm:p-6 md:p-8">
                     <Badge variant="destructive" className="text-sm sm:text-base font-bold mb-3 shadow-lg accent-glow py-1 px-2 sm:px-3 border-2 border-white/50">
                       <Award className="mr-2 h-5 w-5" />
-                      Hot Deal
+                      {t('hotDeal')}
                     </Badge>
                     <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold font-headline mb-1 text-glow">
                       {property.title}
@@ -105,7 +110,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
                     </p>
                     <p className="text-xl sm:text-2xl md:text-3xl font-bold font-headline text-accent mb-4">
                       ₹{property.price.toLocaleString('en-IN')}
-                      {property.type === 'rent' && <span className="text-sm sm:text-base text-neutral-300 font-body font-normal"> / month</span>}
+                      {property.type === 'rent' && <span className="text-sm sm:text-base text-neutral-300 font-body font-normal"> / {t('rent')}</span>}
                     </p>
                     <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <Button size="icon" className="rounded-full pointer-events-none">
@@ -118,55 +123,58 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:flex" />
-        <CarouselNext className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:flex" />
+        <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:flex" />
+        <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:flex" />
       </Carousel>
     </section>
   );
 };
 
-const QuickLinksSection: FC = () => (
-  <section className="py-8 bg-card">
-    <div className="container text-center">
-      <h2 className="text-xl sm:text-2xl md:text-4xl font-bold font-headline mb-4">Start Your Search</h2>
-      <p className="text-sm sm:text-base text-muted-foreground mb-8 max-w-2xl mx-auto">
-        Quickly find properties for sale, for rent, or check out the hottest deals on the market.
-      </p>
-      <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-        <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
-          <Link href="/listings?type=sale">
-            <Tag className="mr-2 h-5 w-5" />
-            For Sale
-          </Link>
-        </Button>
-        <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
-          <Link href="/listings?type=rent">
-            <KeyRound className="mr-2 h-5 w-5" />
-            For Rent
-          </Link>
-        </Button>
-        <Button asChild size="lg" className="rounded-full font-bold">
-          <Link href="/listings?hotDeal=true">
-            <Flame className="mr-2 h-5 w-5" />
-            Hot Deals
-          </Link>
-        </Button>
-        <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
-          <Link href="/listings?propertyType=House">
-            <Home className="mr-2 h-5 w-5" />
-            Houses
-          </Link>
-        </Button>
-        <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
-          <Link href="/listings?propertyType=Apartment">
-            <Building2 className="mr-2 h-5 w-5" />
-            Apartments
-          </Link>
-        </Button>
+const QuickLinksSection: FC = () => {
+  const { t } = useTranslation();
+  return (
+    <section className="py-8 bg-card">
+      <div className="container text-center">
+        <h2 className="text-xl sm:text-2xl md:text-4xl font-bold font-headline mb-4">{t('startYourSearch')}</h2>
+        <p className="text-sm sm:text-base text-muted-foreground mb-8 max-w-2xl mx-auto">
+          {t('quicklyFindProperties')}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
+            <Link href="/listings?type=sale">
+              <Tag className="mr-2 h-5 w-5" />
+              {t('forSale')}
+            </Link>
+          </Button>
+          <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
+            <Link href="/listings?type=rent">
+              <KeyRound className="mr-2 h-5 w-5" />
+              {t('forRent')}
+            </Link>
+          </Button>
+          <Button asChild size="lg" className="rounded-full font-bold">
+            <Link href="/listings?hotDeal=true">
+              <Flame className="mr-2 h-5 w-5" />
+              {t('hotDeals')}
+            </Link>
+          </Button>
+          <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
+            <Link href="/listings?propertyType=House">
+              <Home className="mr-2 h-5 w-5" />
+              {t('houses')}
+            </Link>
+          </Button>
+          <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
+            <Link href="/listings?propertyType=Apartment">
+              <Building2 className="mr-2 h-5 w-5" />
+              {t('apartments')}
+            </Link>
+          </Button>
+        </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property[]; sectionClassName?: string }> = ({ title, properties, sectionClassName }) => {
   const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
@@ -199,23 +207,28 @@ const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property
   );
 };
 
-const ViewAllPropertiesSection: FC = () => (
-  <section className="py-20 bg-background text-center">
-    <div className="container">
-      <h2 className="text-xl sm:text-2xl md:text-3xl font-bold font-headline mb-4">There's More to Discover</h2>
-      <p className="text-sm sm:text-base text-muted-foreground mb-8 max-w-2xl mx-auto">
-        We have a wide range of properties to suit every need and budget. Explore all our listings to find your perfect match.
-      </p>
-      <Button asChild size="lg" className="rounded-full font-bold">
-        <Link href="/listings">
-          View All Properties <ArrowRight className="ml-2 h-5 w-5" />
-        </Link>
-      </Button>
-    </div>
-  </section>
-);
+const ViewAllPropertiesSection: FC = () => {
+  const { t } = useTranslation();
+  return (
+    <section className="py-20 bg-background text-center">
+      <div className="container">
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold font-headline mb-4">{t('theresMoreToDiscover')}</h2>
+        <p className="text-sm sm:text-base text-muted-foreground mb-8 max-w-2xl mx-auto">
+          {t('wideRangeOfProperties')}
+        </p>
+        <Button asChild size="lg" className="rounded-full font-bold">
+          <Link href="/listings">
+            {t('viewAllProperties')} <ArrowRight className="ml-2 h-5 w-5" />
+          </Link>
+        </Button>
+      </div>
+    </section>
+  );
+};
 
 export function HomeClient({ initialProperties }: HomeClientProps) {
+  const { t } = useTranslation();
+
   const hotDeals = useMemo(() =>
     initialProperties
       .filter(p => p.isHotDeal)
@@ -240,12 +253,15 @@ export function HomeClient({ initialProperties }: HomeClientProps) {
     [initialProperties]
   );
 
+  const saleTitle = <>{t('latestPropertiesFor')} <span className="text-primary">{t('sale')}</span></>;
+  const rentTitle = <>{t('latestPropertiesFor')} <span className="text-primary">{t('rent')}</span></>;
+
   return (
     <div className="flex flex-col">
       {hotDeals.length > 0 ? <HeroCarousel properties={hotDeals} /> : <HeroSection />}
       <QuickLinksSection />
-      <ListingsCarouselSection title={<>Latest Properties for <span className="text-primary">Sale</span></>} properties={newForSale} sectionClassName="bg-card" />
-      <ListingsCarouselSection title={<>Latest Properties for <span className="text-primary">Rent</span></>} properties={newForRent} sectionClassName="bg-background" />
+      <ListingsCarouselSection title={saleTitle} properties={newForSale} sectionClassName="bg-card" />
+      <ListingsCarouselSection title={rentTitle} properties={newForRent} sectionClassName="bg-background" />
       <ViewAllPropertiesSection />
     </div>
   );

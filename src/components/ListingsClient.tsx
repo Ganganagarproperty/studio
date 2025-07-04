@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, type FC, useEffect } from 'react';
@@ -28,6 +27,7 @@ import {
   SheetClose,
 } from '@/components/ui/sheet';
 import { ScrollArea } from './ui/scroll-area';
+import { useTranslation } from '@/hooks/use-translation';
 
 interface ListingsClientProps {
   initialProperties: Property[];
@@ -54,6 +54,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   initialProperties,
 }) => {
   const searchParams = useSearchParams();
+  const { t } = useTranslation();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [listingType, setListingType] = useState(
@@ -145,29 +146,29 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   const Filters = () => (
     <div className="space-y-6">
       <div className="grid gap-2">
-        <Label>Listing Type</Label>
+        <Label>{t('listingType')}</Label>
         <Select value={listingType} onValueChange={setListingType}>
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="sale">For Sale</SelectItem>
-            <SelectItem value="rent">For Rent</SelectItem>
+            <SelectItem value="all">{t('all')}</SelectItem>
+            <SelectItem value="sale">{t('forSale')}</SelectItem>
+            <SelectItem value="rent">{t('forRent')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       <div className="grid gap-2">
-        <Label>Property Type</Label>
+        <Label>{t('propertyType')}</Label>
         <Select value={propertyType} onValueChange={setPropertyType}>
           <SelectTrigger>
-            <SelectValue placeholder="Select type" />
+            <SelectValue placeholder={t('selectType')} />
           </SelectTrigger>
           <SelectContent>
             {propertyTypes.map((type) => (
               <SelectItem key={type} value={type} className="capitalize">
-                {type}
+                {type === 'all' ? t('all') : type}
               </SelectItem>
             ))}
           </SelectContent>
@@ -175,13 +176,13 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       </div>
 
       <div className="grid gap-2">
-        <Label>Bedrooms</Label>
+        <Label>{t('bedrooms')}</Label>
         <Select value={bedrooms} onValueChange={setBedrooms}>
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="any">Any</SelectItem>
+            <SelectItem value="any">{t('any')}</SelectItem>
             <SelectItem value="1">1+</SelectItem>
             <SelectItem value="2">2+</SelectItem>
             <SelectItem value="3">3+</SelectItem>
@@ -192,22 +193,22 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       </div>
 
       <div className="grid gap-2">
-        <Label>Sort By</Label>
+        <Label>{t('sortBy')}</Label>
         <Select value={sortBy} onValueChange={setSortBy}>
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="newest">Newest</SelectItem>
-            <SelectItem value="price-asc">Price: Low to High</SelectItem>
-            <SelectItem value="price-desc">Price: High to Low</SelectItem>
+            <SelectItem value="newest">{t('newest')}</SelectItem>
+            <SelectItem value="price-asc">{t('priceAsc')}</SelectItem>
+            <SelectItem value="price-desc">{t('priceDesc')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       <div className="grid gap-4">
         <div className="flex justify-between items-center">
-          <Label>Price Range</Label>
+          <Label>{t('priceRange')}</Label>
           <span className="font-semibold text-primary text-sm">
             ₹{priceRange[0].toLocaleString('en-IN')} - ₹
             {priceRange[1].toLocaleString('en-IN')}
@@ -233,7 +234,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
           htmlFor="hot-deals-sheet"
           className="text-base font-semibold text-primary cursor-pointer"
         >
-          Show Hot Deals Only
+          {t('showHotDealsOnly')}
         </Label>
       </div>
     </div>
@@ -243,11 +244,10 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     <div className="container py-12">
       <div className="text-center mb-12">
         <h1 className="text-3xl md:text-4xl font-bold font-headline mb-2">
-          Explore All Properties
+          {t('exploreAllProperties')}
         </h1>
         <p className="text-muted-foreground">
-          Find your next home or investment from our complete collection of
-          listings.
+          {t('findYourNextHome')}
         </p>
       </div>
 
@@ -258,7 +258,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
             <Input
               id="search"
               type="search"
-              placeholder="Search by name or address..."
+              placeholder={t('searchPlaceholder')}
               className="w-full pl-10 h-12 text-base"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -268,12 +268,12 @@ export const ListingsClient: FC<ListingsClientProps> = ({
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="h-12 w-12 flex-shrink-0">
                 <Filter className="h-5 w-5" />
-                <span className="sr-only">Open Filters</span>
+                <span className="sr-only">{t('openFilters')}</span>
               </Button>
             </SheetTrigger>
             <SheetContent>
               <SheetHeader>
-                <SheetTitle>Filter Properties</SheetTitle>
+                <SheetTitle>{t('filterProperties')}</SheetTitle>
               </SheetHeader>
               <ScrollArea className="h-[calc(100%-8rem)] pr-6">
                 <div className="py-6">
@@ -283,10 +283,10 @@ export const ListingsClient: FC<ListingsClientProps> = ({
               <SheetFooter className="flex-row sm:flex-row gap-2 pt-4 border-t">
                 <Button onClick={resetFilters} variant="secondary" className="w-full">
                     <ListRestart className="mr-2 h-4 w-4" />
-                    Reset
+                    {t('reset')}
                 </Button>
                 <SheetClose asChild>
-                  <Button type="button" className="w-full">Done</Button>
+                  <Button type="button" className="w-full">{t('done')}</Button>
                 </SheetClose>
               </SheetFooter>
             </SheetContent>
@@ -304,11 +304,10 @@ export const ListingsClient: FC<ListingsClientProps> = ({
         <div className="text-center py-20 bg-card rounded-lg flex flex-col items-center border border-dashed border-border">
           <Search className="w-16 h-16 md:w-20 md:h-20 text-muted-foreground/30 mb-6" />
           <h2 className="text-2xl md:text-3xl font-headline font-bold mb-2">
-            No Properties Found
+            {t('noPropertiesFound')}
           </h2>
           <p className="text-muted-foreground mb-6 max-w-sm">
-            Try adjusting your search or filter criteria to find what you're
-            looking for.
+            {t('noPropertiesFoundDesc')}
           </p>
         </div>
       )}

@@ -5,9 +5,11 @@ import { useAppStore } from "@/hooks/use-app-store";
 import { Button } from "@/components/ui/button";
 import { LoginDialog } from "@/components/LoginDialog";
 import { Lock } from "lucide-react";
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function UploadPage() {
     const { user } = useAppStore();
+    const { t } = useTranslation();
 
     if (!user) {
         return (
@@ -16,10 +18,10 @@ export default function UploadPage() {
                     <div className="p-4 bg-primary/10 rounded-full mb-6">
                         <Lock className="w-12 h-12 text-primary" />
                     </div>
-                    <h1 className="text-3xl md:text-4xl font-bold font-headline mb-4">Access Denied</h1>
-                    <p className="text-muted-foreground mb-8">You must be logged in to list a new property on the platform.</p>
+                    <h1 className="text-3xl md:text-4xl font-bold font-headline mb-4">{t('accessDenied')}</h1>
+                    <p className="text-muted-foreground mb-8">{t('loginToUpload')}</p>
                     <LoginDialog>
-                        <Button size="lg" className="rounded-full font-bold">Login to Continue</Button>
+                        <Button size="lg" className="rounded-full font-bold">{t('loginToContinue')}</Button>
                     </LoginDialog>
                 </div>
             </div>
@@ -29,8 +31,8 @@ export default function UploadPage() {
   return (
     <div className="container py-12">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl md:text-4xl font-bold font-headline mb-2">List Your Property</h1>
-        <p className="text-muted-foreground mb-8">Fill in the details below to put your property on the market.</p>
+        <h1 className="text-3xl md:text-4xl font-bold font-headline mb-2">{t('listYourProperty')}</h1>
+        <p className="text-muted-foreground mb-8">{t('listYourPropertyDesc')}</p>
         <UploadForm />
       </div>
     </div>

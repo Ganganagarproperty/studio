@@ -8,6 +8,7 @@ import type { Property } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
 import Link from 'next/link';
+import { useTranslation } from '@/hooks/use-translation';
 
 interface PropertyCardProps {
   property: Property;
@@ -17,6 +18,7 @@ interface PropertyCardProps {
 
 export function PropertyCard({ property, aspectRatio = 'aspect-video', priority = false }: PropertyCardProps) {
   const { isFavourite, addFavourite, removeFavourite } = useAppStore();
+  const { t } = useTranslation();
   const isFav = isFavourite(property.id);
 
   const toggleFavourite = (e: React.MouseEvent) => {
@@ -55,7 +57,7 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
           
           <div className="absolute top-3 left-3 right-3 flex justify-between items-start">
               {property.isHotDeal ? (
-                  <Badge className="bg-primary border-primary text-primary-foreground shadow-lg">Hot Deal</Badge>
+                  <Badge className="bg-primary border-primary text-primary-foreground shadow-lg">{t('hotDeal')}</Badge>
               ) : <div/>}
               <Button
                 size="icon"
@@ -79,25 +81,25 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
               <p className="text-xl sm:text-2xl font-bold font-headline text-primary">
               ₹{property.price.toLocaleString('en-IN')}
               </p>
-              {property.type === 'rent' && <span className="text-sm text-muted-foreground">/ month</span>}
+              {property.type === 'rent' && <span className="text-sm text-muted-foreground">/ {t('rent')}</span>}
           </div>
           <div className="flex justify-around text-sm text-muted-foreground border-t pt-3 sm:pt-4">
             <div className="flex flex-col items-center gap-1">
               <BedDouble className="h-5 w-5 text-accent" />
-              <span className="text-xs text-foreground">{property.bedrooms} Beds</span>
+              <span className="text-xs text-foreground">{property.bedrooms} {t('beds')}</span>
             </div>
             <div className="flex flex-col items-center gap-1">
               <Bath className="h-5 w-5 text-accent" />
-              <span className="text-xs text-foreground">{property.bathrooms} Baths</span>
+              <span className="text-xs text-foreground">{property.bathrooms} {t('baths')}</span>
             </div>
             <div className="flex flex-col items-center gap-1">
               <Maximize className="h-5 w-5 text-accent" />
-              <span className="text-xs text-foreground">{property.area} sqft</span>
+              <span className="text-xs text-foreground">{property.area} {t('sqft')}</span>
             </div>
           </div>
            <div className="mt-auto pt-3 sm:pt-4">
             <Button onClick={handleInquire} className="w-full font-bold rounded-full bg-primary/90 hover:bg-primary hover:scale-105 transition-transform">
-              Inquire Now
+              {t('inquireNow')}
             </Button>
           </div>
         </div>

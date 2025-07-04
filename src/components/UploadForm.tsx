@@ -1,4 +1,3 @@
-
 'use client';
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,6 +29,7 @@ import { addDoc, collection, Timestamp } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/hooks/use-translation";
 
 const MAX_IMAGES = 3;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -82,6 +82,7 @@ export function UploadForm() {
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const { user } = useAppStore();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const form = useForm<UploadFormValues>({
     resolver: zodResolver(uploadFormSchema),
@@ -256,7 +257,7 @@ export function UploadForm() {
           name="images"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Property Images</FormLabel>
+              <FormLabel>{t('propertyImages')}</FormLabel>
               <FormControl>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   {imagePreviews.map((src, index) => (
@@ -272,15 +273,15 @@ export function UploadForm() {
                     <label className="flex flex-col items-center justify-center w-full h-full aspect-square rounded-md border-2 border-dashed border-muted-foreground/50 cursor-pointer hover:bg-muted/50 transition-colors">
                       <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center">
                         <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
-                        <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">Click to upload</span> or drag and drop</p>
-                        <p className="text-xs text-muted-foreground">PNG, JPG, WebP (Max 10MB)</p>
+                        <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">{t('clickToUpload')}</span> or drag and drop</p>
+                        <p className="text-xs text-muted-foreground">{t('uploadDesc')}</p>
                       </div>
                       <input type="file" className="hidden" multiple accept="image/png, image/jpeg, image/webp" onChange={(e) => handleImageChange(e, field.onChange)} />
                     </label>
                   )}
                 </div>
               </FormControl>
-              <FormDescription>Upload 1 to {MAX_IMAGES} images. The first image will be the main one.</FormDescription>
+              <FormDescription>{t('uploadImagesDesc').replace('{maxImages}', MAX_IMAGES.toString())}</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -290,30 +291,30 @@ export function UploadForm() {
             <div className="space-y-8">
                 <FormField control={form.control} name="title" render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Property Title</FormLabel>
-                    <FormControl><Input placeholder="e.g. Modern Villa with Pool" {...field} /></FormControl>
+                    <FormLabel>{t('propertyTitle')}</FormLabel>
+                    <FormControl><Input placeholder={t('titlePlaceholder')} {...field} /></FormControl>
                     <FormMessage />
                     </FormItem>
                 )} />
                 <FormField control={form.control} name="address" render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Address</FormLabel>
-                    <FormControl><Input placeholder="e.g. Sadhbhawna Nagar, Ganganagar" {...field} /></FormControl>
+                    <FormLabel>{t('address')}</FormLabel>
+                    <FormControl><Input placeholder={t('addressPlaceholder')} {...field} /></FormControl>
                     <FormMessage />
                     </FormItem>
                 )} />
                 <FormField control={form.control} name="type" render={({ field }) => (
                     <FormItem className="space-y-3">
-                    <FormLabel>Listing Type</FormLabel>
+                    <FormLabel>{t('listingType')}</FormLabel>
                     <FormControl>
                         <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4">
                             <FormItem className="flex items-center space-x-2 space-y-0">
                                 <FormControl><RadioGroupItem value="sale" /></FormControl>
-                                <FormLabel className="font-normal">For Sale</FormLabel>
+                                <FormLabel className="font-normal">{t('forSale')}</FormLabel>
                             </FormItem>
                             <FormItem className="flex items-center space-x-2 space-y-0">
                                 <FormControl><RadioGroupItem value="rent" /></FormControl>
-                                <FormLabel className="font-normal">For Rent</FormLabel>
+                                <FormLabel className="font-normal">{t('forRent')}</FormLabel>
                             </FormItem>
                         </RadioGroup>
                     </FormControl>
@@ -322,7 +323,7 @@ export function UploadForm() {
                 )} />
                 <FormField control={form.control} name="price" render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Price (in INR)</FormLabel>
+                    <FormLabel>{t('priceInr')}</FormLabel>
                     <FormControl><Input type="number" placeholder="e.g. 4500000" {...field} /></FormControl>
                     <FormMessage />
                     </FormItem>
@@ -334,11 +335,11 @@ export function UploadForm() {
                     name="propertyType"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Property Type</FormLabel>
+                        <FormLabel>{t('propertyType')}</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Select a property type" />
+                              <SelectValue placeholder={t('selectPropertyType')} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -358,7 +359,7 @@ export function UploadForm() {
                     {showResidentialFields && (
                       <FormField control={form.control} name="bedrooms" render={({ field }) => (
                           <FormItem>
-                          <FormLabel>Bedrooms</FormLabel>
+                          <FormLabel>{t('bedrooms')}</FormLabel>
                           <FormControl><Input type="number" placeholder="e.g. 3" {...field} /></FormControl>
                           <FormMessage />
                           </FormItem>
@@ -367,7 +368,7 @@ export function UploadForm() {
                     {showResidentialFields && (
                       <FormField control={form.control} name="bathrooms" render={({ field }) => (
                           <FormItem>
-                          <FormLabel>Bathrooms</FormLabel>
+                          <FormLabel>{t('baths')}</FormLabel>
                           <FormControl><Input type="number" placeholder="e.g. 2" {...field} /></FormControl>
                           <FormMessage />
                           </FormItem>
@@ -375,7 +376,7 @@ export function UploadForm() {
                     )}
                     <FormField control={form.control} name="area" render={({ field }) => (
                         <FormItem className={cn(showResidentialFields && "col-span-1 sm:col-span-3")}>
-                        <FormLabel>Area (sqft)</FormLabel>
+                        <FormLabel>{t('area')} ({t('sqft')})</FormLabel>
                         <FormControl><Input type="number" placeholder="e.g. 1500" {...field} /></FormControl>
                         <FormMessage />
                         </FormItem>
@@ -383,9 +384,9 @@ export function UploadForm() {
                  </div>
                 <FormField control={form.control} name="keyFeatures" render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Key Features</FormLabel>
-                    <FormControl><Textarea placeholder="e.g. Swimming Pool, Garden, Modern Kitchen, 2-Car Garage" {...field} /></FormControl>
-                    <FormDescription>Comma-separated list of features. Used for AI generation.</FormDescription>
+                    <FormLabel>{t('keyFeatures')}</FormLabel>
+                    <FormControl><Textarea placeholder={t('featuresPlaceholder')} {...field} /></FormControl>
+                    <FormDescription>{t('featuresDesc')}</FormDescription>
                     <FormMessage />
                     </FormItem>
                 )} />
@@ -398,13 +399,13 @@ export function UploadForm() {
           render={({ field }) => (
             <FormItem>
               <div className="flex items-center justify-between">
-                <FormLabel>Description</FormLabel>
+                <FormLabel>{t('description')}</FormLabel>
                 <Button type="button" variant="outline" size="sm" onClick={handleGenerateDescription} disabled={isGenerating}>
                   <Sparkles className="mr-2 h-4 w-4" />
-                  {isGenerating ? 'Generating...' : 'Generate with AI'}
+                  {isGenerating ? t('generating') : t('generateWithAi')}
                 </Button>
               </div>
-              <FormControl><Textarea placeholder="Describe your property..." className="min-h-[120px]" {...field} /></FormControl>
+              <FormControl><Textarea placeholder={t('descriptionPlaceholder')} className="min-h-[120px]" {...field} /></FormControl>
               <FormMessage />
             </FormItem>
           )}
@@ -417,10 +418,10 @@ export function UploadForm() {
             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 bg-card">
                 <div className="space-y-0.5">
                 <FormLabel>
-                    Mark as Hot Deal
+                    {t('markAsHotDeal')}
                 </FormLabel>
                 <FormDescription>
-                    Hot deals are featured prominently on the homepage.
+                    {t('hotDealDesc')}
                 </FormDescription>
                 </div>
                 <FormControl>
@@ -434,7 +435,7 @@ export function UploadForm() {
         />
 
         <Button type="submit" size="lg" disabled={isSubmitting}>
-          {isSubmitting ? 'Submitting...' : 'Submit Property'}
+          {isSubmitting ? t('submitting') : t('submitProperty')}
         </Button>
       </form>
     </Form>

@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PropertyCard } from '@/components/PropertyCard';
 import { PropertyCardSkeleton } from '@/components/PropertyCardSkeleton';
+import { useTranslation } from '@/hooks/use-translation';
 
 const PropertyDetailsSkeleton = () => {
     return (
@@ -79,6 +80,7 @@ export default function PropertyDetailsPage() {
     const [property, setProperty] = useState<Property | null>(null);
     const [similarProperties, setSimilarProperties] = useState<Property[]>([]);
     const [loading, setLoading] = useState(true);
+    const { t } = useTranslation();
 
     useEffect(() => {
         async function getProperty(id: string) {
@@ -170,6 +172,8 @@ export default function PropertyDetailsPage() {
     const inquiryText = `Hello, I am interested in your property listed on Ganganagar Property: "${property.title}" (ID: ${property.id}). Please provide more details.`;
     const whatsappUrl = `https://wa.me/919414876196?text=${encodeURIComponent(inquiryText)}`;
 
+    const similarPropertiesTitle = <>{t('similar')} <span className="text-primary">{t('properties')}</span></>;
+
     return (
         <div className="bg-background">
             <div className="container py-12 md:py-20">
@@ -205,19 +209,19 @@ export default function PropertyDetailsPage() {
                                 <div className="flex justify-between items-start gap-4">
                                     <div>
                                         <Badge variant={property.type === 'sale' ? 'default' : 'secondary'} className="capitalize mb-2">
-                                            For {property.type}
+                                            {t('for')} {t(property.type)}
                                         </Badge>
                                         <h1 className="text-2xl md:text-3xl font-headline font-bold text-primary">{property.title}</h1>
                                         <p className="text-muted-foreground mt-1">{property.address}</p>
                                     </div>
-                                    {property.isHotDeal && <Badge className="bg-primary text-primary-foreground text-sm shadow-lg whitespace-nowrap mt-1">Hot Deal</Badge>}
+                                    {property.isHotDeal && <Badge className="bg-primary text-primary-foreground text-sm shadow-lg whitespace-nowrap mt-1">{t('hotDeal')}</Badge>}
                                 </div>
                             </CardHeader>
                             <CardContent className="space-y-6 flex-grow flex flex-col">
                                 <div>
                                     <p className="text-3xl md:text-4xl font-bold font-headline text-accent">
                                         ₹{property.price.toLocaleString('en-IN')}
-                                        {property.type === 'rent' && <span className="text-lg text-muted-foreground font-body font-normal"> / month</span>}
+                                        {property.type === 'rent' && <span className="text-lg text-muted-foreground font-body font-normal"> {t('perMonth')}</span>}
                                     </p>
                                 </div>
                                 
@@ -227,17 +231,17 @@ export default function PropertyDetailsPage() {
                                     <div className="flex flex-col items-center justify-center gap-2 p-2 rounded-md bg-muted/50 h-full">
                                         <BedDouble className="h-7 w-7 text-primary" />
                                         <span className="font-semibold">{property.bedrooms}</span>
-                                        <span className="text-xs text-muted-foreground">Beds</span>
+                                        <span className="text-xs text-muted-foreground">{t('beds')}</span>
                                     </div>
                                     <div className="flex flex-col items-center justify-center gap-2 p-2 rounded-md bg-muted/50 h-full">
                                         <Bath className="h-7 w-7 text-primary" />
                                         <span className="font-semibold">{property.bathrooms}</span>
-                                        <span className="text-xs text-muted-foreground">Baths</span>
+                                        <span className="text-xs text-muted-foreground">{t('baths')}</span>
                                     </div>
                                     <div className="flex flex-col items-center justify-center gap-2 p-2 rounded-md bg-muted/50 h-full">
                                         <Maximize className="h-7 w-7 text-primary" />
                                         <span className="font-semibold">{property.area}</span>
-                                        <span className="text-xs text-muted-foreground">sqft</span>
+                                        <span className="text-xs text-muted-foreground">{t('sqft')}</span>
                                     </div>
                                 </div>
                                 
@@ -245,7 +249,7 @@ export default function PropertyDetailsPage() {
                                     <Button asChild size="lg" className="w-full font-bold text-base md:text-lg rounded-full hover:scale-105 transition-transform duration-300 hover:accent-glow">
                                         <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                                             <Phone className="mr-3 h-5 w-5"/>
-                                            Inquire Now
+                                            {t('inquireNow')}
                                         </a>
                                     </Button>
                                 </div>
@@ -259,11 +263,11 @@ export default function PropertyDetailsPage() {
                      <div className="md:col-span-3">
                         <Card>
                             <CardHeader>
-                                <CardTitle>About this property</CardTitle>
+                                <CardTitle>{t('aboutThisProperty')}</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <p className="text-muted-foreground leading-relaxed">
-                                    { property.description || 'No description provided.' }
+                                    { property.description || t('noDescriptionProvided') }
                                 </p>
                             </CardContent>
                         </Card>
@@ -271,7 +275,7 @@ export default function PropertyDetailsPage() {
                     <div className="md:col-span-2">
                         <Card>
                              <CardHeader>
-                                <CardTitle>Key Features</CardTitle>
+                                <CardTitle>{t('keyFeatures')}</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <ul className="space-y-3">
@@ -283,7 +287,7 @@ export default function PropertyDetailsPage() {
                                             </li>
                                         ))
                                     ) : (
-                                        <li className="text-muted-foreground">No features listed.</li>
+                                        <li className="text-muted-foreground">{t('noFeaturesListed')}</li>
                                     )}
                                 </ul>
                             </CardContent>
@@ -295,7 +299,7 @@ export default function PropertyDetailsPage() {
                 {similarProperties.length > 0 && (
                     <div className="mt-20">
                         <h2 className="text-3xl md:text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-16 md:after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
-                            Similar <span className="text-primary">Properties</span>
+                            {similarPropertiesTitle}
                         </h2>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                             {similarProperties.map((p) => (

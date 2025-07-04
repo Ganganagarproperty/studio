@@ -17,6 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { auth } from '@/lib/firebase';
 import { RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } from 'firebase/auth';
 import { Loader2 } from 'lucide-react';
+import { useTranslation } from '@/hooks/use-translation';
 
 // Declare RecaptchaVerifier in a wider scope
 let recaptchaVerifier: RecaptchaVerifier | null = null;
@@ -30,6 +31,7 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(false);
   const recaptchaContainerRef = useRef<HTMLDivElement | null>(null);
   const { toast } = useToast();
+  const { t } = useTranslation();
   
   // Set up reCAPTCHA
   useEffect(() => {
@@ -136,16 +138,16 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Login or Sign Up</DialogTitle>
+          <DialogTitle>{t('loginDialogTitle')}</DialogTitle>
           <DialogDescription>
-            {step === 'phone' ? 'Enter your phone number to receive a verification code.' : 'Enter the 6-digit code sent to your phone.'}
+            {step === 'phone' ? t('loginDialogPhoneDesc') : t('loginDialogOtpDesc')}
           </DialogDescription>
         </DialogHeader>
         
         {step === 'phone' ? (
             <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="phone" className="text-right">Phone</Label>
+                    <Label htmlFor="phone" className="text-right">{t('phone')}</Label>
                     <div className="col-span-3 flex items-center gap-2">
                         <span className="text-sm border h-10 px-3 py-2 rounded-md bg-muted text-muted-foreground">+91</span>
                         <Input
@@ -163,7 +165,7 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
         ) : (
              <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="otp" className="text-right">OTP</Label>
+                    <Label htmlFor="otp" className="text-right">{t('otp')}</Label>
                     <Input
                     id="otp"
                     value={otp}
@@ -181,7 +183,7 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
         <DialogFooter>
           <Button onClick={step === 'phone' ? handleSendOtp : handleVerifyOtp} disabled={loading}>
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {step === 'phone' ? 'Send OTP' : 'Verify & Login'}
+            {step === 'phone' ? t('sendOtp') : t('verifyLogin')}
           </Button>
         </DialogFooter>
         <div ref={recaptchaContainerRef}></div>

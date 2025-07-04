@@ -4,18 +4,20 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Flame, KeyRound, Map as MapIcon, Tag, Home } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-const navItems = [
-  { id: 'home', href: '/', label: 'Home', icon: Home },
-  { id: 'sale', href: '/listings?type=sale', label: 'Sale', icon: Tag },
-  { id: 'rent', href: '/listings?type=rent', label: 'Rent', icon: KeyRound },
-  { id: 'hot', href: '/listings?hotDeal=true', label: 'Hot Deals', icon: Flame },
-  { id: 'map', href: '/map', label: 'Map', icon: MapIcon },
-];
+import { useTranslation } from '@/hooks/use-translation';
 
 export function BottomNav() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { t } = useTranslation();
+  
+  const navItems = [
+    { id: 'home', href: '/', label: t('home'), icon: Home },
+    { id: 'sale', href: '/listings?type=sale', label: t('sale'), icon: Tag },
+    { id: 'rent', href: '/listings?type=rent', label: t('rent'), icon: KeyRound },
+    { id: 'hot', href: '/listings?hotDeal=true', label: t('hotDeals'), icon: Flame },
+    { id: 'map', href: '/map', label: t('map'), icon: MapIcon },
+  ];
 
   const isActive = (item: typeof navItems[0]) => {
     const type = searchParams.get('type');
