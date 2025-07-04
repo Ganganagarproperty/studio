@@ -1,11 +1,9 @@
 
 import { HomeClient } from '@/components/HomeClient';
-import { adminDb } from '@/lib/firebase-admin';
+import { collection, getDocs, orderBy, query, Timestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import type { Property } from '@/lib/types';
 import { properties as sampleProperties } from '@/lib/data';
-import type { Timestamp } from 'firebase-admin/firestore';
-
-export const dynamic = 'force-dynamic';
 
 interface GetPropertiesResult {
   properties: Property[];
@@ -13,14 +11,10 @@ interface GetPropertiesResult {
 }
 
 async function getProperties(): Promise<GetPropertiesResult> {
-  if (!adminDb) {
-    return { properties: sampleProperties, source: 'sample' };
-  }
-  
   try {
-    const propertiesCollection = adminDb.collection('properties');
-    const q = propertiesCollection.orderBy('createdAt', 'desc');
-    const querySnapshot = await q.get();
+    const propertiesCollection = collection(db, 'properties');
+    const q = query(propertiesCollection, orderBy('createdAt', 'desc'));
+    const querySnapshot = await getDocs(q);
     
     if (!querySnapshot.empty) {
       const dbProperties: Property[] = querySnapshot.docs.map(doc => {
