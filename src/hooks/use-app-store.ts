@@ -98,13 +98,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     return null;
   }
 
-  return React.createElement(
-    AppContext.Provider,
-    {
-      value: { user, logout, favourites, addFavourite, removeFavourite, isFavourite, language, setLanguage }
-    },
-    children
-  );
+  const value = {
+    user,
+    logout,
+    favourites,
+    addFavourite,
+    removeFavourite,
+    isFavourite,
+    language,
+    setLanguage,
+  };
+
+  return React.createElement(AppContext.Provider, { value }, children);
 };
 
 export const useAppStore = () => {
