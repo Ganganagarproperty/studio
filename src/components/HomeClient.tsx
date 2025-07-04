@@ -70,7 +70,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   if (properties.length === 0) return <HeroSection />;
 
   return (
-    <section className="relative w-full h-[52vh] overflow-hidden bg-background mt-8">
+    <section className="relative w-full h-[50vh] overflow-hidden bg-background mt-8">
 
       <Carousel
         setApi={setApi}
@@ -84,9 +84,9 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
           {properties.map((property, index) => (
             <CarouselItem key={property.id} className="pl-4 basis-4/5 md:basis-2/3 lg:basis-1/2">
                  <div className={cn(
-                    "transition-all duration-500 ease-in-out h-full",
-                    index === current ? "opacity-100 scale-100" : "opacity-40 scale-90"
-                  )}>
+                   "transition-all duration-500 ease-in-out h-[100%] md:h-[100%]",
+                   index === current ? "opacity-100 scale-100" : "opacity-40 scale-90"
+                   )}>
                   <Link href={`/property/${property.id}`} className="block h-full w-full relative group rounded-xl overflow-hidden shadow-lg border">
                     <Image
                       src={property.images[0]}
