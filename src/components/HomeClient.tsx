@@ -70,7 +70,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   if (properties.length === 0) return <HeroSection />;
 
   return (
-    <section className="relative w-full h-[50vh] overflow-hidden bg-background mt-8">
+    <section className="relative w-full h-[65vh] md:h-[50vh] overflow-hidden bg-background mt-8">
 
       <Carousel
         setApi={setApi}
@@ -82,9 +82,9 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
       >
         <CarouselContent className="-ml-4 h-full">
           {properties.map((property, index) => (
-            <CarouselItem key={property.id} className="pl-4 basis-4/5 md:basis-2/3 lg:basis-1/2">
+            <CarouselItem key={property.id} className="pl-4 basis-full sm:basis-4/5 md:basis-2/3 lg:basis-1/2">
                  <div className={cn(
-                   "transition-all duration-500 ease-in-out h-[100%] md:h-[100%]",
+                   "transition-all duration-500 ease-in-out h-full",
                    index === current ? "opacity-100 scale-100" : "opacity-40 scale-90"
                    )}>
                   <Link href={`/property/${property.id}`} className="block h-full w-full relative group rounded-xl overflow-hidden shadow-lg border">
@@ -103,7 +103,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
                           <Award className="mr-2 h-5 w-5" />
                           Hot Deal
                         </Badge>
-                        <h2 className="text-xl md:text-3xl font-extrabold font-headline mb-1 text-glow">
+                        <h2 className="text-2xl md:text-3xl font-extrabold font-headline mb-1 text-glow">
                           {property.title}
                         </h2>
                         <p className="text-sm md:text-base text-neutral-200 mb-2 max-w-2xl">
@@ -135,7 +135,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
 const QuickLinksSection: FC = () => (
     <section className="py-8 bg-card">
         <div className="container text-center">
-            <h2 className="text-3xl md:text-4xl font-bold font-headline mb-4">Start Your Search</h2>
+            <h2 className="text-2xl md:text-4xl font-bold font-headline mb-4">Start Your Search</h2>
             <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
                 Quickly find properties for sale, for rent, or check out the hottest deals on the market.
             </p>
@@ -183,7 +183,7 @@ const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property
     return (
       <section className={cn("py-20", sectionClassName)}>
         <div className="container">
-          <h2 className="text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
+          <h2 className="text-3xl md:text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-20 md:after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
             {title}
           </h2>
           <Carousel
@@ -200,8 +200,8 @@ const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious className="absolute left-[-1rem] top-1/2 -translate-y-1/2 z-10 h-12 w-12" />
-            <CarouselNext className="absolute right-[-1rem] top-1/2 -translate-y-1/2 z-10 h-12 w-12" />
+            <CarouselPrevious className="absolute left-[-1rem] top-1/2 -translate-y-1/2 z-10 h-12 w-12 hidden md:flex" />
+            <CarouselNext className="absolute right-[-1rem] top-1/2 -translate-y-1/2 z-10 h-12 w-12 hidden md:flex" />
           </Carousel>
         </div>
       </section>
@@ -211,7 +211,7 @@ const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property
 const ViewAllPropertiesSection: FC = () => (
     <section className="py-20 bg-background text-center">
         <div className="container">
-            <h2 className="text-3xl font-bold font-headline mb-4">There's More to Discover</h2>
+            <h2 className="text-2xl md:text-3xl font-bold font-headline mb-4">There's More to Discover</h2>
             <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
                 We have a wide range of properties to suit every need and budget. Explore all our listings to find your perfect match.
             </p>

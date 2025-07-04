@@ -353,7 +353,7 @@ export function UploadForm() {
                   />
                  <div className={cn(
                     "grid gap-4",
-                    showResidentialFields ? "grid-cols-3" : "grid-cols-1"
+                    showResidentialFields ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1"
                   )}>
                     {showResidentialFields && (
                       <FormField control={form.control} name="bedrooms" render={({ field }) => (
@@ -374,7 +374,7 @@ export function UploadForm() {
                       )} />
                     )}
                     <FormField control={form.control} name="area" render={({ field }) => (
-                        <FormItem>
+                        <FormItem className={cn(showResidentialFields && "col-span-1 sm:col-span-3")}>
                         <FormLabel>Area (sqft)</FormLabel>
                         <FormControl><Input type="number" placeholder="e.g. 1500" {...field} /></FormControl>
                         <FormMessage />

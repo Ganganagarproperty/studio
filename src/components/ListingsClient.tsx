@@ -208,7 +208,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       <div className="grid gap-4">
         <div className="flex justify-between items-center">
           <Label>Price Range</Label>
-          <span className="font-semibold text-primary">
+          <span className="font-semibold text-primary text-sm">
             ₹{priceRange[0].toLocaleString('en-IN')} - ₹
             {priceRange[1].toLocaleString('en-IN')}
             {priceRange[1] === MAX_PRICE ? '+' : ''}
@@ -242,7 +242,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   return (
     <div className="container py-12">
       <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold font-headline mb-2">
+        <h1 className="text-3xl md:text-4xl font-bold font-headline mb-2">
           Explore All Properties
         </h1>
         <p className="text-muted-foreground">
@@ -302,8 +302,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
         </div>
       ) : (
         <div className="text-center py-20 bg-card rounded-lg flex flex-col items-center border border-dashed border-border">
-          <Search className="w-20 h-20 text-muted-foreground/30 mb-6" />
-          <h2 className="text-3xl font-headline font-bold mb-2">
+          <Search className="w-16 h-16 md:w-20 md:h-20 text-muted-foreground/30 mb-6" />
+          <h2 className="text-2xl md:text-3xl font-headline font-bold mb-2">
             No Properties Found
           </h2>
           <p className="text-muted-foreground mb-6 max-w-sm">

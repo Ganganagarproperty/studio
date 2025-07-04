@@ -112,7 +112,7 @@ export default function MyPropertiesPage() {
         return (
              <div className="container py-24 flex justify-center items-center">
                 <div className="text-center py-20 px-10 bg-card rounded-lg flex flex-col items-center border border-dashed border-border max-w-2xl">
-                     <h1 className="text-4xl font-bold font-headline mb-4">Access Restricted</h1>
+                     <h1 className="text-3xl md:text-4xl font-bold font-headline mb-4">Access Restricted</h1>
                     <p className="text-muted-foreground mb-8">You need to be logged in to view your properties.</p>
                     <LoginDialog>
                         <Button size="lg" className="rounded-full font-bold">Login to Continue</Button>
@@ -128,7 +128,7 @@ export default function MyPropertiesPage() {
 
     return (
         <div className="container py-12">
-            <h1 className="text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">My <span className="text-primary">Properties</span></h1>
+            <h1 className="text-3xl md:text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-16 md:after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">My <span className="text-primary">Properties</span></h1>
 
             <AlertDialog open={!!propertyToDelete} onOpenChange={(isOpen) => !isOpen && setPropertyToDelete(null)}>
                 <AlertDialogContent>
@@ -182,7 +182,7 @@ export default function MyPropertiesPage() {
                     ))
                 ) : (
                     <div className="text-center py-20 bg-card rounded-lg flex flex-col items-center border border-dashed border-border">
-                        <h2 className="text-3xl font-headline font-bold mb-2">No Properties Listed</h2>
+                        <h2 className="text-2xl md:text-3xl font-headline font-bold mb-2">No Properties Listed</h2>
                         <p className="text-muted-foreground mb-6 max-w-sm">You haven't listed any properties yet. Let's get your first one up!</p>
                         <Button asChild size="lg" className="rounded-full font-bold">
                             <Link href="/upload"><PlusCircle className="mr-2"/>List a Property</Link>

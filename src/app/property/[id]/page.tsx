@@ -207,7 +207,7 @@ export default function PropertyDetailsPage() {
                                         <Badge variant={property.type === 'sale' ? 'default' : 'secondary'} className="capitalize mb-2">
                                             For {property.type}
                                         </Badge>
-                                        <h1 className="text-3xl font-headline font-bold text-primary">{property.title}</h1>
+                                        <h1 className="text-2xl md:text-3xl font-headline font-bold text-primary">{property.title}</h1>
                                         <p className="text-muted-foreground mt-1">{property.address}</p>
                                     </div>
                                     {property.isHotDeal && <Badge className="bg-primary text-primary-foreground text-sm shadow-lg whitespace-nowrap mt-1">Hot Deal</Badge>}
@@ -215,7 +215,7 @@ export default function PropertyDetailsPage() {
                             </CardHeader>
                             <CardContent className="space-y-6 flex-grow flex flex-col">
                                 <div>
-                                    <p className="text-4xl font-bold font-headline text-accent">
+                                    <p className="text-3xl md:text-4xl font-bold font-headline text-accent">
                                         ₹{property.price.toLocaleString('en-IN')}
                                         {property.type === 'rent' && <span className="text-lg text-muted-foreground font-body font-normal"> / month</span>}
                                     </p>
@@ -242,7 +242,7 @@ export default function PropertyDetailsPage() {
                                 </div>
                                 
                                 <div className="mt-auto pt-4">
-                                    <Button asChild size="lg" className="w-full font-bold text-lg rounded-full hover:scale-105 transition-transform duration-300 hover:accent-glow">
+                                    <Button asChild size="lg" className="w-full font-bold text-base md:text-lg rounded-full hover:scale-105 transition-transform duration-300 hover:accent-glow">
                                         <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                                             <Phone className="mr-3 h-5 w-5"/>
                                             Inquire Now
@@ -294,7 +294,7 @@ export default function PropertyDetailsPage() {
                 {/* Similar Properties Section */}
                 {similarProperties.length > 0 && (
                     <div className="mt-20">
-                        <h2 className="text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
+                        <h2 className="text-3xl md:text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-16 md:after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
                             Similar <span className="text-primary">Properties</span>
                         </h2>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
