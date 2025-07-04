@@ -236,7 +236,7 @@ export function HomeClient({ initialProperties }: HomeClientProps) {
 
   const newForSale = useMemo(() => 
     initialProperties
-      .filter(p => p.type === 'sale' && !p.isHotDeal)
+      .filter(p => p.type === 'sale')
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
       .slice(0, 8),
     [initialProperties]
@@ -244,7 +244,7 @@ export function HomeClient({ initialProperties }: HomeClientProps) {
 
   const newForRent = useMemo(() => 
     initialProperties
-      .filter(p => p.type === 'rent' && !p.isHotDeal)
+      .filter(p => p.type === 'rent')
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
       .slice(0, 8),
     [initialProperties]
