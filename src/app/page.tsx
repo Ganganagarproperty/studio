@@ -1,11 +1,40 @@
 
 import { HomeClient } from '@/components/HomeClient';
-import { properties as sampleProperties } from '@/lib/data';
+import { adminDb } from '@/lib/firebase-admin';
 import type { Property } from '@/lib/types';
+import type { Timestamp } from 'firebase-admin/firestore';
 
-// Reverting to sample data to restore the desired carousel design.
-// Note: Properties from the database will not appear on the homepage with this change.
+// This tells Next.js to always render this page dynamically,
+// ensuring it fetches the latest data from the database on every request.
+export const dynamic = 'force-dynamic';
+
+async function getProperties() {
+  // If the admin SDK isn't initialized (e.g., during build), return an empty array.
+  // Dynamic rendering will ensure it's available on user request.
+  if (!adminDb) {
+    return [];
+  }
+
+  try {
+    // We fetch a set of the latest properties to populate the various carousels on the homepage.
+    const propertiesSnapshot = await adminDb.collection('properties').orderBy('createdAt', 'desc').limit(20).get();
+    
+    const properties = propertiesSnapshot.docs.map(doc => {
+      const data = doc.data();
+      // Convert Firestore Timestamp to a string for the client component
+      const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+      return { id: doc.id, ...data, createdAt } as Property;
+    });
+    
+    return properties;
+  } catch (error) {
+    console.error("Error fetching properties from Firestore for homepage:", error);
+    // Return an empty array in case of an error to prevent the page from crashing.
+    return [];
+  }
+}
+
 export default async function Home() {
-  const properties = sampleProperties;
+  const properties = await getProperties();
   return <HomeClient initialProperties={properties} />;
 }
