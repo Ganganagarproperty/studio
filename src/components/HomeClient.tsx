@@ -25,7 +25,7 @@ interface HomeClientProps {
 }
 
 const HeroSection: FC = () => (
-    <section className="relative h-[60vh] md:h-[75vh] w-full flex items-center justify-center text-center text-white overflow-hidden mt-8">
+    <section className="relative h-[50vh] sm:h-[60vh] md:h-[75vh] w-full flex items-center justify-center text-center text-white overflow-hidden mt-8">
       <Image
         src="https://placehold.co/1920x1080.png"
         alt="Modern buildings"
@@ -70,7 +70,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   if (properties.length === 0) return <HeroSection />;
 
   return (
-    <section className="relative w-full h-[60vh] md:h-[75vh] overflow-hidden bg-background mt-8">
+    <section className="relative w-full h-[50vh] sm:h-[60vh] md:h-[75vh] overflow-hidden bg-background mt-8">
 
       <Carousel
         setApi={setApi}
@@ -234,7 +234,7 @@ export function HomeClient({ initialProperties }: HomeClientProps) {
     [initialProperties]
   );
 
-  const newForSale = useMemo(() => 
+  const newForSale = useMemo(() =>
     initialProperties
       .filter(p => p.type === 'sale')
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
@@ -242,7 +242,7 @@ export function HomeClient({ initialProperties }: HomeClientProps) {
     [initialProperties]
   );
 
-  const newForRent = useMemo(() => 
+  const newForRent = useMemo(() =>
     initialProperties
       .filter(p => p.type === 'rent')
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
