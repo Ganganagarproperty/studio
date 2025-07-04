@@ -1,10 +1,11 @@
 
-
 import { ListingsClient } from '@/components/ListingsClient';
 import { adminDb } from '@/lib/firebase-admin';
 import type { Property } from '@/lib/types';
 import { properties as sampleProperties } from '@/lib/data';
 import type { Timestamp } from 'firebase-admin/firestore';
+
+export const dynamic = 'force-dynamic';
 
 async function getProperties() {
   if (!adminDb) {

@@ -5,6 +5,8 @@ import type { Property } from '@/lib/types';
 import { properties as sampleProperties } from '@/lib/data';
 import type { Timestamp } from 'firebase-admin/firestore';
 
+export const dynamic = 'force-dynamic';
+
 interface GetPropertiesResult {
   properties: Property[];
   source: 'firestore' | 'sample';
@@ -14,6 +16,9 @@ async function getProperties(): Promise<GetPropertiesResult> {
   // If adminDb is not initialized, fall back to sample data.
   // This allows the build to succeed even if credentials are not present.
   if (!adminDb) {
+    // This warning will show during local dev if .env is missing,
+    // and on the server during build, which is expected.
+    // console.warn('Firebase Admin not initialized, falling back to sample data for build.');
     return { properties: sampleProperties, source: 'sample' };
   }
   try {
