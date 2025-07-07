@@ -117,11 +117,17 @@ export function Header() {
 
         {/* Mobile Menu */}
         <div className="md:hidden flex items-center gap-2">
-            <Button variant="outline" asChild className="rounded-full font-semibold">
-                <Link href="/upload">
-                    {t('listProperty')}
-                </Link>
-            </Button>
+            {user ? (
+                <Button variant="outline" asChild className="rounded-full font-semibold">
+                    <Link href="/upload">
+                        {t('listProperty')}
+                    </Link>
+                </Button>
+            ) : (
+                <LoginDialog>
+                    <Button className="rounded-full font-bold">{t('loginSignUp')}</Button>
+                </LoginDialog>
+            )}
             <Sheet>
                 <SheetTrigger asChild>
                     <Button variant="ghost" size="icon">
@@ -136,6 +142,9 @@ export function Header() {
                         </SheetClose>
                         <SheetClose asChild>
                             <Link href="/listings" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><List/> {t('listings')}</Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                           <Link href="/upload" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Upload/> {t('listProperty')}</Link>
                         </SheetClose>
                         <SheetClose asChild>
                            <Link href="/favourites" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Heart/> {t('favourites')}</Link>
