@@ -14,7 +14,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-import { Search, Award, KeyRound, ArrowRight, Flame, Tag, Home, Building2 } from 'lucide-react';
+import { Search, Award, KeyRound, ArrowRight, Flame, Tag, Home, Building2, Upload } from 'lucide-react';
 import type { Property } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
@@ -70,7 +70,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   if (properties.length === 0) return <HeroSection />;
 
   return (
-    <section className="relative w-full h-[40vh] sm:h-[50vh] md:h-[60vh] min-h-[300px] overflow-hidden bg-background mt-8">
+    <section className="relative w-full h-[50vh] md:h-[60vh] min-h-[350px] overflow-hidden bg-background mt-8">
       <Carousel
         setApi={setApi}
         plugins={[plugin.current]}
@@ -152,7 +152,7 @@ const QuickLinksSection: FC = () => {
               {t('forRent')}
             </Link>
           </Button>
-          <Button asChild size="lg" className="rounded-full font-bold">
+          <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
             <Link href="/listings?hotDeal=true">
               <Flame className="mr-2 h-5 w-5" />
               {t('hotDeals')}
@@ -170,6 +170,12 @@ const QuickLinksSection: FC = () => {
               {t('apartments')}
             </Link>
           </Button>
+          <Button asChild size="lg" className="rounded-full font-bold">
+            <Link href="/upload">
+              <Upload className="mr-2 h-5 w-5" />
+              {t('listProperty')}
+            </Link>
+          </Button>
         </div>
       </div>
     </section>
@@ -180,7 +186,7 @@ const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property
   const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
   if (properties.length === 0) return null;
   return (
-    <section className={cn("py-20", sectionClassName)}>
+    <section className={cn("py-12 md:py-20", sectionClassName)}>
       <div className="container">
         <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-20 md:after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
           {title}
@@ -210,7 +216,7 @@ const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property
 const ViewAllPropertiesSection: FC = () => {
   const { t } = useTranslation();
   return (
-    <section className="py-20 bg-background text-center">
+    <section className="py-12 md:py-20 bg-background text-center">
       <div className="container">
         <h2 className="text-xl sm:text-2xl md:text-3xl font-bold font-headline mb-4">{t('theresMoreToDiscover')}</h2>
         <p className="text-sm sm:text-base text-muted-foreground mb-8 max-w-2xl mx-auto">
