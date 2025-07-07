@@ -1,9 +1,10 @@
+
 'use client';
 
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
-import { LogOut, Heart, Upload, UserCircle, Search, Languages } from 'lucide-react';
+import { LogOut, Heart, Upload, UserCircle, Languages, Menu, Home, List } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -12,9 +13,16 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu"
+import {
+    Sheet,
+    SheetContent,
+    SheetTrigger,
+    SheetClose
+} from "@/components/ui/sheet";
 import dynamic from 'next/dynamic';
 import { Logo } from './Logo';
 import { useTranslation } from '@/hooks/use-translation';
+import { Separator } from './ui/separator';
 
 const LoginDialog = dynamic(() => import('@/components/LoginDialog').then((mod) => mod.LoginDialog), {
   ssr: false,
@@ -36,51 +44,44 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-20 items-center">
-        <div className="mr-4 flex">
-          <Link href="/" className="mr-6 flex items-center space-x-2">
+      <div className="container flex h-20 items-center justify-between">
+        <div className="flex items-center gap-6">
+          <Link href="/" className="flex items-center space-x-2">
             <Logo className="h-10 w-auto" />
-            <span className="font-bold font-headline text-xl">
+            <span className="font-bold font-headline text-xl hidden sm:inline-block">
               Ganganagar Property
             </span>
           </Link>
-          <nav className="hidden items-center space-x-6 text-sm font-medium md:flex">
-            {navLinks.map(link => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="transition-colors hover:text-primary"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
         </div>
 
-        <div className="flex flex-1 items-center justify-end space-x-2">
-           <nav className="flex items-center space-x-1 md:hidden">
-             <Button asChild variant="ghost" size="icon"><Link href="/listings"><Search className="h-5 w-5" /></Link></Button>
-             <Button asChild variant="ghost" size="icon"><Link href="/favourites"><Heart className="h-5 w-5" /></Link></Button>
-             <Button asChild variant="ghost" size="icon"><Link href="/upload"><Upload className="h-5 w-5" /></Link></Button>
-             <Button variant="ghost" size="icon" onClick={toggleLanguage}><Languages className="h-5 w-5"/></Button>
-           </nav>
-           <div className="hidden md:flex items-center space-x-2">
-            <Button variant="ghost" asChild>
-                <Link href="/favourites">
-                    <Heart className="mr-2 h-4 w-4"/>
-                    {t('favourites')}
-                </Link>
-            </Button>
-            <Button variant="outline" asChild className="rounded-full font-semibold">
-                <Link href="/upload">
-                    {t('listProperty')}
-                </Link>
-            </Button>
-            <Button variant="ghost" onClick={toggleLanguage} size="icon">
-                <Languages className="h-5 w-5" />
-                <span className="sr-only">Change Language</span>
-            </Button>
-           </div>
+        {/* Desktop Menu */}
+        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+          {navLinks.map(link => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="transition-colors hover:text-primary"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="hidden md:flex items-center space-x-2">
+          <Button variant="ghost" asChild>
+              <Link href="/favourites">
+                  <Heart className="mr-2 h-4 w-4"/>
+                  {t('favourites')}
+              </Link>
+          </Button>
+          <Button variant="outline" asChild className="rounded-full font-semibold">
+              <Link href="/upload">
+                  {t('listProperty')}
+              </Link>
+          </Button>
+          <Button variant="ghost" onClick={toggleLanguage} size="icon">
+              <Languages className="h-5 w-5" />
+              <span className="sr-only">Change Language</span>
+          </Button>
           {user ? (
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -113,7 +114,59 @@ export function Header() {
             </LoginDialog>
           )}
         </div>
+
+        {/* Mobile Menu */}
+        <div className="md:hidden flex items-center gap-2">
+            <Button variant="outline" asChild className="rounded-full font-semibold">
+                <Link href="/upload">
+                    {t('listProperty')}
+                </Link>
+            </Button>
+            <Sheet>
+                <SheetTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                        <Menu className="h-6 w-6"/>
+                        <span className="sr-only">Open menu</span>
+                    </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-full max-w-xs sm:max-w-sm flex flex-col">
+                    <nav className="flex flex-col gap-4 text-lg mt-8">
+                        <SheetClose asChild>
+                            <Link href="/" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Home/> {t('home')}</Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                            <Link href="/listings" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><List/> {t('listings')}</Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                           <Link href="/favourites" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Heart/> {t('favourites')}</Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                           <Link href="/my-properties" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Logo className="h-4 w-4"/> {t('myProperties')}</Link>
+                        </SheetClose>
+                    </nav>
+
+                    <div className="mt-auto space-y-4">
+                        <Separator />
+                        <Button variant="ghost" onClick={toggleLanguage} className="w-full justify-start p-2 gap-3 text-lg"><Languages /><span>{language === 'en' ? 'हिन्दी में बदलें' : 'Switch to English'}</span></Button>
+                         <Separator />
+                         {user ? (
+                            <Button variant="ghost" onClick={() => {
+                              logout();
+                            }} className="w-full justify-start p-2 gap-3 text-lg"><LogOut/>{t('logout')}</Button>
+                        ) : (
+                            <SheetClose asChild>
+                                <LoginDialog>
+                                    <Button className="w-full text-lg">{t('loginSignUp')}</Button>
+                                </LoginDialog>
+                            </SheetClose>
+                        )}
+                    </div>
+                </SheetContent>
+            </Sheet>
+        </div>
+
       </div>
     </header>
   );
 }
+    
