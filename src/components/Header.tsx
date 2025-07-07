@@ -17,7 +17,10 @@ import {
     Sheet,
     SheetContent,
     SheetTrigger,
-    SheetClose
+    SheetClose,
+    SheetHeader,
+    SheetTitle,
+    SheetDescription
 } from "@/components/ui/sheet";
 import dynamic from 'next/dynamic';
 import { Logo } from './Logo';
@@ -136,6 +139,12 @@ export function Header() {
                     </Button>
                 </SheetTrigger>
                 <SheetContent side="right" className="w-full max-w-xs sm:max-w-sm flex flex-col">
+                    <SheetHeader>
+                        <SheetTitle className="sr-only">Menu</SheetTitle>
+                        <SheetDescription className="sr-only">
+                            Primary navigation and account options.
+                        </SheetDescription>
+                    </SheetHeader>
                     <nav className="flex flex-col gap-4 text-lg mt-8">
                         <SheetClose asChild>
                             <Link href="/" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Home/> {t('home')}</Link>
