@@ -76,9 +76,15 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
         <div className="p-3 sm:p-4 space-y-3 sm:space-y-4 flex flex-col flex-grow">
           <div className="flex items-baseline justify-between">
               <p className="text-xl sm:text-2xl font-bold font-headline text-primary">
-              ₹{property.price.toLocaleString('en-IN')}
+              {property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
+                `₹${property.pricePerSqft.toLocaleString('en-IN')}` :
+                `₹${property.price.toLocaleString('en-IN')}`
+              }
               </p>
-              {property.type === 'rent' && <span className="text-sm text-muted-foreground">/ {t('rent')}</span>}
+              {property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
+                <span className="text-sm text-muted-foreground">/ {t('sqft')}</span> :
+                (property.type === 'rent' && <span className="text-sm text-muted-foreground">/ {t('rent')}</span>)
+              }
           </div>
           <div className="flex justify-around text-sm text-muted-foreground border-t pt-3 sm:pt-4">
             <div className="flex flex-col items-center gap-1">
@@ -91,7 +97,12 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
             </div>
             <div className="flex flex-col items-center gap-1">
               <Maximize className="h-5 w-5 text-accent" />
-              <span className="text-xs text-foreground">{property.area} {t('sqft')}</span>
+              <span className="text-xs text-foreground">
+                {property.areaInputMode === 'dimensions' && property.length && property.width
+                    ? `${property.length}x${property.width} ft`
+                    : `${property.area} ${t('sqft')}`
+                }
+              </span>
             </div>
           </div>
            <div className="mt-auto pt-3 sm:pt-4">

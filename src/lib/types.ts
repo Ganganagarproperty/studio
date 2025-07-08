@@ -7,10 +7,15 @@ export type Property = {
   propertyType: string;
   description: string;
   price: number;
+  pricePerSqft?: number;
+  priceInputMode?: 'total' | 'perSqft';
   address: string;
   bedrooms: number;
   bathrooms: number;
   area: number;
+  length?: number;
+  width?: number;
+  areaInputMode?: 'sqft' | 'dimensions';
   images: string[];
   features: string[];
   isHotDeal?: boolean;
@@ -26,13 +31,14 @@ const uploadFormSchema = z.object({
   description: z.string().min(10).max(1000),
   price: z.coerce.number().min(0, { message: "Price must be a positive number." }),
   pricePerSqft: z.coerce.number().optional(),
+  priceInputMode: z.enum(['total', 'perSqft']).default('total'),
   address: z.string().min(5),
   bedrooms: z.coerce.number().min(0).max(10),
   bathrooms: z.coerce.number().min(0).max(10),
   area: z.coerce.number().min(1, { message: "Area must be a positive number." }),
   length: z.coerce.number().optional(),
   width: z.coerce.number().optional(),
-  keyFeatures: z.string().min(5),
+  areaInputMode: z.enum(['sqft', 'dimensions']).default('sqft'),
   // In the action, we'll receive data URIs (strings), not File objects
   images: z.array(z.string()).min(1).max(3),
   isHotDeal: z.boolean().default(false),

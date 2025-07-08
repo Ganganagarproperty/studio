@@ -77,7 +77,7 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
         
     const featuresArray = data.keyFeatures.split(',').map(f => f.trim());
     // Destructure out fields that shouldn't be saved directly to Firestore
-    const { images, keyFeatures, pricePerSqft, ...propertyData } = data;
+    const { images, keyFeatures, ...propertyData } = data;
     
     const docData = {
         ...propertyData,

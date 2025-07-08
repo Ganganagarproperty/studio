@@ -102,10 +102,15 @@ export default function PropertyDetailsPage() {
                         propertyType: data.propertyType || '',
                         description: data.description || '',
                         price: data.price || 0,
+                        pricePerSqft: data.pricePerSqft,
+                        priceInputMode: data.priceInputMode,
                         address: data.address || '',
                         bedrooms: data.bedrooms || 0,
                         bathrooms: data.bathrooms || 0,
                         area: data.area || 0,
+                        length: data.length,
+                        width: data.width,
+                        areaInputMode: data.areaInputMode,
                         images: data.images || [],
                         features: data.features || [],
                         isHotDeal: data.isHotDeal || false,
@@ -131,10 +136,15 @@ export default function PropertyDetailsPage() {
                                     propertyType: docData.propertyType || '',
                                     description: docData.description || '',
                                     price: docData.price || 0,
+                                    pricePerSqft: docData.pricePerSqft,
+                                    priceInputMode: docData.priceInputMode,
                                     address: docData.address || '',
                                     bedrooms: docData.bedrooms || 0,
                                     bathrooms: docData.bathrooms || 0,
                                     area: docData.area || 0,
+                                    length: docData.length,
+                                    width: docData.width,
+                                    areaInputMode: docData.areaInputMode,
                                     images: docData.images || [],
                                     features: docData.features || [],
                                     isHotDeal: docData.isHotDeal || false,
@@ -216,9 +226,17 @@ export default function PropertyDetailsPage() {
                             </CardHeader>
                             <CardContent className="space-y-6 flex-grow flex flex-col">
                                 <div>
-                                    <p className="text-3xl md:text-4xl font-bold font-headline text-accent">
-                                        ₹{property.price.toLocaleString('en-IN')}
-                                        {property.type === 'rent' && <span className="text-lg text-muted-foreground font-body font-normal"> {t('perMonth')}</span>}
+                                    <p className="text-3xl md:text-4xl font-bold font-headline text-accent flex items-baseline gap-x-2">
+                                        <span>
+                                            {property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
+                                                `₹${property.pricePerSqft.toLocaleString('en-IN')}` :
+                                                `₹${property.price.toLocaleString('en-IN')}`
+                                            }
+                                        </span>
+                                        {property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
+                                            <span className="text-lg text-muted-foreground font-body font-normal"> / {t('sqft')}</span> :
+                                            (property.type === 'rent' && <span className="text-lg text-muted-foreground font-body font-normal"> {t('perMonth')}</span>)
+                                        }
                                     </p>
                                 </div>
                                 
@@ -237,8 +255,18 @@ export default function PropertyDetailsPage() {
                                     </div>
                                     <div className="flex flex-col items-center justify-center gap-2 p-2 rounded-md bg-muted/50 h-full">
                                         <Maximize className="h-7 w-7 text-primary" />
-                                        <span className="font-semibold">{property.area}</span>
-                                        <span className="text-xs text-muted-foreground">{t('sqft')}</span>
+                                        <span className="font-semibold">
+                                            {property.areaInputMode === 'dimensions' && property.length && property.width
+                                                ? `${property.length}x${property.width}`
+                                                : property.area
+                                            }
+                                        </span>
+                                        <span className="text-xs text-muted-foreground">
+                                            {property.areaInputMode === 'dimensions' && property.length && property.width
+                                                ? 'ft'
+                                                : t('sqft')
+                                            }
+                                        </span>
                                     </div>
                                 </div>
                                 

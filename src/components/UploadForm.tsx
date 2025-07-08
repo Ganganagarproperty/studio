@@ -43,12 +43,14 @@ const uploadFormSchema = z.object({
   description: z.string().min(10, { message: "Description must be at least 10 characters." }).max(1000, "Description is too long."),
   price: z.coerce.number().min(0, { message: "Price must be a positive number." }),
   pricePerSqft: z.coerce.number().optional(),
+  priceInputMode: z.enum(["total", "perSqft"]).default('total'),
   address: z.string().min(5, { message: "Address is required." }),
   bedrooms: z.coerce.number().min(0).max(10),
   bathrooms: z.coerce.number().min(0).max(10),
   area: z.coerce.number().min(1, { message: "Area must be a positive number." }),
   length: z.coerce.number().optional(),
   width: z.coerce.number().optional(),
+  areaInputMode: z.enum(["sqft", "dimensions"]).default('sqft'),
   keyFeatures: z.string().min(5, { message: "Please list at least one key feature." }),
   images: z
     .array(z.instanceof(File))
@@ -131,12 +133,14 @@ export function UploadForm() {
       description: "",
       price: 0,
       pricePerSqft: undefined,
+      priceInputMode: 'total',
       address: "",
       bedrooms: 0,
       bathrooms: 0,
       area: 0,
       length: undefined,
       width: undefined,
+      areaInputMode: 'sqft',
       keyFeatures: "",
       images: [],
       isHotDeal: false,
@@ -150,18 +154,21 @@ export function UploadForm() {
   const width = watch("width");
   const area = watch("area");
   const pricePerSqft = watch("pricePerSqft");
+  const currentPriceInputMode = watch("priceInputMode");
+  const currentAreaInputMode = watch("areaInputMode");
+
 
   useEffect(() => {
-    if (areaInputMode === 'dimensions' && length && width && length > 0 && width > 0) {
+    if (currentAreaInputMode === 'dimensions' && length && width && length > 0 && width > 0) {
       setValue('area', length * width, { shouldValidate: true });
     }
-  }, [length, width, areaInputMode, setValue]);
+  }, [length, width, currentAreaInputMode, setValue]);
 
   useEffect(() => {
-    if (listingType === 'sale' && priceInputMode === 'perSqft' && pricePerSqft && area && pricePerSqft > 0 && area > 0) {
+    if (listingType === 'sale' && currentPriceInputMode === 'perSqft' && pricePerSqft && area && pricePerSqft > 0 && area > 0) {
       setValue('price', pricePerSqft * area, { shouldValidate: true });
     }
-  }, [pricePerSqft, area, listingType, priceInputMode, setValue]);
+  }, [pricePerSqft, area, listingType, currentPriceInputMode, setValue]);
 
   const propertyType = form.watch("propertyType");
   const showResidentialFields = [
@@ -417,7 +424,11 @@ export function UploadForm() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>{t('priceInr')}</FormLabel>
-                        <Tabs defaultValue="total" className="w-full" onValueChange={(value) => setPriceInputMode(value as 'total' | 'perSqft')}>
+                        <Tabs defaultValue="total" className="w-full" onValueChange={(value) => {
+                          const mode = value as 'total' | 'perSqft';
+                          setPriceInputMode(mode);
+                          form.setValue('priceInputMode', mode);
+                        }}>
                           <TabsList className="grid w-full grid-cols-2">
                             <TabsTrigger value="total">{t('totalPrice')}</TabsTrigger>
                             <TabsTrigger value="perSqft">{t('perSqft')}</TabsTrigger>
@@ -430,6 +441,7 @@ export function UploadForm() {
                                 {...field}
                                 value={field.value || ''}
                                 onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                                disabled={currentPriceInputMode === 'perSqft'}
                               />
                             </FormControl>
                           </TabsContent>
@@ -454,7 +466,7 @@ export function UploadForm() {
                             />
                           </TabsContent>
                         </Tabs>
-                        {priceInputMode === 'perSqft' && field.value > 0 && (
+                        {currentPriceInputMode === 'perSqft' && field.value > 0 && (
                           <p className="mt-2 text-sm text-muted-foreground">
                             {t('calculatedPrice')}: <span className="font-bold text-primary">₹{field.value.toLocaleString('en-IN')}</span>
                           </p>
@@ -467,7 +479,7 @@ export function UploadForm() {
                   <FormField control={form.control} name="price" render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t('priceInr')}</FormLabel>
-                      <FormControl><Input type="number" placeholder="e.g. 15000" {...field} /></FormControl>
+                      <FormControl><Input type="number" placeholder="e.g. 15000" {...field} value={field.value || ''} onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)} /></FormControl>
                       <FormMessage />
                     </FormItem>
                   )} />
@@ -504,7 +516,7 @@ export function UploadForm() {
                       <FormField control={form.control} name="bedrooms" render={({ field }) => (
                           <FormItem>
                           <FormLabel>{t('bedrooms')}</FormLabel>
-                          <FormControl><Input type="number" placeholder="e.g. 3" {...field} /></FormControl>
+                          <FormControl><Input type="number" placeholder="e.g. 3" {...field} value={field.value || ''} onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)} /></FormControl>
                           <FormMessage />
                           </FormItem>
                       )} />
@@ -513,7 +525,7 @@ export function UploadForm() {
                       <FormField control={form.control} name="bathrooms" render={({ field }) => (
                           <FormItem>
                           <FormLabel>{t('baths')}</FormLabel>
-                          <FormControl><Input type="number" placeholder="e.g. 2" {...field} /></FormControl>
+                          <FormControl><Input type="number" placeholder="e.g. 2" {...field} value={field.value || ''} onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)} /></FormControl>
                           <FormMessage />
                           </FormItem>
                       )} />
@@ -524,7 +536,11 @@ export function UploadForm() {
                       render={({ field }) => (
                           <FormItem className={cn(showResidentialFields && "sm:col-span-3")}>
                               <FormLabel>{t('area')}</FormLabel>
-                              <Tabs defaultValue="sqft" className="w-full" onValueChange={(value) => setAreaInputMode(value as 'sqft' | 'dimensions')}>
+                              <Tabs defaultValue="sqft" className="w-full" onValueChange={(value) => {
+                                const mode = value as 'sqft' | 'dimensions';
+                                setAreaInputMode(mode);
+                                form.setValue('areaInputMode', mode);
+                              }}>
                                   <TabsList className="grid w-full grid-cols-2">
                                       <TabsTrigger value="sqft">{t('sqft')}</TabsTrigger>
                                       <TabsTrigger value="dimensions">{t('dimensions')}</TabsTrigger>
@@ -537,6 +553,7 @@ export function UploadForm() {
                                               {...field}
                                               value={field.value || ''}
                                               onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                                              disabled={currentAreaInputMode === 'dimensions'}
                                           />
                                       </FormControl>
                                   </TabsContent>
@@ -565,7 +582,7 @@ export function UploadForm() {
                                               )}
                                           />
                                       </div>
-                                      {areaInputMode === 'dimensions' && field.value > 0 && (
+                                      {currentAreaInputMode === 'dimensions' && field.value > 0 && (
                                           <p className="mt-2 text-sm text-muted-foreground">
                                               {t('calculatedArea')}: <span className="font-bold text-primary">{field.value} {t('sqft')}</span>
                                           </p>
