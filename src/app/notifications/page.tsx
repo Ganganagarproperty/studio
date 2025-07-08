@@ -68,23 +68,28 @@ export default function PropertyNewsPage() {
         };
 
         try {
-            if (navigator.share) {
-                await navigator.share(shareData);
-            } else {
-                // Fallback for browsers that don't support Web Share API
+            if (!navigator.share) {
+                throw new Error("Web Share API not supported.");
+            }
+            await navigator.share(shareData);
+        } catch (err: any) {
+            // Don't show an error if the user cancels the share dialog.
+            if (err.name === 'AbortError') {
+                return;
+            }
+
+            // If sharing fails for other reasons (e.g. permission denied), fall back to clipboard.
+            try {
                 await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`);
                 toast({
                     title: "Link Copied",
-                    description: "The link to the news has been copied to your clipboard.",
+                    description: "Sharing isn't available, so the link was copied to your clipboard.",
                 });
-            }
-        } catch (err: any) {
-            // AbortError is thrown when the user cancels the share dialog, so we don't show an error for that.
-            if (err.name !== 'AbortError') {
-                console.error('Error sharing:', err);
+            } catch (copyError) {
+                console.error('Failed to both share and copy:', err, copyError);
                 toast({
                     variant: 'destructive',
-                    title: 'Could not share',
+                    title: 'Could not share or copy',
                     description: 'There was an error trying to share this news.',
                 });
             }
