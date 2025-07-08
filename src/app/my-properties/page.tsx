@@ -6,7 +6,6 @@ import { collection, query, where, getDocs, type Timestamp } from 'firebase/fire
 import { db } from '@/lib/firebase';
 import type { Property } from '@/lib/types';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -159,7 +158,7 @@ export default function MyPropertiesPage() {
                         <Card key={property.id} className="flex flex-col md:flex-row items-center justify-between p-4 gap-4">
                            <div className="flex items-center gap-4 flex-grow w-full">
                                 <Link href={`/property/${property.id}`} className="flex-shrink-0">
-                                    <Image 
+                                    <img 
                                         src={property.images[0]} 
                                         alt={property.title}
                                         width={100}

@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { Heart, BedDouble, Bath, Maximize } from 'lucide-react';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
@@ -44,14 +43,12 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
     <Link href={`/property/${property.id}`} className="block h-full">
       <div className="group relative flex flex-col h-full w-full overflow-hidden rounded-lg bg-card shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-accent/20 hover:shadow-2xl">
         <div className={cn("relative block w-full overflow-hidden", aspectRatio)}>
-          <Image
+          <img
             src={property.images[0]}
             alt={property.title}
-            fill
-            priority={priority}
-            className="object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
+            loading={priority ? "eager" : "lazy"}
+            className="absolute inset-0 object-cover w-full h-full transition-transform duration-500 group-hover:scale-110"
             data-ai-hint="house exterior"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
           

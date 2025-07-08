@@ -4,7 +4,6 @@ import { useEffect, useState, useTransition } from 'react';
 import type { Notification } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { formatDistanceToNow } from 'date-fns';
-import Image from 'next/image';
 import { Bell, Share2, Edit, Trash2, Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -198,7 +197,7 @@ export default function PropertyNewsPage() {
                             <CardContent className="space-y-4 pt-0">
                                 {notification.type === 'image' && (
                                     <div className="relative aspect-video w-full">
-                                        <Image src={notification.content} alt={notification.description || 'Notification Image'} fill className="object-contain rounded-md border" />
+                                        <img src={notification.content} alt={notification.description || 'Notification Image'} className="object-contain rounded-md border w-full h-auto" />
                                     </div>
                                 )}
                                 {notification.type === 'video' && (

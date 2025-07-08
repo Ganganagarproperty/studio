@@ -4,7 +4,6 @@ import { doc, getDoc, collection, query, where, limit, getDocs } from 'firebase/
 import { db } from '@/lib/firebase';
 import type { Property } from '@/lib/types';
 import { notFound, useParams } from 'next/navigation';
-import Image from 'next/image';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Badge } from '@/components/ui/badge';
 import { BedDouble, Bath, Maximize, CheckCircle, Phone } from 'lucide-react';
@@ -185,12 +184,10 @@ export default function PropertyDetailsPage() {
                                 {property.images.map((img, index) => (
                                     <CarouselItem key={index}>
                                         <div className="aspect-video relative">
-                                            <Image
+                                            <img
                                                 src={img}
                                                 alt={`${property.title} image ${index + 1}`}
-                                                fill
-                                                className="object-cover"
-                                                sizes="(max-width: 768px) 100vw, 60vw"
+                                                className="object-cover w-full h-full"
                                                 data-ai-hint="house interior"
                                             />
                                         </div>
