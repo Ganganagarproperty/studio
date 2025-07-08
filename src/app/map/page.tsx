@@ -2,16 +2,34 @@
 
 import { useState, useMemo, useEffect, useTransition } from 'react';
 import Image from 'next/image';
-import { Search, ZoomIn, ZoomOut, X, PlusCircle, Loader2 } from 'lucide-react';
+import { Search, ZoomIn, ZoomOut, X, PlusCircle, Loader2, Edit, Trash2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogClose,
+  DialogTrigger,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAppStore } from '@/hooks/use-app-store';
 import { useToast } from '@/hooks/use-toast';
-import { getMapsAction, addMapAction } from '@/lib/actions';
+import { getMapsAction, addMapAction, deleteMapAction, updateMapAction } from '@/lib/actions';
 import type { MapData } from '@/lib/types';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -274,8 +292,7 @@ export default function MapPage() {
 
   const [allMaps, setAllMaps] = useState<MapData[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isSubmitting, startSubmitting] = useTransition();
-
+  
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMap, setSelectedMap] = useState<MapData | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -283,6 +300,16 @@ export default function MapPage() {
   const [isAddMapOpen, setIsAddMapOpen] = useState(false);
   const [newMapName, setNewMapName] = useState('');
   const [newMapFile, setNewMapFile] = useState<File | null>(null);
+
+  const [mapToDelete, setMapToDelete] = useState<MapData | null>(null);
+  const [mapToEdit, setMapToEdit] = useState<MapData | null>(null);
+  const [editedMapName, setEditedMapName] = useState('');
+  const [editedMapFile, setEditedMapFile] = useState<File | null>(null);
+
+  const [isSubmitting, startSubmitting] = useTransition();
+  const [isDeleting, startDeleting] = useTransition();
+  const [isUpdating, startUpdating] = useTransition();
+
 
   useEffect(() => {
     const fetchMaps = async () => {
@@ -301,10 +328,8 @@ export default function MapPage() {
 
       const combined = [...staticMapsFormatted, ...(dbMaps || [])];
       
-      // Deduplicate, giving preference to DB maps over static ones if names match
       const uniqueMaps = Array.from(new Map(combined.map(item => [item.name.toLowerCase().trim(), item])).values());
       
-      // Sort alphabetically by name
       uniqueMaps.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
       
       setAllMaps(uniqueMaps);
@@ -313,6 +338,13 @@ export default function MapPage() {
     
     fetchMaps();
   }, [toast]);
+  
+  useEffect(() => {
+    if (mapToEdit) {
+        setEditedMapName(mapToEdit.name);
+        setEditedMapFile(null);
+    }
+  }, [mapToEdit]);
 
   const filteredMaps = useMemo(() => {
     if (!searchQuery) return allMaps;
@@ -355,6 +387,54 @@ export default function MapPage() {
         }
     });
   }
+  
+  const handleDeleteMap = async () => {
+    if (!mapToDelete || !user) return;
+    if (mapToDelete.id.startsWith('static-')) {
+        toast({ variant: 'destructive', title: 'Action Not Allowed', description: 'This is a default map and cannot be deleted.' });
+        setMapToDelete(null);
+        return;
+    }
+    startDeleting(async () => {
+        const result = await deleteMapAction(mapToDelete.id, user.uid);
+        if (result.error) {
+            toast({ variant: 'destructive', title: 'Deletion Failed', description: result.error });
+        } else {
+            toast({ title: 'Success', description: result.success });
+            setAllMaps(prev => prev.filter(m => m.id !== mapToDelete.id));
+        }
+        setMapToDelete(null);
+    });
+  };
+
+  const handleUpdateMapSubmit = async (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!mapToEdit || !user || !editedMapName) return;
+      if (mapToEdit.id.startsWith('static-')) {
+        toast({ variant: 'destructive', title: 'Action Not Allowed', description: 'This is a default map and cannot be modified.' });
+        setMapToEdit(null);
+        return;
+      }
+
+      startUpdating(async () => {
+          const formData = new FormData();
+          formData.append('mapId', mapToEdit.id);
+          formData.append('name', editedMapName);
+          if (editedMapFile) {
+              formData.append('file', editedMapFile);
+          }
+          const result = await updateMapAction(formData, user.uid);
+
+          if (result.error || !result.map) {
+              toast({ variant: 'destructive', title: 'Update Failed', description: result.error });
+          } else {
+              toast({ title: 'Success', description: 'Map updated successfully!' });
+              setAllMaps(prev => prev.map(m => m.id === result.map!.id ? result.map! : m).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })));
+              setMapToEdit(null);
+          }
+      });
+  };
+
 
   return (
     <div className="container py-12">
@@ -419,23 +499,33 @@ export default function MapPage() {
             {filteredMaps.map((map) => (
               <Card 
                 key={map.id} 
-                className="group cursor-pointer overflow-hidden transform transition-all duration-300 hover:scale-105 hover:shadow-primary/20 hover:shadow-lg"
-                onClick={() => handleOpenModal(map)}
+                className="group overflow-hidden transform transition-all duration-300 hover:scale-105 hover:shadow-primary/20 hover:shadow-lg flex flex-col"
               >
-                <CardContent className="p-0 flex flex-col h-full">
+                <CardContent 
+                    className="p-0 flex-grow cursor-pointer"
+                    onClick={() => handleOpenModal(map)}
+                >
                   <div className="relative w-full aspect-[4/5] bg-muted">
-                    <Image
+                    <img
                       src={formatImageUrl(map.image)}
                       alt={map.name}
-                      fill
-                      className="object-contain"
-                      sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                      className="object-contain w-full h-full"
                     />
                   </div>
-                  <h3 className="font-semibold p-4 text-center font-headline group-hover:text-primary transition-colors">
+                  <h3 className="font-semibold p-4 text-center font-headline group-hover:text-primary transition-colors flex-grow">
                     {map.name}
                   </h3>
                 </CardContent>
+                {isPremium && (
+                    <div className="border-t p-1 flex justify-end gap-1">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setMapToEdit(map)}>
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => setMapToDelete(map)}>
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </div>
+                )}
               </Card>
             ))}
           </div>
@@ -447,6 +537,7 @@ export default function MapPage() {
         </div>
       )}
 
+      {/* Map Viewer Modal */}
       <Dialog open={!!selectedMap} onOpenChange={(isOpen) => !isOpen && handleCloseModal()}>
         <DialogContent className="max-w-4xl w-full h-[90vh] flex flex-col p-2 sm:p-4">
            <DialogHeader className="flex-row items-center justify-between border-b pb-2 px-2 sm:px-4">
@@ -468,11 +559,9 @@ export default function MapPage() {
                 <div className="w-full h-full flex items-center justify-center p-4">
                 {selectedMap && (
                     <div className="relative transition-transform duration-300" style={{ transform: `scale(${zoom})` }}>
-                        <Image
+                        <img
                             src={formatImageUrl(selectedMap.image)}
                             alt={selectedMap.name}
-                            width={1200}
-                            height={1600}
                             className="max-w-none w-auto h-auto rounded-md shadow-lg"
                         />
                     </div>
@@ -481,6 +570,54 @@ export default function MapPage() {
             </ScrollArea>
            </div>
         </DialogContent>
+      </Dialog>
+      
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!mapToDelete} onOpenChange={(isOpen) => !isOpen && setMapToDelete(null)}>
+          <AlertDialogContent>
+              <AlertDialogHeader>
+              <AlertDialogTitle>Delete Map</AlertDialogTitle>
+              <AlertDialogDescription>
+                  Are you sure you want to delete the map "{mapToDelete?.name}"? This action cannot be undone.
+              </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+              <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDeleteMap} disabled={isDeleting} className="bg-destructive hover:bg-destructive/90">
+                  {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  {isDeleting ? 'Deleting...' : 'Yes, delete'}
+              </AlertDialogAction>
+              </AlertDialogFooter>
+          </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Edit Map Dialog */}
+      <Dialog open={!!mapToEdit} onOpenChange={(isOpen) => !isOpen && setMapToEdit(null)}>
+          <DialogContent>
+              <DialogHeader>
+                  <DialogTitle>Edit Map</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleUpdateMapSubmit} className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                      <Label htmlFor="edit-map-name">Map Name</Label>
+                      <Input id="edit-map-name" value={editedMapName} onChange={(e) => setEditedMapName(e.target.value)} required />
+                  </div>
+                  <div className="grid gap-2">
+                      <Label htmlFor="edit-map-file">Replace Map Image (Optional)</Label>
+                      <Input id="edit-map-file" type="file" accept="image/*" onChange={(e) => setEditedMapFile(e.target.files?.[0] || null)} />
+                  </div>
+              
+                  <DialogFooter className="mt-4">
+                       <DialogClose asChild>
+                            <Button type="button" variant="secondary">Cancel</Button>
+                        </DialogClose>
+                      <Button type="submit" disabled={isUpdating || !editedMapName}>
+                          {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                          {isUpdating ? 'Saving...' : 'Save Changes'}
+                      </Button>
+                  </DialogFooter>
+              </form>
+          </DialogContent>
       </Dialog>
     </div>
   );

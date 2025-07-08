@@ -404,3 +404,112 @@ export async function editNotificationAction(notificationId: string, newContent:
       return { error: `Failed to update notification: ${error.message}` };
     }
 }
+
+export async function deleteMapAction(mapId: string, userId: string) {
+    if (!adminDb || !adminStorageBucket) {
+        return { error: 'Server configuration error.' };
+    }
+
+    const userIsPremium = await isPremiumUser(userId);
+    if (!userIsPremium) {
+        return { error: 'Permission denied.' };
+    }
+
+    try {
+        const mapRef = adminDb.collection('maps').doc(mapId);
+        const docSnap = await mapRef.get();
+
+        if (!docSnap.exists) {
+            return { error: 'Map not found.' };
+        }
+
+        const mapData = docSnap.data() as MapData;
+
+        if (mapData.image) {
+            try {
+                const publicUrlPrefix = `https://storage.googleapis.com/${adminStorageBucket.name}/`;
+                if (mapData.image.startsWith(publicUrlPrefix)) {
+                    const filePath = mapData.image.substring(publicUrlPrefix.length);
+                    if (filePath) {
+                        await adminStorageBucket.file(filePath).delete();
+                    }
+                }
+            } catch (e) {
+                console.error(`Failed to delete map image for ${mapId}:`, e);
+            }
+        }
+
+        await mapRef.delete();
+
+        return { success: 'Map deleted successfully.' };
+    } catch (error: any) {
+        console.error('Error deleting map:', error);
+        return { error: `Failed to delete map: ${error.message}` };
+    }
+}
+
+export async function updateMapAction(formData: FormData, userId: string) {
+    if (!adminDb || !adminStorageBucket) {
+        return { error: 'Server configuration error.' };
+    }
+
+    const userIsPremium = await isPremiumUser(userId);
+    if (!userIsPremium) {
+        return { error: 'Permission denied.' };
+    }
+
+    const mapId = formData.get('mapId') as string;
+    const name = formData.get('name') as string;
+    const file = formData.get('file') as File | null;
+
+    if (!mapId || !name) {
+        return { error: 'Map ID and name are required.' };
+    }
+
+    try {
+        const mapRef = adminDb.collection('maps').doc(mapId);
+        const docSnap = await mapRef.get();
+
+        if (!docSnap.exists) {
+            return { error: 'Map not found.' };
+        }
+
+        const dataToUpdate: { name: string; image?: string } = { name };
+
+        if (file) {
+            const oldMapData = docSnap.data() as MapData;
+            if (oldMapData.image) {
+                try {
+                    const publicUrlPrefix = `https://storage.googleapis.com/${adminStorageBucket.name}/`;
+                    if (oldMapData.image.startsWith(publicUrlPrefix)) {
+                        const filePath = oldMapData.image.substring(publicUrlPrefix.length);
+                        if (filePath) {
+                            await adminStorageBucket.file(filePath).delete();
+                        }
+                    }
+                } catch (e) {
+                    console.error(`Failed to delete old map image for ${mapId}:`, e);
+                }
+            }
+
+            const buffer = Buffer.from(await file.arrayBuffer());
+            const fileName = `maps/${Date.now()}-${file.name}`;
+            const storageFile = adminStorageBucket.file(fileName);
+            await storageFile.save(buffer, { contentType: file.type, public: true });
+            dataToUpdate.image = storageFile.publicUrl();
+        }
+
+        await mapRef.update(dataToUpdate);
+
+        const updatedDoc = await mapRef.get();
+        const updatedData = updatedDoc.data()!;
+        const createdAt = (updatedData.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+        const updatedMap = { id: updatedDoc.id, ...updatedData, createdAt } as MapData;
+        
+        return { success: 'Map updated successfully!', map: updatedMap };
+
+    } catch (error: any) {
+        console.error("Map update error:", error);
+        return { error: `Failed to update map: ${error.message}` };
+    }
+}
