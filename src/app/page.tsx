@@ -1,7 +1,7 @@
 
 import { HomeClient } from '@/components/HomeClient';
 import { adminDb } from '@/lib/firebase-admin';
-import type { Property } from '@/lib/types';
+import type { Property, Notification } from '@/lib/types';
 import type { Timestamp } from 'firebase-admin/firestore';
 
 // This tells Next.js to always render this page dynamically,
@@ -34,7 +34,29 @@ async function getProperties() {
   }
 }
 
+async function getLatestNotification(): Promise<Notification | null> {
+  if (!adminDb) {
+    return null;
+  }
+  try {
+    const notificationsSnapshot = await adminDb.collection('notifications').orderBy('createdAt', 'desc').limit(1).get();
+    if (notificationsSnapshot.empty) {
+      return null;
+    }
+    const doc = notificationsSnapshot.docs[0];
+    const data = doc.data();
+    const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+
+    return { id: doc.id, ...data, createdAt } as Notification;
+
+  } catch (error) {
+    console.error("Error fetching latest notification:", error);
+    return null;
+  }
+}
+
 export default async function Home() {
   const properties = await getProperties();
-  return <HomeClient initialProperties={properties} />;
+  const latestNotification = await getLatestNotification();
+  return <HomeClient initialProperties={properties} latestNotification={latestNotification} />;
 }

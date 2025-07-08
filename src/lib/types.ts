@@ -39,3 +39,12 @@ const uploadFormSchema = z.object({
 });
 
 export type UploadFormValues = z.infer<typeof uploadFormSchema>;
+
+export type Notification = {
+  id: string;
+  type: 'text' | 'image' | 'video' | 'audio';
+  content: string; // URL for media, text content for 'text' type
+  description?: string;
+  createdAt: string; // ISO string
+  userId: string;
+};

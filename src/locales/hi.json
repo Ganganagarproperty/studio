@@ -133,5 +133,20 @@
   "totalPrice": "कुल मूल्य",
   "pricePerSqftPlaceholder": "उदा. 3000",
   "calculatedPrice": "गणना किया गया कुल मूल्य",
-  "perSqft": "प्रति वर्ग फुट"
+  "perSqft": "प्रति वर्ग फुट",
+  "notifications": "सूचनाएं",
+  "uploadNotification": "सूचना अपलोड करें",
+  "noNotifications": "अभी तक कोई सूचना नहीं",
+  "noNotificationsDesc": "नवीनतम अपडेट और घोषणाओं के लिए बाद में देखें।",
+  "premiumFeature": "यह एक प्रीमियम सुविधा है। पहुंच प्रतिबंधित है।",
+  "notificationType": "सूचना का प्रकार",
+  "text": "टेक्स्ट",
+  "image": "छवि",
+  "video": "वीडियो",
+  "audio": "ऑडियो",
+  "file": "फ़ाइल",
+  "textContent": "पाठ्य सामग्री",
+  "textContentPlaceholder": "अपनी सूचना यहाँ लिखें...",
+  "postNotification": "सूचना पोस्ट करें",
+  "posting": "पोस्ट हो रहा है..."
 }

@@ -133,5 +133,20 @@
   "totalPrice": "Total Price",
   "pricePerSqftPlaceholder": "e.g. 3000",
   "calculatedPrice": "Calculated Total Price",
-  "perSqft": "Per Sq. Ft."
+  "perSqft": "Per Sq. Ft.",
+  "notifications": "Notifications",
+  "uploadNotification": "Upload Notification",
+  "noNotifications": "No Notifications Yet",
+  "noNotificationsDesc": "Check back later for the latest updates and announcements.",
+  "premiumFeature": "This is a premium feature. Access is restricted.",
+  "notificationType": "Notification Type",
+  "text": "Text",
+  "image": "Image",
+  "video": "Video",
+  "audio": "Audio",
+  "file": "File",
+  "textContent": "Text Content",
+  "textContentPlaceholder": "Write your notification here...",
+  "postNotification": "Post Notification",
+  "posting": "Posting..."
 }

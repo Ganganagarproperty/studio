@@ -15,13 +15,15 @@ import {
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 import { Search, Award, KeyRound, ArrowRight, Flame, Tag, Home, Building2, Upload, Map as MapIcon } from 'lucide-react';
-import type { Property } from '@/lib/types';
+import type { Property, Notification } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
+import { NotificationMarquee } from './NotificationMarquee';
 
 interface HomeClientProps {
   initialProperties: Property[];
+  latestNotification: Notification | null;
 }
 
 const HeroSection: FC = () => {
@@ -238,7 +240,7 @@ const ViewAllPropertiesSection: FC = () => {
   );
 };
 
-export function HomeClient({ initialProperties }: HomeClientProps) {
+export function HomeClient({ initialProperties, latestNotification }: HomeClientProps) {
   const { t } = useTranslation();
 
   const hotDeals = useMemo(() =>
@@ -271,6 +273,7 @@ export function HomeClient({ initialProperties }: HomeClientProps) {
   return (
     <div className="flex flex-col">
       {hotDeals.length > 0 ? <HeroCarousel properties={hotDeals} /> : <HeroSection />}
+      {latestNotification && <NotificationMarquee text={latestNotification.description || ''} />}
       <QuickLinksSection />
       <ListingsCarouselSection title={saleTitle} properties={newForSale} sectionClassName="bg-card" />
       <ListingsCarouselSection title={rentTitle} properties={newForRent} sectionClassName="bg-background" />

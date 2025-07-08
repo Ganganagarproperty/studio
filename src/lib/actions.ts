@@ -169,3 +169,63 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
     return { error: `Failed to delete property: ${error.message}` };
   }
 }
+
+
+export async function addNotificationAction(formData: FormData, userId: string) {
+    if (!adminDb || !adminStorageBucket) {
+        return { error: 'Server configuration error.' };
+    }
+
+    const userIsPremium = await isPremiumUser(userId);
+    if (!userIsPremium) {
+        return { error: 'Permission denied. You are not authorized to post notifications.' };
+    }
+
+    const type = formData.get('type') as 'text' | 'image' | 'video' | 'audio';
+    const description = formData.get('description') as string | null;
+    const file = formData.get('file') as File | null;
+    const textContent = formData.get('textContent') as string | null;
+
+    if (!type) {
+        return { error: 'Notification type is required.' };
+    }
+
+    if (type !== 'text' && !file) {
+        return { error: 'A file is required for this notification type.' };
+    }
+     if (type !== 'text' && !description) {
+        return { error: 'A description is required for media notifications.' };
+    }
+
+    if (type === 'text' && !textContent) {
+        return { error: 'Text content is required for a text notification.' };
+    }
+    
+    let contentUrl = '';
+
+    try {
+        if (type !== 'text' && file) {
+            const buffer = Buffer.from(await file.arrayBuffer());
+            const fileName = `notifications/${userId}/${Date.now()}-${file.name}`;
+            const storageFile = adminStorageBucket.file(fileName);
+            await storageFile.save(buffer, { contentType: file.type });
+            contentUrl = `https://firebasestorage.googleapis.com/v0/b/${adminStorageBucket.name}/o/${encodeURIComponent(fileName)}?alt=media`;
+        }
+        
+        const notificationData = {
+            userId,
+            type,
+            content: type === 'text' ? textContent! : contentUrl,
+            description: type === 'text' ? textContent : description,
+            createdAt: Timestamp.now(),
+        };
+
+        await adminDb.collection("notifications").add(notificationData);
+
+        return { success: 'Notification posted successfully!' };
+
+    } catch (error: any) {
+        console.error("Notification submission error:", error);
+        return { error: `Failed to post notification: ${error.message}` };
+    }
+}
