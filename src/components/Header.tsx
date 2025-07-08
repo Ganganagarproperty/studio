@@ -1,10 +1,9 @@
-
 'use client';
 
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
-import { LogOut, Heart, Upload, UserCircle, Languages, Menu, Home, List } from 'lucide-react';
+import { LogOut, Heart, Upload, UserCircle, Languages, Menu, Home, List, Map as MapIcon } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -43,6 +42,7 @@ export function Header() {
   const navLinks = [
     { href: '/', label: t('home') },
     { href: '/listings', label: t('listings') },
+    { href: '/map', label: t('map') },
   ];
 
   return (
@@ -151,6 +151,9 @@ export function Header() {
                         </SheetClose>
                         <SheetClose asChild>
                             <Link href="/listings" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><List/> {t('listings')}</Link>
+                        </SheetClose>
+                        <SheetClose asChild>
+                            <Link href="/map" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><MapIcon/> {t('map')}</Link>
                         </SheetClose>
                         <SheetClose asChild>
                            <Link href="/upload" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Upload/> {t('listProperty')}</Link>

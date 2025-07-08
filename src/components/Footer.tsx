@@ -29,6 +29,7 @@ export function Footer() {
             <ul className="space-y-2">
               <li><Link href="/" className="text-muted-foreground hover:text-primary transition-colors">{t('home')}</Link></li>
               <li><Link href="/listings" className="text-muted-foreground hover:text-primary transition-colors">{t('listings')}</Link></li>
+              <li><Link href="/map" className="text-muted-foreground hover:text-primary transition-colors">{t('map')}</Link></li>
               <li><Link href="/upload" className="text-muted-foreground hover:text-primary transition-colors">{t('upload')}</Link></li>
               <li><Link href="/favourites" className="text-muted-foreground hover:text-primary transition-colors">{t('favourites')}</Link></li>
             </ul>

@@ -14,7 +14,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-import { Search, Award, KeyRound, ArrowRight, Flame, Tag, Home, Building2, Upload } from 'lucide-react';
+import { Search, Award, KeyRound, ArrowRight, Flame, Tag, Home, Building2, Upload, Map as MapIcon } from 'lucide-react';
 import type { Property } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
@@ -156,6 +156,12 @@ const QuickLinksSection: FC = () => {
             <Link href="/listings?hotDeal=true">
               <Flame className="mr-2 h-5 w-5" />
               {t('hotDeals')}
+            </Link>
+          </Button>
+          <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
+            <Link href="/map">
+              <MapIcon className="mr-2 h-5 w-5" />
+              {t('map')}
             </Link>
           </Button>
           <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
