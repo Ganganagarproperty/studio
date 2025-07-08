@@ -1,16 +1,38 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import type { Notification } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { formatDistanceToNow } from 'date-fns';
 import Image from 'next/image';
-import { Bell, Share2 } from 'lucide-react';
+import { Bell, Share2, Edit, Trash2, Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getNotificationsAction } from '@/lib/actions';
+import { getNotificationsAction, deleteNotificationAction, editNotificationAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
+import { useAppStore } from '@/hooks/use-app-store';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose
+} from "@/components/ui/dialog";
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+
 
 const NotificationsSkeleton = () => (
     <div className="container py-12">
@@ -38,6 +60,14 @@ export default function PropertyNewsPage() {
     const [loading, setLoading] = useState(true);
     const { t } = useTranslation();
     const { toast } = useToast();
+    const { user, isPremium } = useAppStore();
+
+    const [notificationToDelete, setNotificationToDelete] = useState<string | null>(null);
+    const [notificationToEdit, setNotificationToEdit] = useState<Notification | null>(null);
+    const [editedContent, setEditedContent] = useState('');
+    const [isDeleting, startDeleting] = useTransition();
+    const [isEditing, startEditing] = useTransition();
+
 
     useEffect(() => {
         const fetchNotifications = async () => {
@@ -60,6 +90,12 @@ export default function PropertyNewsPage() {
         fetchNotifications();
     }, [toast]);
     
+    useEffect(() => {
+        if (notificationToEdit) {
+            setEditedContent(notificationToEdit.description || '');
+        }
+    }, [notificationToEdit]);
+
     const handleShare = async (notification: Notification) => {
         const shareData = {
             title: 'Ganganagar Property News',
@@ -73,12 +109,8 @@ export default function PropertyNewsPage() {
             }
             await navigator.share(shareData);
         } catch (err: any) {
-            // Don't show an error if the user cancels the share dialog.
-            if (err.name === 'AbortError') {
-                return;
-            }
+             if (err.name === 'AbortError') return;
 
-            // If sharing fails for other reasons (e.g. permission denied), fall back to clipboard.
             try {
                 await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`);
                 toast({
@@ -95,6 +127,38 @@ export default function PropertyNewsPage() {
             }
         }
     };
+    
+    const handleDelete = async () => {
+        if (!notificationToDelete || !user) return;
+
+        startDeleting(async () => {
+            const result = await deleteNotificationAction(notificationToDelete, user.uid);
+            if (result.error) {
+                toast({ variant: 'destructive', title: 'Error', description: result.error });
+            } else {
+                toast({ title: 'Success', description: result.success });
+                setNotifications(prev => prev.filter(n => n.id !== notificationToDelete));
+            }
+            setNotificationToDelete(null);
+        });
+    };
+    
+    const handleEditSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!notificationToEdit || !user || !editedContent) return;
+
+        startEditing(async () => {
+            const result = await editNotificationAction(notificationToEdit.id, editedContent, user.uid);
+            
+            if (result.error || !result.notification) {
+                toast({ variant: 'destructive', title: 'Error', description: result.error });
+            } else {
+                toast({ title: 'Success', description: result.success });
+                setNotifications(prev => prev.map(n => n.id === result.notification!.id ? result.notification! : n));
+                setNotificationToEdit(null);
+            }
+        });
+    };
 
     if (loading) {
         return <NotificationsSkeleton />;
@@ -110,14 +174,26 @@ export default function PropertyNewsPage() {
                 {notifications.length > 0 ? (
                     notifications.map(notification => (
                         <Card key={notification.id} className="overflow-hidden">
-                            <CardHeader className="flex-row items-center justify-between">
-                                <p className="text-sm text-muted-foreground">
+                             <CardHeader className="flex-row items-start justify-between">
+                                <p className="text-sm text-muted-foreground pt-2">
                                     {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
                                 </p>
-                                <Button variant="ghost" size="icon" onClick={() => handleShare(notification)}>
-                                    <Share2 className="h-5 w-5" />
-                                    <span className="sr-only">Share</span>
-                                </Button>
+                                <div className="flex items-center">
+                                    {isPremium && (
+                                        <>
+                                            <Button variant="ghost" size="icon" onClick={() => setNotificationToEdit(notification)}>
+                                                <Edit className="h-4 w-4" />
+                                            </Button>
+                                            <Button variant="ghost" size="icon" onClick={() => setNotificationToDelete(notification.id)}>
+                                                <Trash2 className="h-4 w-4 text-destructive" />
+                                            </Button>
+                                        </>
+                                    )}
+                                    <Button variant="ghost" size="icon" onClick={() => handleShare(notification)}>
+                                        <Share2 className="h-5 w-5" />
+                                        <span className="sr-only">Share</span>
+                                    </Button>
+                                </div>
                             </CardHeader>
                             <CardContent className="space-y-4 pt-0">
                                 {notification.type === 'image' && (
@@ -145,6 +221,55 @@ export default function PropertyNewsPage() {
                     </div>
                 )}
             </div>
+
+            <AlertDialog open={!!notificationToDelete} onOpenChange={(isOpen) => !isOpen && setNotificationToDelete(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle className="flex items-center gap-2">
+                        <Trash2 className="text-destructive" /> Delete News Item
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Are you sure you want to delete this news item? This action cannot be undone.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDelete} disabled={isDeleting} className="bg-destructive hover:bg-destructive/90">
+                        {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                        {isDeleting ? 'Deleting...' : 'Yes, delete'}
+                    </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            <Dialog open={!!notificationToEdit} onOpenChange={(isOpen) => !isOpen && setNotificationToEdit(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Edit News Item</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleEditSubmit} className="grid gap-4 py-4">
+                        <div className="grid gap-2">
+                             <Label htmlFor="news-content">Content</Label>
+                             <Textarea
+                                id="news-content"
+                                value={editedContent}
+                                onChange={(e) => setEditedContent(e.target.value)}
+                                required
+                                className="min-h-[150px]"
+                            />
+                        </div>
+                        <DialogFooter className="mt-4">
+                             <DialogClose asChild>
+                                <Button type="button" variant="secondary">Cancel</Button>
+                            </DialogClose>
+                            <Button type="submit" disabled={isEditing || !editedContent.trim()}>
+                                {isEditing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                {isEditing ? 'Saving...' : 'Save Changes'}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

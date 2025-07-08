@@ -314,3 +314,86 @@ export async function getMapsAction() {
         return { maps: [], error: `Failed to fetch maps: ${error.message}` };
     }
 }
+
+export async function deleteNotificationAction(notificationId: string, userId: string) {
+    if (!adminDb || !adminStorageBucket) {
+      return { error: 'Server configuration error.' };
+    }
+  
+    const userIsPremium = await isPremiumUser(userId);
+    if (!userIsPremium) {
+      return { error: 'Permission denied.' };
+    }
+  
+    try {
+      const notificationRef = adminDb.collection('notifications').doc(notificationId);
+      const docSnap = await notificationRef.get();
+  
+      if (!docSnap.exists) {
+        return { error: 'Notification not found.' };
+      }
+  
+      const notificationData = docSnap.data() as Notification;
+  
+      if (notificationData.type !== 'text' && notificationData.content) {
+        try {
+          const decodedUrl = decodeURIComponent(notificationData.content);
+          const pathStartIndex = decodedUrl.indexOf('/o/') + 3;
+          const pathEndIndex = decodedUrl.indexOf('?alt=media');
+          if (pathStartIndex > 2 && pathEndIndex > -1) {
+            const filePath = decodedUrl.substring(pathStartIndex, pathEndIndex);
+            if (filePath) {
+              await adminStorageBucket.file(filePath).delete();
+            }
+          }
+        } catch (e) {
+          console.error(`Failed to delete media for notification ${notificationId}:`, e);
+        }
+      }
+      
+      await notificationRef.delete();
+  
+      return { success: 'Notification deleted successfully.' };
+  
+    } catch (error: any) {
+      console.error('Error deleting notification:', error);
+      return { error: `Failed to delete notification: ${error.message}` };
+    }
+}
+
+export async function editNotificationAction(notificationId: string, newContent: string, userId: string) {
+    if (!adminDb) return { error: 'Server configuration error.' };
+    
+    if (!await isPremiumUser(userId)) return { error: 'Permission denied.' };
+    
+    if (!newContent.trim()) return { error: 'Content cannot be empty.' };
+  
+    try {
+      const notificationRef = adminDb.collection('notifications').doc(notificationId);
+      const docSnap = await notificationRef.get();
+  
+      if (!docSnap.exists) {
+        return { error: 'Notification not found.' };
+      }
+  
+      const dataToUpdate: { description: string; content?: string } = {
+        description: newContent
+      };
+      
+      if (docSnap.data()?.type === 'text') {
+        dataToUpdate.content = newContent;
+      }
+  
+      await notificationRef.update(dataToUpdate);
+      
+      const updatedDoc = await notificationRef.get();
+      const updatedData = updatedDoc.data();
+      const createdAt = (updatedData!.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+      const notification = { id: updatedDoc.id, ...updatedData, createdAt } as Notification;
+  
+      return { success: 'Notification updated successfully.', notification };
+    } catch (error: any) {
+      console.error('Error editing notification:', error);
+      return { error: `Failed to update notification: ${error.message}` };
+    }
+}
