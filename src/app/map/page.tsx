@@ -241,7 +241,7 @@ const maps = [
   { name: 'VK HOMES', image: '20210913_200917670.jpg' },
 ];
 
-const GITHUB_BASE_URL = 'https://raw.githubusercontent.com/Ganganagarproperty/pdf/refs/heads/main/';
+const GITHUB_BASE_URL = 'https://raw.githubusercontent.com/Ganganagarproperty/pdf/main/';
 
 const formatImageUrl = (imageName: string) => {
   if (imageName.startsWith('http')) {
@@ -368,4 +368,3 @@ export default function MapPage() {
     </div>
   );
 }
-
