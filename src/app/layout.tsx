@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Header } from '@/components/Header';
@@ -9,6 +10,9 @@ import { BottomNav } from '@/components/BottomNav';
 export const metadata: Metadata = {
   title: 'Ganganagar Property',
   description: 'Find your dream property in Ganganagar.',
+  icons: {
+    icon: '/logo.svg',
+  },
 };
 
 const inter = Inter({
