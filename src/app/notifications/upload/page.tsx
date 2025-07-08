@@ -25,7 +25,7 @@ import { Label } from '@/components/ui/label';
 
 type NotificationType = 'text' | 'image' | 'video' | 'audio';
 
-export default function UploadNotificationPage() {
+export default function UploadNewsPage() {
     const { user } = useAppStore();
     const { toast } = useToast();
     const router = useRouter();

@@ -5,11 +5,12 @@ import type { Notification } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { formatDistanceToNow } from 'date-fns';
 import Image from 'next/image';
-import { Bell } from 'lucide-react';
+import { Bell, Share2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getNotificationsAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
 
 const NotificationsSkeleton = () => (
     <div className="container py-12">
@@ -32,7 +33,7 @@ const NotificationsSkeleton = () => (
 );
 
 
-export default function NotificationsPage() {
+export default function PropertyNewsPage() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [loading, setLoading] = useState(true);
     const { t } = useTranslation();
@@ -58,6 +59,34 @@ export default function NotificationsPage() {
 
         fetchNotifications();
     }, [toast]);
+    
+    const handleShare = async (notification: Notification) => {
+        const shareData = {
+            title: 'Ganganagar Property News',
+            text: notification.description || 'Check out this update!',
+            url: notification.type !== 'text' && notification.content ? notification.content : window.location.href,
+        };
+
+        try {
+            if (navigator.share) {
+                await navigator.share(shareData);
+            } else {
+                // Fallback for browsers that don't support Web Share API
+                await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`);
+                toast({
+                    title: "Link Copied",
+                    description: "The link to the news has been copied to your clipboard.",
+                });
+            }
+        } catch (err) {
+            console.error('Error sharing:', err);
+            toast({
+                variant: 'destructive',
+                title: 'Could not share',
+                description: 'There was an error trying to share this news.',
+            });
+        }
+    };
 
     if (loading) {
         return <NotificationsSkeleton />;
@@ -73,12 +102,16 @@ export default function NotificationsPage() {
                 {notifications.length > 0 ? (
                     notifications.map(notification => (
                         <Card key={notification.id} className="overflow-hidden">
-                            <CardHeader>
+                            <CardHeader className="flex-row items-center justify-between">
                                 <p className="text-sm text-muted-foreground">
                                     {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
                                 </p>
+                                <Button variant="ghost" size="icon" onClick={() => handleShare(notification)}>
+                                    <Share2 className="h-5 w-5" />
+                                    <span className="sr-only">Share</span>
+                                </Button>
                             </CardHeader>
-                            <CardContent className="space-y-4">
+                            <CardContent className="space-y-4 pt-0">
                                 {notification.type === 'image' && (
                                     <div className="relative aspect-video w-full">
                                         <Image src={notification.content} alt={notification.description || 'Notification Image'} fill className="object-contain rounded-md border" />

@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
-export default function NotificationsLoading() {
+export default function PropertyNewsLoading() {
     return (
         <div className="container py-12">
             <Skeleton className="h-10 w-80 mx-auto mb-12" />
