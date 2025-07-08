@@ -1,3 +1,4 @@
+import type { z } from "zod";
 
 export type Property = {
   id: string;
@@ -15,3 +16,23 @@ export type Property = {
   isHotDeal?: boolean;
   createdAt?: string;
 };
+
+
+// This can't be in the component file if we want to use it in a server action
+const uploadFormSchema = z.object({
+  type: z.enum(["sale", "rent"]),
+  propertyType: z.string().min(1),
+  title: z.string().min(5),
+  description: z.string().min(10).max(1000),
+  price: z.coerce.number().min(0),
+  address: z.string().min(5),
+  bedrooms: z.coerce.number().min(0).max(10),
+  bathrooms: z.coerce.number().min(0).max(10),
+  area: z.coerce.number().min(1),
+  keyFeatures: z.string().min(5),
+  // In the action, we'll receive data URIs (strings), not File objects
+  images: z.array(z.string()).min(1).max(3),
+  isHotDeal: z.boolean().default(false),
+});
+
+export type UploadFormValues = z.infer<typeof uploadFormSchema>;

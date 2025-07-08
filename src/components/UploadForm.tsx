@@ -18,18 +18,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
-import { useState, useTransition } from "react";
-import { generateCaptionAction } from "@/lib/actions";
-import { Sparkles, Trash2, UploadCloud } from "lucide-react";
+import { useState, useTransition, useEffect } from "react";
+import { generateCaptionAction, addPropertyAction, checkUploadLimit } from "@/lib/actions";
+import { Sparkles, Trash2, UploadCloud, AlertCircle, Loader2 } from "lucide-react";
 import { useAppStore } from "@/hooks/use-app-store";
 import { useRouter } from "next/navigation";
 import { Switch } from "./ui/switch";
-import { db, storage } from "@/lib/firebase";
-import { addDoc, collection, Timestamp } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
+import { Skeleton } from "./ui/skeleton";
+import { Card, CardContent } from "./ui/card";
 
 const MAX_IMAGES = 3;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -75,14 +74,44 @@ const propertyTypes = [
 ];
 
 
+const fileToDataUri = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+};
+
+
 export function UploadForm() {
   const { toast } = useToast();
   const [isGenerating, startGeneratingTransition] = useTransition();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitting, startSubmittingTransition] = useTransition();
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const { user } = useAppStore();
   const router = useRouter();
   const { t } = useTranslation();
+
+  const [isCheckingLimit, setIsCheckingLimit] = useState(true);
+  const [limitReached, setLimitReached] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+
+    const checkLimit = async () => {
+      setIsCheckingLimit(true);
+      const result = await checkUploadLimit(user.uid);
+      if (result.error) {
+        toast({ variant: 'destructive', title: 'Error', description: result.error });
+      } else {
+        setLimitReached(result.hasReachedLimit ?? false);
+      }
+      setIsCheckingLimit(false);
+    }
+    checkLimit();
+  }, [user, toast]);
+
 
   const form = useForm<UploadFormValues>({
     resolver: zodResolver(uploadFormSchema),
@@ -174,15 +203,6 @@ export function UploadForm() {
       return;
     }
 
-    const fileToDataUri = (file: File): Promise<string> => {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    };
-
     startGeneratingTransition(async () => {
       try {
         const photoDataUri = await fileToDataUri(imageFile);
@@ -222,49 +242,68 @@ export function UploadForm() {
         return;
     }
 
-    setIsSubmitting(true);
-    
-    try {
-        const imageUrls = await Promise.all(
-            data.images.map(async (image) => {
-                const storageRef = ref(storage, `properties/${user.uid}/${Date.now()}-${image.name}`);
-                await uploadBytes(storageRef, image);
-                return getDownloadURL(storageRef);
-            })
-        );
+    startSubmittingTransition(async () => {
+      try {
+        const imageAsDataUris = await Promise.all(data.images.map(fileToDataUri));
         
-        const featuresArray = data.keyFeatures.split(',').map(f => f.trim());
-
-        const { images, keyFeatures, ...propertyData } = data;
-        
-        const docData = {
-            ...propertyData,
-            userId: user.uid,
-            images: imageUrls,
-            features: featuresArray,
-            createdAt: Timestamp.now(),
+        const submissionData = {
+          ...data,
+          images: imageAsDataUris,
         };
 
-        await addDoc(collection(db, "properties"), docData);
+        const result = await addPropertyAction(submissionData, user.uid);
 
-        toast({
-            title: "Property Submitted!",
-            description: "Your property has been listed successfully.",
-        });
-        form.reset();
-        setImagePreviews([]);
-        router.push('/');
+        if (result.error) {
+            toast({
+                variant: "destructive",
+                title: "Submission Failed",
+                description: result.error,
+            });
+        } else {
+            toast({
+                title: "Property Submitted!",
+                description: "Your property has been listed successfully.",
+            });
+            form.reset();
+            setImagePreviews([]);
+            router.push(`/property/${result.propertyId}`);
+        }
 
-    } catch (error: any) {
-        console.error("Submission error:", error);
-        toast({
-            variant: "destructive",
-            title: "An Unexpected Error Occurred",
-            description: error.message || "Please check the console and try again.",
-        });
-    } finally {
-        setIsSubmitting(false);
-    }
+      } catch (error: any) {
+          console.error("Client-side submission error:", error);
+          toast({
+              variant: "destructive",
+              title: "An Unexpected Error Occurred",
+              description: error.message || "Failed to prepare data for submission.",
+          });
+      }
+    });
+  }
+
+  if (isCheckingLimit) {
+      return (
+        <Card className="p-8">
+            <div className="flex items-center space-x-4">
+                <Skeleton className="h-12 w-12 rounded-full" />
+                <div className="space-y-2">
+                    <Skeleton className="h-4 w-[250px]" />
+                    <Skeleton className="h-4 w-[200px]" />
+                </div>
+            </div>
+        </Card>
+      )
+  }
+
+  if (limitReached) {
+      return (
+          <Card>
+            <CardContent className="p-10 text-center">
+                 <AlertCircle className="mx-auto h-16 w-16 text-destructive mb-4" />
+                <h3 className="text-2xl font-headline font-bold text-destructive mb-2">Listing Limit Reached</h3>
+                <p className="text-muted-foreground">You have reached your maximum of 3 property listings. To list more properties, please contact support.</p>
+            </CardContent>
+          </Card>
+      )
   }
 
   return (
@@ -453,6 +492,7 @@ export function UploadForm() {
         />
 
         <Button type="submit" size="lg" disabled={isSubmitting}>
+          {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {isSubmitting ? t('submitting') : t('submitProperty')}
         </Button>
       </form>
