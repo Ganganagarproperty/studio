@@ -1,36 +1,67 @@
-import { adminDb } from '@/lib/firebase-admin';
+'use client';
+
+import { useEffect, useState } from 'react';
+import { collection, query, orderBy, getDocs, type Timestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import type { Notification } from '@/lib/types';
-import type { Timestamp } from 'firebase-admin/firestore';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { formatDistanceToNow } from 'date-fns';
 import Image from 'next/image';
-import { Text, Bell } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
+import { Bell } from 'lucide-react';
+import { useTranslation } from '@/hooks/use-translation';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const NotificationsSkeleton = () => (
+    <div className="container py-12">
+        <Skeleton className="h-10 w-80 mx-auto mb-12" />
+        <div className="max-w-3xl mx-auto space-y-8">
+            {[...Array(3)].map((_, i) => (
+                <Card key={i}>
+                    <CardHeader>
+                        <Skeleton className="h-4 w-1/4" />
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <Skeleton className="h-32 w-full" />
+                         <Skeleton className="h-6 w-full" />
+                         <Skeleton className="h-6 w-3/4" />
+                    </CardContent>
+                </Card>
+            ))}
+        </div>
+    </div>
+);
 
 
-async function getNotifications() {
-  if (!adminDb) {
-    return [];
-  }
-  try {
-    const notificationsSnapshot = await adminDb.collection('notifications').orderBy('createdAt', 'desc').get();
-    
-    const notifications = notificationsSnapshot.docs.map(doc => {
-      const data = doc.data();
-      const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
-      return { id: doc.id, ...data, createdAt } as Notification;
-    });
-    
-    return notifications;
-  } catch (error) {
-    console.error("Error fetching notifications:", error);
-    return [];
-  }
-}
+export default function NotificationsPage() {
+    const [notifications, setNotifications] = useState<Notification[]>([]);
+    const [loading, setLoading] = useState(true);
+    const { t } = useTranslation();
 
-export default async function NotificationsPage() {
-    const notifications = await getNotifications();
-    const t = await getTranslations();
+    useEffect(() => {
+        const fetchNotifications = async () => {
+            setLoading(true);
+            try {
+                const notificationsQuery = query(collection(db, "notifications"), orderBy('createdAt', 'desc'));
+                const querySnapshot = await getDocs(notificationsQuery);
+                const fetchedNotifications = querySnapshot.docs.map(doc => {
+                    const data = doc.data();
+                    const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+                    return { id: doc.id, ...data, createdAt } as Notification;
+                });
+                setNotifications(fetchedNotifications);
+            } catch (error) {
+                console.error("Error fetching notifications:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchNotifications();
+    }, []);
+
+    if (loading) {
+        return <NotificationsSkeleton />;
+    }
 
     return (
         <div className="container py-12">
