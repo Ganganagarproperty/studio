@@ -1,3 +1,4 @@
+
 {
   "home": "Home",
   "listings": "Listings",
@@ -57,7 +58,7 @@
   "showHotDealsOnly": "Show Hot Deals Only",
   "reset": "Reset",
   "done": "Done",
-  "noPropertiesFound": "No Properties Found",
+  "noPropertiesFound": "No Maps Found",
   "noPropertiesFoundDesc": "Try adjusting your search or filter criteria to find what you're looking for.",
   "for": "For",
   "perMonth": "/ month",
@@ -115,5 +116,10 @@
   "phone": "Phone",
   "otp": "OTP",
   "sendOtp": "Send OTP",
-  "verifyLogin": "Verify & Login"
+  "verifyLogin": "Verify & Login",
+  "mapPageTitle": "Colony Maps",
+  "mapPageDesc": "Explore and search through the official colony maps of Ganganagar.",
+  "searchMapPlaceholder": "Search for a colony map...",
+  "mapModalTitle": "Map View",
+  "close": "Close"
 }
