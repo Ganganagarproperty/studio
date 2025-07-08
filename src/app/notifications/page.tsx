@@ -78,13 +78,16 @@ export default function PropertyNewsPage() {
                     description: "The link to the news has been copied to your clipboard.",
                 });
             }
-        } catch (err) {
-            console.error('Error sharing:', err);
-            toast({
-                variant: 'destructive',
-                title: 'Could not share',
-                description: 'There was an error trying to share this news.',
-            });
+        } catch (err: any) {
+            // AbortError is thrown when the user cancels the share dialog, so we don't show an error for that.
+            if (err.name !== 'AbortError') {
+                console.error('Error sharing:', err);
+                toast({
+                    variant: 'destructive',
+                    title: 'Could not share',
+                    description: 'There was an error trying to share this news.',
+                });
+            }
         }
     };
 

@@ -45,6 +45,10 @@ const nextConfig: NextConfig = {
             key: 'Cross-Origin-Embedder-Policy',
             value: 'unsafe-none',
           },
+          {
+            key: 'Permissions-Policy',
+            value: 'web-share=*',
+          },
         ],
       },
     ];
