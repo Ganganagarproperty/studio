@@ -32,7 +32,7 @@ const LoginDialog = dynamic(() => import('@/components/LoginDialog').then((mod) 
 });
 
 export function Header() {
-  const { user, logout, language, setLanguage } = useAppStore();
+  const { user, logout, language, setLanguage, isPremium } = useAppStore();
   const { t } = useTranslation();
 
   const toggleLanguage = () => {
@@ -106,12 +106,14 @@ export function Header() {
                             <span>{t('myProperties')}</span>
                         </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                        <Link href="/notifications/upload">
-                            <Bell className="mr-2 h-4 w-4" />
-                            <span>{t('uploadNotification')}</span>
-                        </Link>
-                    </DropdownMenuItem>
+                    {isPremium && (
+                      <DropdownMenuItem asChild>
+                          <Link href="/notifications/upload">
+                              <Bell className="mr-2 h-4 w-4" />
+                              <span>{t('uploadNotification')}</span>
+                          </Link>
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem onClick={logout}>
                         <LogOut className="mr-2 h-4 w-4" />
                         <span>{t('logout')}</span>

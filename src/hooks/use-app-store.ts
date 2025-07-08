@@ -10,10 +10,13 @@ type User = {
   uid: string; 
 };
 
+const PREMIUM_USERS = ['+919414876196', '+918290776196'];
+
 type AppState = {
   // Auth
   user: User | null;
   logout: () => void;
+  isPremium: boolean;
   
   // Favourites
   favourites: string[];
@@ -93,16 +96,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem('language', lang);
   }, []);
 
+  const isPremium = useMemo(() => {
+    if (!user || !user.phone) return false;
+    return PREMIUM_USERS.includes(user.phone);
+  }, [user]);
+
   const value = useMemo(() => ({
     user,
     logout,
+    isPremium,
     favourites,
     addFavourite,
     removeFavourite,
     isFavourite,
     language,
     setLanguage,
-  }), [user, favourites, language, logout, addFavourite, removeFavourite, isFavourite, setLanguage]);
+  }), [user, logout, isPremium, favourites, language, addFavourite, removeFavourite, isFavourite, setLanguage]);
 
   if (!isMounted) {
     // Render a skeleton or null while auth state is being determined
