@@ -166,35 +166,53 @@ export function UploadForm() {
     const imageFile = form.getValues("images")?.[0];
 
     if (!propertyType || !keyFeatures || !imageFile) {
-        toast({
-            variant: "destructive",
-            title: "Missing Information",
-            description: "Please provide a property type, key features, and at least one image to generate a description.",
-        });
-        return;
+      toast({
+        variant: "destructive",
+        title: "Missing Information",
+        description: "Please provide a property type, key features, and at least one image to generate a description.",
+      });
+      return;
     }
 
-    startGeneratingTransition(async () => {
-        const formData = new FormData();
-        formData.append('propertyType', propertyType);
-        formData.append('keyFeatures', keyFeatures);
-        formData.append('image', imageFile);
+    const fileToDataUri = (file: File): Promise<string> => {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    };
 
-        const result = await generateCaptionAction(formData);
+    startGeneratingTransition(async () => {
+      try {
+        const photoDataUri = await fileToDataUri(imageFile);
+        
+        const result = await generateCaptionAction({
+            photoDataUri,
+            propertyType,
+            keyFeatures,
+        });
 
         if (result.error) {
-            toast({
-                variant: "destructive",
-                title: "Generation Failed",
-                description: result.error,
-            });
+          toast({
+            variant: "destructive",
+            title: "Generation Failed",
+            description: result.error,
+          });
         } else if (result.caption) {
-            form.setValue("description", result.caption, { shouldValidate: true });
-            toast({
-                title: "Description Generated!",
-                description: "The AI has crafted a new description for your property.",
-            });
+          form.setValue("description", result.caption, { shouldValidate: true });
+          toast({
+            title: "Description Generated!",
+            description: "The AI has crafted a new description for your property.",
+          });
         }
+      } catch (error) {
+        toast({
+          variant: "destructive",
+          title: "Image Processing Failed",
+          description: "Could not process the image file. Please try a different image.",
+        });
+      }
     });
   };
 

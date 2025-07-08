@@ -1,57 +1,24 @@
 'use server';
 
-import { z } from 'zod';
-import { generateImageCaption } from '@/ai/flows/generate-image-caption';
-import { Buffer } from 'buffer';
+import { generateImageCaption, type GenerateImageCaptionInput } from '@/ai/flows/generate-image-caption';
 import { adminDb, adminStorageBucket } from './firebase-admin';
 
-const schema = z.object({
-  propertyType: z.string(),
-  keyFeatures: z.string(),
-  image: z.instanceof(File),
-});
-
-// A helper to convert a File object from FormData to a Base64 Data URI
-async function fileToGenerativePart(file: File) {
-    const buffer = Buffer.from(await file.arrayBuffer());
-    return `data:${file.type};base64,${buffer.toString('base64')}`;
-}
-
-
-export async function generateCaptionAction(formData: FormData) {
-  const validatedFields = schema.safeParse({
-    propertyType: formData.get('propertyType'),
-    keyFeatures: formData.get('keyFeatures'),
-    image: formData.get('image'),
-  });
-
-  if (!validatedFields.success) {
+export async function generateCaptionAction(input: GenerateImageCaptionInput) {
+  // The input is already typed as GenerateImageCaptionInput, which comes from the Zod schema in the flow.
+  if (!input.photoDataUri || !input.propertyType || !input.keyFeatures) {
     return {
-      error: 'Invalid input.',
+      error: 'Invalid input. Missing required fields for AI generation.',
     };
-  }
-  
-  const { propertyType, keyFeatures, image } = validatedFields.data;
-
-  if (image.size === 0) {
-    return { error: 'Please upload an image first.' };
   }
 
   try {
-    const photoDataUri = await fileToGenerativePart(image);
-    
-    const result = await generateImageCaption({
-      photoDataUri,
-      propertyType,
-      keyFeatures,
-    });
-    
+    const result = await generateImageCaption(input);
     return { caption: result.caption };
 
   } catch (error) {
-    console.error(error);
+    console.error('AI Caption Generation Error:', error);
     return {
-      error: 'Failed to generate caption. Please try again.',
+      error: 'Failed to generate caption. Please try again later.',
     };
   }
 }
