@@ -22,13 +22,14 @@ async function isPremiumUser(userId: string): Promise<boolean> {
   }
 }
 
-export async function checkUploadLimit(userId: string) {
+export async function checkUserStatus(userId: string) {
     if (!adminDb) {
         return { error: 'Server configuration error.' };
     }
     try {
-        if (await isPremiumUser(userId)) {
-            return { hasReachedLimit: false };
+        const premium = await isPremiumUser(userId);
+        if (premium) {
+            return { hasReachedLimit: false, isPremium: true };
         }
 
         const propertiesRef = adminDb.collection('properties');
@@ -36,10 +37,10 @@ export async function checkUploadLimit(userId: string) {
         const snapshot = await q.count().get();
         const count = snapshot.data().count;
 
-        return { hasReachedLimit: count >= PROPERTY_LIMIT };
+        return { hasReachedLimit: count >= PROPERTY_LIMIT, isPremium: false };
     } catch (error) {
-        console.error('Error getting property count:', error);
-        return { error: 'Failed to retrieve property count.' };
+        console.error('Error getting user status:', error);
+        return { error: 'Failed to retrieve user status.' };
     }
 }
 
@@ -49,15 +50,17 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
   }
 
   try {
-    const limitCheck = await checkUploadLimit(userId);
-
-    if (limitCheck.error) {
-      return { error: limitCheck.error };
+    const userIsPremium = await isPremiumUser(userId);
+    if (!userIsPremium) {
+      const limitCheck = await checkUserStatus(userId);
+      if (limitCheck.error) {
+        return { error: limitCheck.error };
+      }
+      if (limitCheck.hasReachedLimit) {
+        return { error: 'You have reached your property upload limit of 3 listings.' };
+      }
     }
-    if (limitCheck.hasReachedLimit) {
-      return { error: 'You have reached your property upload limit of 3 listings.' };
-    }
-
+    
     const imageUrls = await Promise.all(
       data.images.map(async (dataUri) => {
         const buffer = Buffer.from(dataUri.split(',')[1], 'base64');
@@ -68,7 +71,6 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
         const file = adminStorageBucket.file(fileName);
         await file.save(buffer, { contentType: mimeType });
         
-        // Construct the public URL
         return `https://firebasestorage.googleapis.com/v0/b/${adminStorageBucket.name}/o/${encodeURIComponent(fileName)}?alt=media`;
       })
     );
@@ -82,6 +84,8 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
         images: imageUrls,
         features: featuresArray,
         createdAt: Timestamp.now(),
+        // Ensure only premium users can set hot deals
+        isHotDeal: userIsPremium ? data.isHotDeal : false,
     };
 
     const docRef = await adminDb.collection("properties").add(docData);
@@ -97,7 +101,6 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
 }
 
 export async function generateCaptionAction(input: GenerateImageCaptionInput) {
-  // The input is already typed as GenerateImageCaptionInput, which comes from the Zod schema in the flow.
   if (!input.photoDataUri || !input.propertyType || !input.keyFeatures) {
     return {
       error: 'Invalid input. Missing required fields for AI generation.',
@@ -138,11 +141,9 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
       return { error: 'Permission denied. You are not the owner of this property.' };
     }
 
-    // Delete images from Firebase Storage
     const imageUrls = propertyData.images as string[] || [];
     const deletePromises = imageUrls.map(async (url) => {
       try {
-        // Extract the file path from the URL
         const decodedUrl = decodeURIComponent(url);
         const pathStartIndex = decodedUrl.indexOf('/o/') + 3;
         const pathEndIndex = decodedUrl.indexOf('?alt=media');
@@ -153,13 +154,11 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
         }
       } catch (e) {
         console.error(`Failed to delete image ${url}:`, e);
-        // Don't block property deletion if an image fails to delete
       }
     });
 
     await Promise.all(deletePromises);
 
-    // Delete the Firestore document
     await propertyRef.delete();
 
     return { success: 'Property deleted successfully.' };

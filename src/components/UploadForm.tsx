@@ -19,7 +19,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { useState, useTransition, useEffect } from "react";
-import { generateCaptionAction, addPropertyAction, checkUploadLimit } from "@/lib/actions";
+import { generateCaptionAction, addPropertyAction, checkUserStatus } from "@/lib/actions";
 import { Sparkles, Trash2, UploadCloud, AlertCircle, Loader2 } from "lucide-react";
 import { useAppStore } from "@/hooks/use-app-store";
 import { useRouter } from "next/navigation";
@@ -93,23 +93,26 @@ export function UploadForm() {
   const router = useRouter();
   const { t } = useTranslation();
 
-  const [isCheckingLimit, setIsCheckingLimit] = useState(true);
+  const [isCheckingStatus, setIsCheckingStatus] = useState(true);
   const [limitReached, setLimitReached] = useState(false);
+  const [isPremium, setIsPremium] = useState(false);
+
 
   useEffect(() => {
     if (!user) return;
 
-    const checkLimit = async () => {
-      setIsCheckingLimit(true);
-      const result = await checkUploadLimit(user.uid);
+    const checkStatus = async () => {
+      setIsCheckingStatus(true);
+      const result = await checkUserStatus(user.uid);
       if (result.error) {
         toast({ variant: 'destructive', title: 'Error', description: result.error });
       } else {
         setLimitReached(result.hasReachedLimit ?? false);
+        setIsPremium(result.isPremium ?? false);
       }
-      setIsCheckingLimit(false);
+      setIsCheckingStatus(false);
     }
-    checkLimit();
+    checkStatus();
   }, [user, toast]);
 
 
@@ -280,7 +283,7 @@ export function UploadForm() {
     });
   }
 
-  if (isCheckingLimit) {
+  if (isCheckingStatus) {
       return (
         <Card className="p-8">
             <div className="flex items-center space-x-4">
@@ -299,8 +302,8 @@ export function UploadForm() {
           <Card>
             <CardContent className="p-10 text-center">
                  <AlertCircle className="mx-auto h-16 w-16 text-destructive mb-4" />
-                <h3 className="text-2xl font-headline font-bold text-destructive mb-2">Listing Limit Reached</h3>
-                <p className="text-muted-foreground">You have reached your maximum of 3 property listings. To list more properties, please contact support.</p>
+                <h3 className="text-2xl font-headline font-bold text-destructive mb-2">{t('listingLimitReached')}</h3>
+                <p className="text-muted-foreground">{t('listingLimitDesc')}</p>
             </CardContent>
           </Card>
       )
@@ -467,29 +470,44 @@ export function UploadForm() {
             </FormItem>
           )}
         />
+        
+        {isPremium ? (
+          <FormField
+              control={form.control}
+              name="isHotDeal"
+              render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 bg-card">
+                  <div className="space-y-0.5">
+                  <FormLabel className="text-base">
+                      {t('markAsHotDeal')}
+                  </FormLabel>
+                  <FormDescription>
+                      {t('hotDealDesc')}
+                  </FormDescription>
+                  </div>
+                  <FormControl>
+                  <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                  />
+                  </FormControl>
+              </FormItem>
+              )}
+          />
+        ) : (
+          <div className="flex flex-row items-center justify-between rounded-lg border p-4 bg-card">
+              <div className="space-y-0.5">
+                  <label className="font-medium text-base">{t('markAsHotDeal')}</label>
+                  <p className="text-sm text-muted-foreground">{t('hotDealInquiry')}</p>
+              </div>
+              <Button asChild>
+                  <a href={`https://wa.me/919414876196?text=${encodeURIComponent("Hello, I'm interested in listing my property as a Hot Deal.")}`} target="_blank" rel="noopener noreferrer">
+                      {t('contactUs')}
+                  </a>
+              </Button>
+          </div>
+        )}
 
-        <FormField
-            control={form.control}
-            name="isHotDeal"
-            render={({ field }) => (
-            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 bg-card">
-                <div className="space-y-0.5">
-                <FormLabel>
-                    {t('markAsHotDeal')}
-                </FormLabel>
-                <FormDescription>
-                    {t('hotDealDesc')}
-                </FormDescription>
-                </div>
-                <FormControl>
-                <Switch
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                />
-                </FormControl>
-            </FormItem>
-            )}
-        />
 
         <Button type="submit" size="lg" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

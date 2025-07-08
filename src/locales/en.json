@@ -121,5 +121,8 @@
   "mapPageDesc": "Explore and search through the official colony maps of Ganganagar.",
   "searchMapPlaceholder": "Search for a colony map...",
   "mapModalTitle": "Map View",
-  "close": "Close"
+  "close": "Close",
+  "listingLimitReached": "Listing Limit Reached",
+  "listingLimitDesc": "You have reached your maximum of 3 property listings. To list more properties, please contact support.",
+  "hotDealInquiry": "Want to feature your property as a Hot Deal for better visibility?"
 }
