@@ -129,5 +129,9 @@
   "dimensions": "Dimensions",
   "lengthFt": "Length (ft)",
   "widthFt": "Width (ft)",
-  "calculatedArea": "Calculated Area"
+  "calculatedArea": "Calculated Area",
+  "totalPrice": "Total Price",
+  "pricePerSqftPlaceholder": "e.g. 3000",
+  "calculatedPrice": "Calculated Total Price",
+  "perSqft": "Per Sq. Ft."
 }

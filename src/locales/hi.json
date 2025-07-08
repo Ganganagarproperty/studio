@@ -129,5 +129,9 @@
   "dimensions": "माप",
   "lengthFt": "लंबाई (फीट)",
   "widthFt": "चौड़ाई (फीट)",
-  "calculatedArea": "गणना किया गया क्षेत्र"
+  "calculatedArea": "गणना किया गया क्षेत्र",
+  "totalPrice": "कुल मूल्य",
+  "pricePerSqftPlaceholder": "उदा. 3000",
+  "calculatedPrice": "गणना किया गया कुल मूल्य",
+  "perSqft": "प्रति वर्ग फुट"
 }
