@@ -28,7 +28,9 @@ const uploadFormSchema = z.object({
   address: z.string().min(5),
   bedrooms: z.coerce.number().min(0).max(10),
   bathrooms: z.coerce.number().min(0).max(10),
-  area: z.coerce.number().min(1),
+  area: z.coerce.number().min(1, { message: "Area must be a positive number." }),
+  length: z.coerce.number().optional(),
+  width: z.coerce.number().optional(),
   keyFeatures: z.string().min(5),
   // In the action, we'll receive data URIs (strings), not File objects
   images: z.array(z.string()).min(1).max(3),

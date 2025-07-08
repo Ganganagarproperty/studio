@@ -97,6 +97,7 @@
   "addressPlaceholder": "e.g. Sadhbhawna Nagar, Ganganagar",
   "priceInr": "Price (in INR)",
   "selectPropertyType": "Select a property type",
+  "area": "Area",
   "featuresPlaceholder": "e.g. Swimming Pool, Garden, Modern Kitchen, 2-Car Garage",
   "featuresDesc": "Comma-separated list of features. Used for AI generation.",
   "description": "Description",
@@ -124,5 +125,9 @@
   "close": "Close",
   "listingLimitReached": "Listing Limit Reached",
   "listingLimitDesc": "You have reached your maximum of 3 property listings. To list more properties, please contact support.",
-  "hotDealInquiry": "Want to feature your property as a Hot Deal for better visibility?"
+  "hotDealInquiry": "Want to feature your property as a Hot Deal for better visibility?",
+  "dimensions": "Dimensions",
+  "lengthFt": "Length (ft)",
+  "widthFt": "Width (ft)",
+  "calculatedArea": "Calculated Area"
 }

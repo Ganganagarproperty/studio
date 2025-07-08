@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 import { Skeleton } from "./ui/skeleton";
 import { Card, CardContent } from "./ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 
 const MAX_IMAGES = 3;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -44,7 +45,9 @@ const uploadFormSchema = z.object({
   address: z.string().min(5, { message: "Address is required." }),
   bedrooms: z.coerce.number().min(0).max(10),
   bathrooms: z.coerce.number().min(0).max(10),
-  area: z.coerce.number().min(1, "Area must be a positive number."),
+  area: z.coerce.number().min(1, { message: "Area must be a positive number." }),
+  length: z.coerce.number().optional(),
+  width: z.coerce.number().optional(),
   keyFeatures: z.string().min(5, { message: "Please list at least one key feature." }),
   images: z
     .array(z.instanceof(File))
@@ -96,6 +99,7 @@ export function UploadForm() {
   const [isCheckingStatus, setIsCheckingStatus] = useState(true);
   const [limitReached, setLimitReached] = useState(false);
   const [isPremium, setIsPremium] = useState(false);
+  const [areaInputMode, setAreaInputMode] = useState<'sqft' | 'dimensions'>('sqft');
 
 
   useEffect(() => {
@@ -128,12 +132,24 @@ export function UploadForm() {
       bedrooms: 0,
       bathrooms: 0,
       area: 0,
+      length: undefined,
+      width: undefined,
       keyFeatures: "",
       images: [],
       isHotDeal: false,
     },
     mode: "onChange",
   });
+
+  const { watch, setValue } = form;
+  const length = watch("length");
+  const width = watch("width");
+
+  useEffect(() => {
+    if (areaInputMode === 'dimensions' && length && width && length > 0 && width > 0) {
+      setValue('area', length * width, { shouldValidate: true });
+    }
+  }, [length, width, areaInputMode, setValue]);
 
   const propertyType = form.watch("propertyType");
   const showResidentialFields = [
@@ -434,13 +450,64 @@ export function UploadForm() {
                           </FormItem>
                       )} />
                     )}
-                    <FormField control={form.control} name="area" render={({ field }) => (
-                        <FormItem className={cn(showResidentialFields && "col-span-1 sm:col-span-3")}>
-                        <FormLabel>{t('area')} ({t('sqft')})</FormLabel>
-                        <FormControl><Input type="number" placeholder="e.g. 1500" {...field} /></FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )} />
+                    <FormField
+                      control={form.control}
+                      name="area"
+                      render={({ field }) => (
+                          <FormItem className={cn(showResidentialFields && "sm:col-span-3")}>
+                              <FormLabel>{t('area')}</FormLabel>
+                              <Tabs defaultValue="sqft" className="w-full" onValueChange={(value) => setAreaInputMode(value as 'sqft' | 'dimensions')}>
+                                  <TabsList className="grid w-full grid-cols-2">
+                                      <TabsTrigger value="sqft">{t('sqft')}</TabsTrigger>
+                                      <TabsTrigger value="dimensions">{t('dimensions')}</TabsTrigger>
+                                  </TabsList>
+                                  <TabsContent value="sqft" className="pt-4">
+                                      <FormControl>
+                                          <Input 
+                                              type="number" 
+                                              placeholder="e.g. 1500" 
+                                              {...field}
+                                              value={field.value || ''}
+                                              onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                                          />
+                                      </FormControl>
+                                  </TabsContent>
+                                  <TabsContent value="dimensions" className="pt-4">
+                                      <div className="grid grid-cols-2 gap-4">
+                                          <FormField
+                                              control={form.control}
+                                              name="length"
+                                              render={({ field: lengthField }) => (
+                                                  <FormItem>
+                                                      <FormLabel>{t('lengthFt')}</FormLabel>
+                                                      <FormControl><Input type="number" placeholder="e.g. 50" {...lengthField} value={lengthField.value || ''} onChange={(e) => lengthField.onChange(parseFloat(e.target.value) || undefined)}/></FormControl>
+                                                      <FormMessage />
+                                                  </FormItem>
+                                              )}
+                                          />
+                                          <FormField
+                                              control={form.control}
+                                              name="width"
+                                              render={({ field: widthField }) => (
+                                                  <FormItem>
+                                                      <FormLabel>{t('widthFt')}</FormLabel>
+                                                      <FormControl><Input type="number" placeholder="e.g. 30" {...widthField} value={widthField.value || ''} onChange={(e) => widthField.onChange(parseFloat(e.target.value) || undefined)}/></FormControl>
+                                                      <FormMessage />
+                                                  </FormItem>
+                                              )}
+                                          />
+                                      </div>
+                                      {areaInputMode === 'dimensions' && field.value > 0 && (
+                                          <p className="mt-2 text-sm text-muted-foreground">
+                                              {t('calculatedArea')}: <span className="font-bold text-primary">{field.value} {t('sqft')}</span>
+                                          </p>
+                                      )}
+                                  </TabsContent>
+                              </Tabs>
+                              <FormMessage />
+                          </FormItem>
+                      )}
+                  />
                  </div>
                 <FormField control={form.control} name="keyFeatures" render={({ field }) => (
                     <FormItem>
