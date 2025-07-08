@@ -21,6 +21,7 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "@/hooks/use-translation";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { addNotificationAction, checkUserStatus } from '@/lib/actions';
+import { Label } from '@/components/ui/label';
 
 type NotificationType = 'text' | 'image' | 'video' | 'audio';
 
