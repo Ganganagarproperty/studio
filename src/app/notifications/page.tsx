@@ -1,8 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { collection, query, orderBy, getDocs, type Timestamp } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import type { Notification } from '@/lib/types';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { formatDistanceToNow } from 'date-fns';
@@ -10,6 +8,8 @@ import Image from 'next/image';
 import { Bell } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import { Skeleton } from '@/components/ui/skeleton';
+import { getNotificationsAction } from '@/lib/actions';
+import { useToast } from '@/hooks/use-toast';
 
 const NotificationsSkeleton = () => (
     <div className="container py-12">
@@ -36,28 +36,28 @@ export default function NotificationsPage() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [loading, setLoading] = useState(true);
     const { t } = useTranslation();
+    const { toast } = useToast();
 
     useEffect(() => {
         const fetchNotifications = async () => {
             setLoading(true);
-            try {
-                const notificationsQuery = query(collection(db, "notifications"), orderBy('createdAt', 'desc'));
-                const querySnapshot = await getDocs(notificationsQuery);
-                const fetchedNotifications = querySnapshot.docs.map(doc => {
-                    const data = doc.data();
-                    const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
-                    return { id: doc.id, ...data, createdAt } as Notification;
+            const result = await getNotificationsAction();
+
+            if (result.error) {
+                console.error("Error fetching notifications:", result.error);
+                toast({
+                    variant: "destructive",
+                    title: "Failed to load notifications",
+                    description: result.error,
                 });
-                setNotifications(fetchedNotifications);
-            } catch (error) {
-                console.error("Error fetching notifications:", error);
-            } finally {
-                setLoading(false);
+            } else if (result.notifications) {
+                setNotifications(result.notifications);
             }
+            setLoading(false);
         };
 
         fetchNotifications();
-    }, []);
+    }, [toast]);
 
     if (loading) {
         return <NotificationsSkeleton />;

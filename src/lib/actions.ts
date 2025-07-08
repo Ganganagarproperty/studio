@@ -4,7 +4,7 @@ import { generateImageCaption, type GenerateImageCaptionInput } from '@/ai/flows
 import { adminDb, adminStorageBucket } from './firebase-admin';
 import { getAuth } from 'firebase-admin/auth';
 import { Timestamp } from 'firebase-admin/firestore';
-import type { UploadFormValues } from './types';
+import type { UploadFormValues, Notification } from './types';
 
 
 const PREMIUM_USERS = ['+919414876196', '+918290776196'];
@@ -227,5 +227,24 @@ export async function addNotificationAction(formData: FormData, userId: string) 
     } catch (error: any) {
         console.error("Notification submission error:", error);
         return { error: `Failed to post notification: ${error.message}` };
+    }
+}
+
+export async function getNotificationsAction() {
+    if (!adminDb) {
+        return { error: 'Server configuration error.' };
+    }
+    try {
+        const notificationsQuery = adminDb.collection("notifications").orderBy('createdAt', 'desc');
+        const querySnapshot = await notificationsQuery.get();
+        const fetchedNotifications = querySnapshot.docs.map(doc => {
+            const data = doc.data();
+            const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+            return { id: doc.id, ...data, createdAt } as Notification;
+        });
+        return { notifications: fetchedNotifications };
+    } catch (error: any) {
+        console.error("Error fetching notifications action:", error);
+        return { error: `Failed to fetch notifications: ${error.message}` };
     }
 }
