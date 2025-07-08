@@ -4,7 +4,7 @@ import { generateImageCaption, type GenerateImageCaptionInput } from '@/ai/flows
 import { adminDb, adminStorageBucket } from './firebase-admin';
 import { getAuth } from 'firebase-admin/auth';
 import { Timestamp } from 'firebase-admin/firestore';
-import type { UploadFormValues, Notification } from './types';
+import type { UploadFormValues, Notification, MapData } from './types';
 
 
 const PREMIUM_USERS = ['+919414876196', '+918290776196'];
@@ -246,5 +246,71 @@ export async function getNotificationsAction() {
     } catch (error: any) {
         console.error("Error fetching notifications action:", error);
         return { error: `Failed to fetch notifications: ${error.message}` };
+    }
+}
+
+export async function addMapAction(formData: FormData, userId: string) {
+    if (!adminDb || !adminStorageBucket) {
+        return { error: 'Server configuration error.' };
+    }
+
+    const userIsPremium = await isPremiumUser(userId);
+    if (!userIsPremium) {
+        return { error: 'Permission denied. You are not authorized to add maps.' };
+    }
+
+    const name = formData.get('name') as string;
+    const file = formData.get('file') as File | null;
+
+    if (!name || !file) {
+        return { error: 'Map name and image file are required.' };
+    }
+
+    try {
+        const buffer = Buffer.from(await file.arrayBuffer());
+        const fileName = `maps/${Date.now()}-${file.name}`;
+        const storageFile = adminStorageBucket.file(fileName);
+        await storageFile.save(buffer, { contentType: file.type });
+        const imageUrl = `https://firebasestorage.googleapis.com/v0/b/${adminStorageBucket.name}/o/${encodeURIComponent(fileName)}?alt=media`;
+
+        const mapData = {
+            name,
+            image: imageUrl,
+            createdAt: Timestamp.now(),
+        };
+
+        const docRef = await adminDb.collection("maps").add(mapData);
+        
+        const newMapDoc = await docRef.get();
+        const newMapData = newMapDoc.data();
+        const createdAt = (newMapData?.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+
+
+        return { success: 'Map added successfully!', newMap: {id: docRef.id, ...newMapData, createdAt} as MapData };
+
+    } catch (error: any) {
+        console.error("Map submission error:", error);
+        return { error: `Failed to add map: ${error.message}` };
+    }
+}
+
+
+export async function getMapsAction() {
+    if (!adminDb) {
+        // Don't return error here, just empty array so page can fallback to static list
+        return { maps: [] };
+    }
+    try {
+        const mapsQuery = adminDb.collection("maps").orderBy('name', 'asc');
+        const querySnapshot = await mapsQuery.get();
+        const fetchedMaps = querySnapshot.docs.map(doc => {
+            const data = doc.data();
+            const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+            return { id: doc.id, ...data, createdAt } as MapData;
+        });
+        return { maps: fetchedMaps };
+    } catch (error: any) {
+        console.error("Error fetching maps action:", error);
+        return { maps: [], error: `Failed to fetch maps: ${error.message}` };
     }
 }

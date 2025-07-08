@@ -1,17 +1,22 @@
-
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useTransition } from 'react';
 import Image from 'next/image';
-import { Search, ZoomIn, ZoomOut, X } from 'lucide-react';
+import { Search, ZoomIn, ZoomOut, X, PlusCircle, Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useAppStore } from '@/hooks/use-app-store';
+import { useToast } from '@/hooks/use-toast';
+import { getMapsAction, addMapAction } from '@/lib/actions';
+import type { MapData } from '@/lib/types';
+import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 
-const maps = [
+const staticMapsData = [
   { name: 'Ganganagar Master Plan', image: '00021.jpg' },
   { name: 'Adarsh colony', image: 'ri_1.jpeg' },
   { name: 'Adarsh colony', image: 'ri_2.jpeg' },
@@ -244,28 +249,77 @@ const maps = [
 const GITHUB_BASE_URL = 'https://raw.githubusercontent.com/Ganganagarproperty/pdf/main/';
 
 const formatImageUrl = (imageName: string) => {
+  if (!imageName) return 'https://placehold.co/600x400.png';
   if (imageName.startsWith('http')) {
     return imageName;
   }
   return GITHUB_BASE_URL + imageName.replace(/ /g, '%20');
 };
 
-type MapData = {
-  name: string;
-  image: string;
-};
+const MapCardSkeleton = () => (
+    <Card className="overflow-hidden">
+        <CardContent className="p-0 flex flex-col h-full">
+            <Skeleton className="w-full aspect-[4/5]" />
+            <div className="p-4">
+                <Skeleton className="h-5 w-3/4 mx-auto" />
+            </div>
+        </CardContent>
+    </Card>
+)
 
 export default function MapPage() {
   const { t } = useTranslation();
+  const { user, isPremium } = useAppStore();
+  const { toast } = useToast();
+
+  const [allMaps, setAllMaps] = useState<MapData[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isSubmitting, startSubmitting] = useTransition();
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMap, setSelectedMap] = useState<MapData | null>(null);
   const [zoom, setZoom] = useState(1);
+  
+  const [isAddMapOpen, setIsAddMapOpen] = useState(false);
+  const [newMapName, setNewMapName] = useState('');
+  const [newMapFile, setNewMapFile] = useState<File | null>(null);
+
+  useEffect(() => {
+    const fetchMaps = async () => {
+      setLoading(true);
+      const { maps: dbMaps, error } = await getMapsAction();
+      
+      if (error) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch the latest map list.' });
+      }
+
+      const staticMapsFormatted: MapData[] = staticMapsData.map((m, i) => ({
+        id: `static-${i}`,
+        name: m.name,
+        image: m.image,
+      }));
+
+      const combined = [...staticMapsFormatted, ...(dbMaps || [])];
+      
+      // Deduplicate, giving preference to DB maps over static ones if names match
+      const uniqueMaps = Array.from(new Map(combined.map(item => [item.name.toLowerCase().trim(), item])).values());
+      
+      // Sort alphabetically by name
+      uniqueMaps.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+      
+      setAllMaps(uniqueMaps);
+      setLoading(false);
+    };
+    
+    fetchMaps();
+  }, [toast]);
 
   const filteredMaps = useMemo(() => {
-    return maps.filter(map =>
+    if (!searchQuery) return allMaps;
+    return allMaps.filter(map =>
       map.name.toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [searchQuery]);
+  }, [searchQuery, allMaps]);
 
   const handleOpenModal = (map: MapData) => {
     setSelectedMap(map);
@@ -276,6 +330,32 @@ export default function MapPage() {
       setSelectedMap(null);
   }
 
+  const handleAddMapSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !newMapName || !newMapFile) {
+        toast({ variant: 'destructive', title: 'Missing Information', description: 'Please provide a name and select an image file.' });
+        return;
+    }
+
+    startSubmitting(async () => {
+        const formData = new FormData();
+        formData.append('name', newMapName);
+        formData.append('file', newMapFile);
+
+        const result = await addMapAction(formData, user.uid);
+
+        if (result.error || !result.newMap) {
+            toast({ variant: 'destructive', title: 'Upload Failed', description: result.error });
+        } else {
+            toast({ title: 'Success', description: 'Map has been added successfully!' });
+            setAllMaps(prev => [...prev, result.newMap!].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })));
+            setIsAddMapOpen(false);
+            setNewMapName('');
+            setNewMapFile(null);
+        }
+    });
+  }
+
   return (
     <div className="container py-12">
       <div className="text-center mb-12">
@@ -284,44 +364,82 @@ export default function MapPage() {
       </div>
 
       <div className="sticky top-[81px] z-40 bg-background/90 backdrop-blur-sm mb-8 py-4">
-        <div className="relative max-w-lg mx-auto">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input
-            type="search"
-            placeholder={t('searchMapPlaceholder')}
-            className="w-full pl-10 h-12 text-base"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+        <div className="relative max-w-lg mx-auto flex items-center gap-4">
+          <div className="relative flex-grow">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder={t('searchMapPlaceholder')}
+              className="w-full pl-10 h-12 text-base"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          {isPremium && (
+            <Dialog open={isAddMapOpen} onOpenChange={setIsAddMapOpen}>
+                <DialogTrigger asChild>
+                    <Button size="icon" className="h-12 w-12 flex-shrink-0">
+                        <PlusCircle className="h-6 w-6" />
+                        <span className="sr-only">Add Map</span>
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Add a New Map</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleAddMapSubmit} className="grid gap-4 py-4">
+                        <div className="grid gap-2">
+                            <Label htmlFor="map-name">Map Name</Label>
+                            <Input id="map-name" value={newMapName} onChange={(e) => setNewMapName(e.target.value)} required />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="map-file">Map Image</Label>
+                            <Input id="map-file" type="file" accept="image/*" onChange={(e) => setNewMapFile(e.target.files?.[0] || null)} required />
+                        </div>
+                    
+                        <DialogFooter className="mt-4">
+                            <Button type="submit" disabled={isSubmitting}>
+                                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                {isSubmitting ? 'Uploading...' : 'Upload Map'}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+          )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {filteredMaps.map((map, index) => (
-          <Card 
-            key={index} 
-            className="group cursor-pointer overflow-hidden transform transition-all duration-300 hover:scale-105 hover:shadow-primary/20 hover:shadow-lg"
-            onClick={() => handleOpenModal(map)}
-          >
-            <CardContent className="p-0 flex flex-col h-full">
-              <div className="relative w-full aspect-[4/5] bg-muted">
-                <Image
-                  src={formatImageUrl(map.image)}
-                  alt={map.name}
-                  fill
-                  className="object-contain"
-                  sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                />
-              </div>
-              <h3 className="font-semibold p-4 text-center font-headline group-hover:text-primary transition-colors">
-                {map.name}
-              </h3>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-      
-      {filteredMaps.length === 0 && (
+      {loading ? (
+         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {[...Array(12)].map((_, i) => <MapCardSkeleton key={i} />)}
+         </div>
+      ) : filteredMaps.length > 0 ? (
+         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {filteredMaps.map((map) => (
+              <Card 
+                key={map.id} 
+                className="group cursor-pointer overflow-hidden transform transition-all duration-300 hover:scale-105 hover:shadow-primary/20 hover:shadow-lg"
+                onClick={() => handleOpenModal(map)}
+              >
+                <CardContent className="p-0 flex flex-col h-full">
+                  <div className="relative w-full aspect-[4/5] bg-muted">
+                    <Image
+                      src={formatImageUrl(map.image)}
+                      alt={map.name}
+                      fill
+                      className="object-contain"
+                      sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    />
+                  </div>
+                  <h3 className="font-semibold p-4 text-center font-headline group-hover:text-primary transition-colors">
+                    {map.name}
+                  </h3>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+      ) : (
         <div className="text-center py-20 bg-card rounded-lg flex flex-col items-center border border-dashed border-border">
           <Search className="w-16 h-16 md:w-20 md:h-20 text-muted-foreground/30 mb-6" />
           <h2 className="text-2xl md:text-3xl font-headline font-bold mb-2">{t('noPropertiesFound')}</h2>
@@ -364,7 +482,6 @@ export default function MapPage() {
            </div>
         </DialogContent>
       </Dialog>
-
     </div>
   );
 }

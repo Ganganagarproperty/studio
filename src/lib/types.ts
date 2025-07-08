@@ -48,3 +48,10 @@ export type Notification = {
   createdAt: string; // ISO string
   userId: string;
 };
+
+export type MapData = {
+  id: string;
+  name: string;
+  image: string;
+  createdAt?: string;
+};
