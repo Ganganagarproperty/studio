@@ -69,9 +69,9 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
         const fileName = `properties/${userId}/${Date.now()}.${fileExtension}`;
         
         const file = adminStorageBucket.file(fileName);
-        await file.save(buffer, { contentType: mimeType });
+        await file.save(buffer, { contentType: mimeType, public: true });
         
-        return `https://firebasestorage.googleapis.com/v0/b/${adminStorageBucket.name}/o/${encodeURIComponent(fileName)}?alt=media`;
+        return file.publicUrl();
       })
     );
         
@@ -145,10 +145,19 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
     const imageUrls = propertyData.images as string[] || [];
     const deletePromises = imageUrls.map(async (url) => {
       try {
-        const decodedUrl = decodeURIComponent(url);
-        const pathStartIndex = decodedUrl.indexOf('/o/') + 3;
-        const pathEndIndex = decodedUrl.indexOf('?alt=media');
-        const filePath = decodedUrl.substring(pathStartIndex, pathEndIndex);
+        // Handle both public and signed URLs
+        const publicUrlPrefix = `https://storage.googleapis.com/${adminStorageBucket.name}/`;
+        const firebaseUrlPrefix = `https://firebasestorage.googleapis.com/v0/b/${adminStorageBucket.name}/o/`;
+
+        let filePath = '';
+        if (url.startsWith(publicUrlPrefix)) {
+            filePath = url.substring(publicUrlPrefix.length);
+        } else if (url.startsWith(firebaseUrlPrefix)) {
+            const decodedUrl = decodeURIComponent(url);
+            const pathStartIndex = decodedUrl.indexOf('/o/') + 3;
+            const pathEndIndex = decodedUrl.indexOf('?alt=media');
+            filePath = decodedUrl.substring(pathStartIndex, pathEndIndex);
+        }
 
         if (filePath) {
           return adminStorageBucket.file(filePath).delete();
@@ -208,8 +217,8 @@ export async function addNotificationAction(formData: FormData, userId: string) 
             const buffer = Buffer.from(await file.arrayBuffer());
             const fileName = `notifications/${userId}/${Date.now()}-${file.name}`;
             const storageFile = adminStorageBucket.file(fileName);
-            await storageFile.save(buffer, { contentType: file.type });
-            contentUrl = `https://firebasestorage.googleapis.com/v0/b/${adminStorageBucket.name}/o/${encodeURIComponent(fileName)}?alt=media`;
+            await storageFile.save(buffer, { contentType: file.type, public: true });
+            contentUrl = storageFile.publicUrl();
         }
         
         const notificationData = {
@@ -270,8 +279,8 @@ export async function addMapAction(formData: FormData, userId: string) {
         const buffer = Buffer.from(await file.arrayBuffer());
         const fileName = `maps/${Date.now()}-${file.name}`;
         const storageFile = adminStorageBucket.file(fileName);
-        await storageFile.save(buffer, { contentType: file.type });
-        const imageUrl = `https://firebasestorage.googleapis.com/v0/b/${adminStorageBucket.name}/o/${encodeURIComponent(fileName)}?alt=media`;
+        await storageFile.save(buffer, { contentType: file.type, public: true });
+        const imageUrl = storageFile.publicUrl();
 
         const mapData = {
             name,
@@ -337,15 +346,13 @@ export async function deleteNotificationAction(notificationId: string, userId: s
   
       if (notificationData.type !== 'text' && notificationData.content) {
         try {
-          const decodedUrl = decodeURIComponent(notificationData.content);
-          const pathStartIndex = decodedUrl.indexOf('/o/') + 3;
-          const pathEndIndex = decodedUrl.indexOf('?alt=media');
-          if (pathStartIndex > 2 && pathEndIndex > -1) {
-            const filePath = decodedUrl.substring(pathStartIndex, pathEndIndex);
-            if (filePath) {
-              await adminStorageBucket.file(filePath).delete();
+            const publicUrlPrefix = `https://storage.googleapis.com/${adminStorageBucket.name}/`;
+            if (notificationData.content.startsWith(publicUrlPrefix)) {
+                const filePath = notificationData.content.substring(publicUrlPrefix.length);
+                if (filePath) {
+                    await adminStorageBucket.file(filePath).delete();
+                }
             }
-          }
         } catch (e) {
           console.error(`Failed to delete media for notification ${notificationId}:`, e);
         }
