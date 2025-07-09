@@ -14,6 +14,13 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -334,328 +341,347 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   }
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        {!isEditMode && (
-             <FormField
-                control={form.control}
-                name="images"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>{t('propertyImages')}</FormLabel>
-                    <FormControl>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        {imagePreviews.map((src, index) => (
-                            <div key={index} className="relative group">
-                            <Image src={src} alt={`Preview ${index + 1}`} width={200} height={200} className="rounded-md object-cover aspect-square w-full" />
-                            <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeImage(index, field.onChange)}>
-                                <Trash2 className="h-4 w-4" />
-                                <span className="sr-only">Remove image</span>
-                            </Button>
-                            </div>
-                        ))}
-                        {imagePreviews.length < MAX_IMAGES && (
-                            <label className="flex flex-col items-center justify-center w-full h-full aspect-square rounded-md border-2 border-dashed border-muted-foreground/50 cursor-pointer hover:bg-muted/50 transition-colors">
-                            <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center">
-                                <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
-                                <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">{t('clickToUpload')}</span> or drag and drop</p>
-                                <p className="text-xs text-muted-foreground">{t('uploadDesc')}</p>
-                            </div>
-                            <input type="file" className="hidden" multiple accept="image/png, image/jpeg, image/webp" onChange={(e) => handleImageChange(e, field.onChange as (files: File[]) => void)} />
-                            </label>
-                        )}
-                        </div>
-                    </FormControl>
-                    <FormDescription>{t('uploadImagesDesc').replace('{maxImages}', MAX_IMAGES.toString())}</FormDescription>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-        )}
-       
-        
-        <div className="grid md:grid-cols-2 gap-8">
-            <div className="space-y-8">
-                <FormField control={form.control} name="title" render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>{t('propertyTitle')}</FormLabel>
-                    <FormControl><Input placeholder={t('titlePlaceholder')} {...field} /></FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )} />
-                <FormField control={form.control} name="address" render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>{t('address')}</FormLabel>
-                    <FormControl><Input placeholder={t('addressPlaceholder')} {...field} /></FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )} />
-                <FormField control={form.control} name="type" render={({ field }) => (
-                    <FormItem className="space-y-3">
-                    <FormLabel>{t('listingType')}</FormLabel>
-                    <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4">
-                            <FormItem className="flex items-center space-x-2 space-y-0">
-                                <FormControl><RadioGroupItem value="sale" /></FormControl>
-                                <FormLabel className="font-normal">{t('forSale')}</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-2 space-y-0">
-                                <FormControl><RadioGroupItem value="rent" /></FormControl>
-                                <FormLabel className="font-normal">{t('forRent')}</FormLabel>
-                            </FormItem>
-                        </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )} />
-                
-                {listingType === 'sale' ? (
-                  <FormField
-                    control={form.control}
-                    name="price"
-                    render={({ field }) => (
+    <>
+      <Dialog open={isSubmitting}>
+        <DialogContent
+          className="sm:max-w-md"
+          onInteractOutside={(e) => e.preventDefault()}
+          hideCloseButton={true}
+        >
+          <DialogHeader>
+            <DialogTitle>Uploading Property</DialogTitle>
+            <DialogDescription>
+              Your property details and images are being uploaded. Please do not close this window or navigate away.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex items-center justify-center p-8">
+            <Loader2 className="h-16 w-16 animate-spin text-primary" />
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          {!isEditMode && (
+              <FormField
+                  control={form.control}
+                  name="images"
+                  render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t('priceInr')}</FormLabel>
-                        <Tabs defaultValue={currentPriceInputMode} className="w-full" onValueChange={(value) => {
-                          const mode = value as 'total' | 'perSqft';
-                          setValue('priceInputMode', mode);
-                        }}>
-                          <TabsList className="grid w-full grid-cols-2">
-                            <TabsTrigger value="total">{t('totalPrice')}</TabsTrigger>
-                            <TabsTrigger value="perSqft">{t('perSqft')}</TabsTrigger>
-                          </TabsList>
-                          <TabsContent value="total" className="pt-4">
-                            <FormControl>
-                              <Input
-                                type="number"
-                                placeholder="e.g. 4500000"
-                                {...field}
-                                value={field.value || ''}
-                                onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
-                                disabled={currentPriceInputMode === 'perSqft'}
-                              />
-                            </FormControl>
-                          </TabsContent>
-                          <TabsContent value="perSqft" className="pt-4">
-                            <FormField
-                              control={form.control}
-                              name="pricePerSqft"
-                              render={({ field: perSqftField }) => (
-                                <FormItem>
-                                  <FormControl>
-                                    <Input
-                                      type="number"
-                                      placeholder={t('pricePerSqftPlaceholder')}
-                                      {...perSqftField}
-                                      value={perSqftField.value || ''}
-                                      onChange={(e) => perSqftField.onChange(parseFloat(e.target.value) || undefined)}
-                                    />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                          </TabsContent>
-                        </Tabs>
-                        {currentPriceInputMode === 'perSqft' && field.value > 0 && (
-                          <p className="mt-2 text-sm text-muted-foreground">
-                            {t('calculatedPrice')}: <span className="font-bold text-primary">₹{field.value.toLocaleString('en-IN')}</span>
-                          </p>
-                        )}
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                ) : (
-                  <FormField control={form.control} name="price" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('priceInr')}</FormLabel>
-                      <FormControl><Input type="number" placeholder="e.g. 15000" {...field} value={field.value || ''} onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)} /></FormControl>
+                      <FormLabel>{t('propertyImages')}</FormLabel>
+                      <FormControl>
+                          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                          {imagePreviews.map((src, index) => (
+                              <div key={index} className="relative group">
+                              <Image src={src} alt={`Preview ${index + 1}`} width={200} height={200} className="rounded-md object-cover aspect-square w-full" />
+                              <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeImage(index, field.onChange)}>
+                                  <Trash2 className="h-4 w-4" />
+                                  <span className="sr-only">Remove image</span>
+                              </Button>
+                              </div>
+                          ))}
+                          {imagePreviews.length < MAX_IMAGES && (
+                              <label className="flex flex-col items-center justify-center w-full h-full aspect-square rounded-md border-2 border-dashed border-muted-foreground/50 cursor-pointer hover:bg-muted/50 transition-colors">
+                              <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center">
+                                  <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
+                                  <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">{t('clickToUpload')}</span> or drag and drop</p>
+                                  <p className="text-xs text-muted-foreground">{t('uploadDesc')}</p>
+                              </div>
+                              <input type="file" className="hidden" multiple accept="image/png, image/jpeg, image/webp" onChange={(e) => handleImageChange(e, field.onChange as (files: File[]) => void)} />
+                              </label>
+                          )}
+                          </div>
+                      </FormControl>
+                      <FormDescription>{t('uploadImagesDesc').replace('{maxImages}', MAX_IMAGES.toString())}</FormDescription>
                       <FormMessage />
-                    </FormItem>
-                  )} />
-                )}
-            </div>
-            <div className="space-y-8">
-                 <FormField
-                    control={form.control}
-                    name="propertyType"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t('propertyType')}</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder={t('selectPropertyType')} />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {propertyTypes.map(type => (
-                              <SelectItem key={type} value={type}>{type}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
                       </FormItem>
-                    )}
+                  )}
                   />
-                 <div className={cn(
-                    "grid gap-4",
-                    showResidentialFields ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1"
-                  )}>
-                    {showResidentialFields && (
-                      <FormField control={form.control} name="bedrooms" render={({ field }) => (
-                          <FormItem>
-                          <FormLabel>{t('bedrooms')}</FormLabel>
-                          <FormControl><Input type="number" placeholder="e.g. 3" {...field} value={field.value || ''} onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)} /></FormControl>
-                          <FormMessage />
-                          </FormItem>
-                      )} />
-                    )}
-                    {showResidentialFields && (
-                      <FormField control={form.control} name="bathrooms" render={({ field }) => (
-                          <FormItem>
-                          <FormLabel>{t('baths')}</FormLabel>
-                          <FormControl><Input type="number" placeholder="e.g. 2" {...field} value={field.value || ''} onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)} /></FormControl>
-                          <FormMessage />
-                          </FormItem>
-                      )} />
-                    )}
+          )}
+        
+          
+          <div className="grid md:grid-cols-2 gap-8">
+              <div className="space-y-8">
+                  <FormField control={form.control} name="title" render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>{t('propertyTitle')}</FormLabel>
+                      <FormControl><Input placeholder={t('titlePlaceholder')} {...field} /></FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )} />
+                  <FormField control={form.control} name="address" render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>{t('address')}</FormLabel>
+                      <FormControl><Input placeholder={t('addressPlaceholder')} {...field} /></FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )} />
+                  <FormField control={form.control} name="type" render={({ field }) => (
+                      <FormItem className="space-y-3">
+                      <FormLabel>{t('listingType')}</FormLabel>
+                      <FormControl>
+                          <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex space-x-4">
+                              <FormItem className="flex items-center space-x-2 space-y-0">
+                                  <FormControl><RadioGroupItem value="sale" /></FormControl>
+                                  <FormLabel className="font-normal">{t('forSale')}</FormLabel>
+                              </FormItem>
+                              <FormItem className="flex items-center space-x-2 space-y-0">
+                                  <FormControl><RadioGroupItem value="rent" /></FormControl>
+                                  <FormLabel className="font-normal">{t('forRent')}</FormLabel>
+                              </FormItem>
+                          </RadioGroup>
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )} />
+                  
+                  {listingType === 'sale' ? (
                     <FormField
                       control={form.control}
-                      name="area"
+                      name="price"
                       render={({ field }) => (
-                          <FormItem className={cn(showResidentialFields && "sm:col-span-3")}>
-                              <FormLabel>{t('area')}</FormLabel>
-                              <Tabs defaultValue={currentAreaInputMode} className="w-full" onValueChange={(value) => {
-                                const mode = value as 'sqft' | 'dimensions';
-                                setValue('areaInputMode', mode);
-                              }}>
-                                  <TabsList className="grid w-full grid-cols-2">
-                                      <TabsTrigger value="sqft">{t('sqft')}</TabsTrigger>
-                                      <TabsTrigger value="dimensions">{t('dimensions')}</TabsTrigger>
-                                  </TabsList>
-                                  <TabsContent value="sqft" className="pt-4">
-                                      <FormControl>
-                                          <Input 
-                                              type="number" 
-                                              placeholder="e.g. 1500" 
-                                              {...field}
-                                              value={field.value || ''}
-                                              onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
-                                              disabled={currentAreaInputMode === 'dimensions'}
-                                          />
-                                      </FormControl>
-                                  </TabsContent>
-                                  <TabsContent value="dimensions" className="pt-4">
-                                      <div className="grid grid-cols-2 gap-4">
-                                          <FormField
-                                              control={form.control}
-                                              name="length"
-                                              render={({ field: lengthField }) => (
-                                                  <FormItem>
-                                                      <FormLabel>{t('lengthFt')}</FormLabel>
-                                                      <FormControl><Input type="number" placeholder="e.g. 50" {...lengthField} value={lengthField.value || ''} onChange={(e) => lengthField.onChange(parseFloat(e.target.value) || undefined)}/></FormControl>
-                                                      <FormMessage />
-                                                  </FormItem>
-                                              )}
-                                          />
-                                          <FormField
-                                              control={form.control}
-                                              name="width"
-                                              render={({ field: widthField }) => (
-                                                  <FormItem>
-                                                      <FormLabel>{t('widthFt')}</FormLabel>
-                                                      <FormControl><Input type="number" placeholder="e.g. 30" {...widthField} value={widthField.value || ''} onChange={(e) => widthField.onChange(parseFloat(e.target.value) || undefined)}/></FormControl>
-                                                      <FormMessage />
-                                                  </FormItem>
-                                              )}
-                                          />
-                                      </div>
-                                      {currentAreaInputMode === 'dimensions' && field.value > 0 && (
-                                          <p className="mt-2 text-sm text-muted-foreground">
-                                              {t('calculatedArea')}: <span className="font-bold text-primary">{field.value} {t('sqft')}</span>
-                                          </p>
-                                      )}
-                                  </TabsContent>
-                              </Tabs>
-                              <FormMessage />
-                          </FormItem>
+                        <FormItem>
+                          <FormLabel>{t('priceInr')}</FormLabel>
+                          <Tabs defaultValue={currentPriceInputMode} className="w-full" onValueChange={(value) => {
+                            const mode = value as 'total' | 'perSqft';
+                            setValue('priceInputMode', mode);
+                          }}>
+                            <TabsList className="grid w-full grid-cols-2">
+                              <TabsTrigger value="total">{t('totalPrice')}</TabsTrigger>
+                              <TabsTrigger value="perSqft">{t('perSqft')}</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="total" className="pt-4">
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  placeholder="e.g. 4500000"
+                                  {...field}
+                                  value={field.value || ''}
+                                  onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                                  disabled={currentPriceInputMode === 'perSqft'}
+                                />
+                              </FormControl>
+                            </TabsContent>
+                            <TabsContent value="perSqft" className="pt-4">
+                              <FormField
+                                control={form.control}
+                                name="pricePerSqft"
+                                render={({ field: perSqftField }) => (
+                                  <FormItem>
+                                    <FormControl>
+                                      <Input
+                                        type="number"
+                                        placeholder={t('pricePerSqftPlaceholder')}
+                                        {...perSqftField}
+                                        value={perSqftField.value || ''}
+                                        onChange={(e) => perSqftField.onChange(parseFloat(e.target.value) || undefined)}
+                                      />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </TabsContent>
+                          </Tabs>
+                          {currentPriceInputMode === 'perSqft' && field.value > 0 && (
+                            <p className="mt-2 text-sm text-muted-foreground">
+                              {t('calculatedPrice')}: <span className="font-bold text-primary">₹{field.value.toLocaleString('en-IN')}</span>
+                            </p>
+                          )}
+                          <FormMessage />
+                        </FormItem>
                       )}
-                  />
-                 </div>
-                <FormField control={form.control} name="keyFeatures" render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>{t('keyFeatures')}</FormLabel>
-                    <FormControl><Textarea placeholder={t('featuresPlaceholder')} {...field} /></FormControl>
-                    <FormDescription>{t('featuresDesc')}</FormDescription>
-                    <FormMessage />
-                    </FormItem>
-                )} />
-            </div>
-        </div>
-
-        <FormField
-          control={form.control}
-          name="description"
-          render={({ field }) => (
-            <FormItem>
-              <div className="flex items-center justify-between">
-                <FormLabel>{t('description')}</FormLabel>
-                <Button type="button" variant="outline" size="sm" onClick={handleGenerateDescription} disabled={isGenerating}>
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  {isGenerating ? t('generating') : t('generateWithAi')}
-                </Button>
+                    />
+                  ) : (
+                    <FormField control={form.control} name="price" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('priceInr')}</FormLabel>
+                        <FormControl><Input type="number" placeholder="e.g. 15000" {...field} value={field.value || ''} onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                  )}
               </div>
-              <FormControl><Textarea placeholder={t('descriptionPlaceholder')} className="min-h-[120px]" {...field} /></FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        
-        {isPremium ? (
-          <FormField
-              control={form.control}
-              name="isHotDeal"
-              render={({ field }) => (
-              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 bg-card">
-                  <div className="space-y-0.5">
-                  <FormLabel className="text-base">
-                      {t('markAsHotDeal')}
-                  </FormLabel>
-                  <FormDescription>
-                      {t('hotDealDesc')}
-                  </FormDescription>
-                  </div>
-                  <FormControl>
-                  <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                  />
-                  </FormControl>
-              </FormItem>
-              )}
-          />
-        ) : (
-          <div className="flex flex-row items-center justify-between rounded-lg border p-4 bg-card">
-              <div className="space-y-0.5">
-                  <label className="font-medium text-base">{t('markAsHotDeal')}</label>
-                  <p className="text-sm text-muted-foreground">{t('hotDealInquiry')}</p>
+              <div className="space-y-8">
+                   <FormField
+                      control={form.control}
+                      name="propertyType"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('propertyType')}</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder={t('selectPropertyType')} />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {propertyTypes.map(type => (
+                                <SelectItem key={type} value={type}>{type}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                   <div className={cn(
+                      "grid gap-4",
+                      showResidentialFields ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1"
+                    )}>
+                      {showResidentialFields && (
+                        <FormField control={form.control} name="bedrooms" render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>{t('bedrooms')}</FormLabel>
+                            <FormControl><Input type="number" placeholder="e.g. 3" {...field} value={field.value || ''} onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)} /></FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )} />
+                      )}
+                      {showResidentialFields && (
+                        <FormField control={form.control} name="bathrooms" render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>{t('baths')}</FormLabel>
+                            <FormControl><Input type="number" placeholder="e.g. 2" {...field} value={field.value || ''} onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)} /></FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )} />
+                      )}
+                      <FormField
+                        control={form.control}
+                        name="area"
+                        render={({ field }) => (
+                            <FormItem className={cn(showResidentialFields && "sm:col-span-3")}>
+                                <FormLabel>{t('area')}</FormLabel>
+                                <Tabs defaultValue={currentAreaInputMode} className="w-full" onValueChange={(value) => {
+                                  const mode = value as 'sqft' | 'dimensions';
+                                  setValue('areaInputMode', mode);
+                                }}>
+                                    <TabsList className="grid w-full grid-cols-2">
+                                        <TabsTrigger value="sqft">{t('sqft')}</TabsTrigger>
+                                        <TabsTrigger value="dimensions">{t('dimensions')}</TabsTrigger>
+                                    </TabsList>
+                                    <TabsContent value="sqft" className="pt-4">
+                                        <FormControl>
+                                            <Input 
+                                                type="number" 
+                                                placeholder="e.g. 1500" 
+                                                {...field}
+                                                value={field.value || ''}
+                                                onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
+                                                disabled={currentAreaInputMode === 'dimensions'}
+                                            />
+                                        </FormControl>
+                                    </TabsContent>
+                                    <TabsContent value="dimensions" className="pt-4">
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <FormField
+                                                control={form.control}
+                                                name="length"
+                                                render={({ field: lengthField }) => (
+                                                    <FormItem>
+                                                        <FormLabel>{t('lengthFt')}</FormLabel>
+                                                        <FormControl><Input type="number" placeholder="e.g. 50" {...lengthField} value={lengthField.value || ''} onChange={(e) => lengthField.onChange(parseFloat(e.target.value) || undefined)}/></FormControl>
+                                                        <FormMessage />
+                                                    </FormItem>
+                                                )}
+                                            />
+                                            <FormField
+                                                control={form.control}
+                                                name="width"
+                                                render={({ field: widthField }) => (
+                                                    <FormItem>
+                                                        <FormLabel>{t('widthFt')}</FormLabel>
+                                                        <FormControl><Input type="number" placeholder="e.g. 30" {...widthField} value={widthField.value || ''} onChange={(e) => widthField.onChange(parseFloat(e.target.value) || undefined)}/></FormControl>
+                                                        <FormMessage />
+                                                    </FormItem>
+                                                )}
+                                            />
+                                        </div>
+                                        {currentAreaInputMode === 'dimensions' && field.value > 0 && (
+                                            <p className="mt-2 text-sm text-muted-foreground">
+                                                {t('calculatedArea')}: <span className="font-bold text-primary">{field.value} {t('sqft')}</span>
+                                            </p>
+                                        )}
+                                    </TabsContent>
+                                </Tabs>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                   </div>
+                  <FormField control={form.control} name="keyFeatures" render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>{t('keyFeatures')}</FormLabel>
+                      <FormControl><Textarea placeholder={t('featuresPlaceholder')} {...field} /></FormControl>
+                      <FormDescription>{t('featuresDesc')}</FormDescription>
+                      <FormMessage />
+                      </FormItem>
+                  )} />
               </div>
-              <Button asChild>
-                  <a href={`https://wa.me/919414876196?text=${encodeURIComponent("Hello, I'm interested in listing my property as a Hot Deal.")}`} target="_blank" rel="noopener noreferrer">
-                      {t('contactUs')}
-                  </a>
-              </Button>
           </div>
-        )}
+
+          <FormField
+            control={form.control}
+            name="description"
+            render={({ field }) => (
+              <FormItem>
+                <div className="flex items-center justify-between">
+                  <FormLabel>{t('description')}</FormLabel>
+                  <Button type="button" variant="outline" size="sm" onClick={handleGenerateDescription} disabled={isGenerating}>
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    {isGenerating ? t('generating') : t('generateWithAi')}
+                  </Button>
+                </div>
+                <FormControl><Textarea placeholder={t('descriptionPlaceholder')} className="min-h-[120px]" {...field} /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          
+          {isPremium ? (
+            <FormField
+                control={form.control}
+                name="isHotDeal"
+                render={({ field }) => (
+                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 bg-card">
+                    <div className="space-y-0.5">
+                    <FormLabel className="text-base">
+                        {t('markAsHotDeal')}
+                    </FormLabel>
+                    <FormDescription>
+                        {t('hotDealDesc')}
+                    </FormDescription>
+                    </div>
+                    <FormControl>
+                    <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                    />
+                    </FormControl>
+                </FormItem>
+                )}
+            />
+          ) : (
+            <div className="flex flex-row items-center justify-between rounded-lg border p-4 bg-card">
+                <div className="space-y-0.5">
+                    <label className="font-medium text-base">{t('markAsHotDeal')}</label>
+                    <p className="text-sm text-muted-foreground">{t('hotDealInquiry')}</p>
+                </div>
+                <Button asChild>
+                    <a href={`https://wa.me/919414876196?text=${encodeURIComponent("Hello, I'm interested in listing my property as a Hot Deal.")}`} target="_blank" rel="noopener noreferrer">
+                        {t('contactUs')}
+                    </a>
+                </Button>
+            </div>
+          )}
 
 
-        <Button type="submit" size="lg" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {isSubmitting ? (isEditMode ? t('saving') : t('submitting')) : (isEditMode ? t('saveChanges') : t('submitProperty'))}
-        </Button>
-      </form>
-    </Form>
+          <Button type="submit" size="lg" disabled={isSubmitting}>
+            {isSubmitting ? (isEditMode ? t('saving') : t('submitting')) : (isEditMode ? t('saveChanges') : t('submitProperty'))}
+          </Button>
+        </form>
+      </Form>
+    </>
   );
 }
