@@ -33,6 +33,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import Image from 'next/image';
+import { UploadNotificationForm } from '@/components/UploadNotificationForm';
 
 
 const NotificationsSkeleton = () => (
@@ -69,21 +70,21 @@ export default function PropertyNewsPage() {
     const [isDeleting, startDeleting] = useTransition();
     const [isEditing, startEditing] = useTransition();
 
+    const fetchNotifications = async () => {
+        setLoading(true);
+        try {
+            const fetchedNotifications = await getNotifications();
+            setNotifications(fetchedNotifications);
+        } catch (error) {
+            console.error('Failed to fetch notifications:', error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not load news feed.'});
+        } finally {
+            setLoading(false);
+        }
+    };
+
 
     useEffect(() => {
-        const fetchNotifications = async () => {
-            setLoading(true);
-            try {
-                const fetchedNotifications = await getNotifications();
-                setNotifications(fetchedNotifications);
-            } catch (error) {
-                console.error('Failed to fetch notifications:', error);
-                toast({ variant: 'destructive', title: 'Error', description: 'Could not load news feed.'});
-            } finally {
-                setLoading(false);
-            }
-        };
-
         fetchNotifications();
     }, [toast]);
     
@@ -166,6 +167,12 @@ export default function PropertyNewsPage() {
             <h1 className="text-3xl md:text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-16 md:after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
                 <span className="text-primary">{t('notifications')}</span>
             </h1>
+
+            {isPremium && (
+                <div className="max-w-3xl mx-auto mb-12">
+                    <UploadNotificationForm onUploadSuccess={fetchNotifications} />
+                </div>
+            )}
 
             <div className="max-w-3xl mx-auto space-y-8">
                 {notifications.length > 0 ? (
@@ -270,3 +277,5 @@ export default function PropertyNewsPage() {
         </div>
     );
 }
+
+    
