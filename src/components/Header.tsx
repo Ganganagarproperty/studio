@@ -50,8 +50,10 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-20 items-center justify-between">
         <div className="flex items-center gap-6">
-          <Link href="/" className="flex items-center space-x-2">
-            <Logo className="h-10 w-auto" />
+          <Link href="/" className="flex items-center space-x-4">
+            <div className="p-2 bg-card rounded-xl border border-primary/30 shadow-lg shadow-primary/20 transition-all duration-300 hover:shadow-primary/40 hover:scale-105 hover:border-primary/50">
+                <Logo className="h-8 w-auto" />
+            </div>
             <span className="font-bold font-headline text-xl hidden sm:inline-block">
               Ganganagar Property
             </span>
