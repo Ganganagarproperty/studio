@@ -287,7 +287,14 @@ export async function getNotificationsAction() {
         const querySnapshot = await notificationsQuery.get();
         const fetchedNotifications = querySnapshot.docs.map(doc => {
             const data = doc.data();
-            const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+            
+            let createdAt: string;
+            if (data.createdAt && typeof (data.createdAt as Timestamp).toDate === 'function') {
+                createdAt = (data.createdAt as Timestamp).toDate().toISOString();
+            } else {
+                createdAt = new Date(0).toISOString();
+            }
+
             return { id: doc.id, ...data, createdAt } as Notification;
         });
         return { notifications: fetchedNotifications };
@@ -334,7 +341,13 @@ export async function addMapAction(formData: FormData, userId: string) {
         if (!newMapData) {
             return { error: 'Failed to retrieve new map data.' };
         }
-        const createdAt = (newMapData.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+        
+        let createdAt: string;
+        if (newMapData.createdAt && typeof (newMapData.createdAt as Timestamp).toDate === 'function') {
+            createdAt = (newMapData.createdAt as Timestamp).toDate().toISOString();
+        } else {
+            createdAt = new Date(0).toISOString();
+        }
 
 
         return { success: 'Map added successfully!', newMap: {id: docRef.id, ...newMapData, createdAt} as MapData };
@@ -355,7 +368,14 @@ export async function getMapsAction() {
         const querySnapshot = await mapsQuery.get();
         const fetchedMaps = querySnapshot.docs.map(doc => {
             const data = doc.data();
-            const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+            
+            let createdAt: string;
+            if (data.createdAt && typeof (data.createdAt as Timestamp).toDate === 'function') {
+                createdAt = (data.createdAt as Timestamp).toDate().toISOString();
+            } else {
+                createdAt = new Date(0).toISOString();
+            }
+
             return { id: doc.id, ...data, createdAt } as MapData;
         });
         return { maps: fetchedMaps };
@@ -439,7 +459,14 @@ export async function editNotificationAction(notificationId: string, newContent:
        if (!updatedData) {
         return { error: 'Failed to retrieve updated notification.' };
       }
-      const createdAt = (updatedData.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+      
+      let createdAt: string;
+      if (updatedData.createdAt && typeof (updatedData.createdAt as Timestamp).toDate === 'function') {
+        createdAt = (updatedData.createdAt as Timestamp).toDate().toISOString();
+      } else {
+        createdAt = new Date(0).toISOString();
+      }
+
       const notification = { id: updatedDoc.id, ...updatedData, createdAt } as Notification;
   
       return { success: 'Notification updated successfully.', notification };
@@ -550,7 +577,14 @@ export async function updateMapAction(formData: FormData, userId: string) {
         if (!updatedData) {
             return { error: 'Failed to retrieve updated map data.' };
         }
-        const createdAt = (updatedData.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+        
+        let createdAt: string;
+        if (updatedData.createdAt && typeof (updatedData.createdAt as Timestamp).toDate === 'function') {
+            createdAt = (updatedData.createdAt as Timestamp).toDate().toISOString();
+        } else {
+            createdAt = new Date(0).toISOString();
+        }
+        
         const updatedMap = { id: updatedDoc.id, ...updatedData, createdAt } as MapData;
         
         return { success: 'Map updated successfully!', map: updatedMap };

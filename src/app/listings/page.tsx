@@ -13,11 +13,23 @@ async function getProperties() {
   }
 
   try {
-    const propertiesSnapshot = await db.collection('properties').orderBy('createdAt', 'desc').get();
+    // Removed orderBy to prevent potential Firestore internal errors. Sorting is handled client-side.
+    const propertiesSnapshot = await db.collection('properties').get();
     
     const properties = propertiesSnapshot.docs.map(doc => {
       const data = doc.data();
-      const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+      
+      let createdAt: string;
+      if (data.createdAt && typeof (data.createdAt as Timestamp).toDate === 'function') {
+        createdAt = (data.createdAt as Timestamp).toDate().toISOString();
+      } else if (typeof data.createdAt === 'string') {
+        createdAt = data.createdAt;
+      }
+      else {
+        // Fallback for unexpected formats
+        createdAt = new Date(0).toISOString();
+      }
+
       return { id: doc.id, ...data, createdAt } as Property;
     });
     

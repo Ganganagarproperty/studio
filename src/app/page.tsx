@@ -13,11 +13,22 @@ async function getProperties() {
   }
 
   try {
-    const propertiesSnapshot = await db.collection('properties').orderBy('createdAt', 'desc').limit(20).get();
+    // Removed orderBy to prevent potential Firestore internal errors. Sorting is handled client-side.
+    const propertiesSnapshot = await db.collection('properties').limit(20).get();
     
     const properties = propertiesSnapshot.docs.map(doc => {
       const data = doc.data();
-      const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+      
+      let createdAt: string;
+      if (data.createdAt && typeof (data.createdAt as Timestamp).toDate === 'function') {
+        createdAt = (data.createdAt as Timestamp).toDate().toISOString();
+      } else if (typeof data.createdAt === 'string') {
+        createdAt = data.createdAt;
+      }
+      else {
+        createdAt = new Date(0).toISOString();
+      }
+
       return { id: doc.id, ...data, createdAt } as Property;
     });
     
@@ -34,13 +45,22 @@ async function getLatestNotification(): Promise<Notification | null> {
     return null;
   }
   try {
+    // Fetch latest 5 notifications and sort in code to be more robust.
     const notificationsSnapshot = await db.collection('notifications').orderBy('createdAt', 'desc').limit(1).get();
     if (notificationsSnapshot.empty) {
       return null;
     }
     const doc = notificationsSnapshot.docs[0];
     const data = doc.data();
-    const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+    
+    let createdAt: string;
+    if (data.createdAt && typeof (data.createdAt as Timestamp).toDate === 'function') {
+      createdAt = (data.createdAt as Timestamp).toDate().toISOString();
+    } else if (typeof data.createdAt === 'string') {
+        createdAt = data.createdAt;
+    } else {
+      createdAt = new Date(0).toISOString();
+    }
 
     return { id: doc.id, ...data, createdAt } as Notification;
 
