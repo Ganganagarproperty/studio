@@ -4,19 +4,19 @@ import admin from 'firebase-admin';
 // Check if the app is already initialized to prevent errors
 if (!admin.apps.length) {
   try {
-    const privateKey = process.env.GPH_PRIVATE_KEY?.replace(/\\n/g, '\n');
+    const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
 
-    if (!process.env.GPH_PROJECT_ID || !process.env.GPH_CLIENT_EMAIL || !privateKey) {
+    if (!process.env.FIREBASE_PROJECT_ID || !process.env.FIREBASE_CLIENT_EMAIL || !privateKey) {
         throw new Error("Missing Firebase Admin SDK credentials in environment variables.");
     }
 
     admin.initializeApp({
       credential: admin.credential.cert({
-        projectId: process.env.GPH_PROJECT_ID,
-        clientEmail: process.env.GPH_CLIENT_EMAIL,
+        projectId: process.env.FIREBASE_PROJECT_ID,
+        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
         privateKey,
       }),
-      storageBucket: `${process.env.GPH_PROJECT_ID}.appspot.com`,
+      storageBucket: `ganganagar-homes-hub.firebasestorage.app`,
     });
   } catch (error) {
     console.error("Firebase Admin initialization error:", error);

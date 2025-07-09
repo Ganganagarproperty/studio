@@ -4,6 +4,8 @@
 import { db, auth, storageBucket } from './firebase-admin';
 import type { Property, Notification, MapData, UploadFormValues, UpdatePropertyPayload, GenerateImageCaptionInput } from './types';
 import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { GenerateImageCaptionInputSchema } from './types';
 
 const PREMIUM_USERS = ['+919414876196', '+918290776196'];
 const FREE_LISTING_LIMIT = 3;
@@ -79,6 +81,19 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
     if (!db || !storageBucket) return { error: "Server not initialized." };
 
     try {
+        // 1. Check if user is premium or has reached their listing limit
+        const userRecord = await auth.getUser(userId);
+        const userPhone = userRecord.phoneNumber;
+        const isPremium = userPhone ? PREMIUM_USERS.includes(userPhone) : false;
+
+        if (!isPremium) {
+            const userProperties = await db.collection('properties').where('userId', '==', userId).get();
+            if (userProperties.size >= FREE_LISTING_LIMIT) {
+                return { error: 'You have reached your listing limit. Please contact support to upgrade.' };
+            }
+        }
+        
+        // 2. Upload images to Firebase Storage
         const imageUrls: string[] = [];
         for (const [index, dataUri] of data.images.entries()) {
             const buffer = Buffer.from(dataUri.split(',')[1], 'base64');
@@ -90,10 +105,12 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
             await file.save(buffer, {
                 metadata: { contentType: mimeType },
             });
+            // Get public URL
             const [url] = await file.getSignedUrl({ action: 'read', expires: '03-09-2491' });
             imageUrls.push(url);
         }
 
+        // 3. Prepare data for Firestore
         const propertyData = {
             ...data,
             images: imageUrls,
@@ -104,8 +121,10 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
         // Omit keyFeatures from the final object saved to DB
         const { keyFeatures, ...finalPropertyData } = propertyData;
 
+        // 4. Save to Firestore
         const docRef = await db.collection('properties').add(finalPropertyData);
 
+        // 5. Revalidate paths
         revalidatePath('/');
         revalidatePath('/listings');
         revalidatePath('/my-properties');
@@ -136,6 +155,8 @@ export async function updatePropertyAction(propertyId: string, data: UpdatePrope
 
         revalidatePath(`/property/${propertyId}`);
         revalidatePath('/my-properties');
+        revalidatePath('/listings');
+        revalidatePath('/');
 
         return { success: 'Property updated successfully!', propertyId };
     } catch (error: any) {
@@ -166,6 +187,8 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
 
         await docRef.delete();
         revalidatePath('/my-properties');
+        revalidatePath('/listings');
+        revalidatePath('/');
         return { success: 'Property deleted successfully.' };
     } catch (error: any) {
         console.error(`Error deleting property ${propertyId}:`, error);
@@ -469,11 +492,20 @@ export async function checkUserStatus(userId: string) {
     }
 }
 
-
-export async function generateCaptionAction(input: GenerateImageCaptionInput) {
+export async function generateCaptionAction(
+  input: GenerateImageCaptionInput
+): Promise<{ caption?: string; error?: string }> {
+  // This is a mock implementation because Genkit isn't set up.
   console.log('AI Caption Generation is in mock mode.');
-  if (!input.photoDataUri || !input.propertyType || !input.keyFeatures) {
+
+  const validation = GenerateImageCaptionInputSchema.safeParse(input);
+  if (!validation.success) {
     return { error: 'Invalid input for mock AI generation.' };
   }
-  return { caption: `This is a fantastic mock description for a ${input.propertyType} with features like: ${input.keyFeatures}. A truly great opportunity!` };
+
+  // Simple mock response based on input
+  const { propertyType, keyFeatures } = validation.data;
+  const caption = `This is a fantastic mock description for a ${propertyType} with features like: ${keyFeatures}. A truly great opportunity!`;
+
+  return { caption };
 }
