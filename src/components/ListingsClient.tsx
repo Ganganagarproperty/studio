@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useMemo, type FC, useEffect } from 'react';
@@ -74,15 +75,10 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     searchParams.get('hotDeal') === 'true'
   );
   
-  // Periodically refresh properties
+  // Update properties from initialProperties when it changes
   useEffect(() => {
-    const interval = setInterval(async () => {
-      const updatedProperties = await getProperties();
-      setProperties(updatedProperties);
-    }, 5000); // Refresh every 5 seconds
-
-    return () => clearInterval(interval);
-  }, []);
+    setProperties(initialProperties);
+  }, [initialProperties]);
 
 
   // Sync state with URL search params
