@@ -2,7 +2,7 @@
 'use server';
 
 import { generateImageCaption, type GenerateImageCaptionInput } from '@/ai/flows/generate-image-caption';
-import { adminApp, adminDb, adminStorageBucket } from './firebase-admin';
+import { getAdminInstance } from './firebase-admin';
 import { getAuth } from 'firebase-admin/auth';
 import { Timestamp } from 'firebase-admin/firestore';
 import type { UploadFormValues, Notification, MapData, UpdatePropertyPayload } from './types';
@@ -13,9 +13,10 @@ const PROPERTY_LIMIT = 3;
 
 
 async function isPremiumUser(userId: string): Promise<boolean> {
-  if (!adminApp) return false;
+  const admin = getAdminInstance();
+  if (!admin) return false;
   try {
-    const userRecord = await getAuth(adminApp).getUser(userId);
+    const userRecord = await getAuth(admin.app).getUser(userId);
     const userPhone = userRecord.phoneNumber;
     return userPhone ? PREMIUM_USERS.includes(userPhone) : false;
   } catch (error) {
@@ -25,7 +26,8 @@ async function isPremiumUser(userId: string): Promise<boolean> {
 }
 
 export async function checkUserStatus(userId: string) {
-    if (!adminDb || !adminApp) {
+    const admin = getAdminInstance();
+    if (!admin) {
         return { error: 'Server configuration error.' };
     }
     try {
@@ -34,7 +36,7 @@ export async function checkUserStatus(userId: string) {
             return { hasReachedLimit: false, isPremium: true };
         }
 
-        const propertiesRef = adminDb.collection('properties');
+        const propertiesRef = admin.db.collection('properties');
         const q = propertiesRef.where('userId', '==', userId);
         const snapshot = await q.count().get();
         const count = snapshot.data().count;
@@ -47,7 +49,8 @@ export async function checkUserStatus(userId: string) {
 }
 
 export async function addPropertyAction(data: UploadFormValues, userId: string) {
-  if (!adminDb || !adminStorageBucket || !adminApp) {
+  const admin = getAdminInstance();
+  if (!admin) {
     return { error: 'Server configuration error. Firebase Admin not initialized.' };
   }
 
@@ -70,7 +73,7 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
         const fileExtension = mimeType.split('/')[1] || 'jpg';
         const fileName = `properties/${userId}/${Date.now()}.${fileExtension}`;
         
-        const file = adminStorageBucket.file(fileName);
+        const file = admin.storageBucket.file(fileName);
         await file.save(buffer, { contentType: mimeType, public: true });
         
         return file.publicUrl();
@@ -91,7 +94,7 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
         isHotDeal: userIsPremium ? data.isHotDeal : false,
     };
 
-    const docRef = await adminDb.collection("properties").add(docData);
+    const docRef = await admin.db.collection("properties").add(docData);
 
     return { success: 'Property submitted successfully!', propertyId: docRef.id };
 
@@ -104,12 +107,13 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
 }
 
 export async function updatePropertyAction(propertyId: string, data: UpdatePropertyPayload, userId: string) {
-  if (!adminDb || !adminApp) {
+  const admin = getAdminInstance();
+  if (!admin) {
     return { error: 'Server configuration error. Firebase Admin not initialized.' };
   }
 
   try {
-    const propertyRef = adminDb.collection('properties').doc(propertyId);
+    const propertyRef = admin.db.collection('properties').doc(propertyId);
     const docSnap = await propertyRef.get();
 
     if (!docSnap.exists) {
@@ -129,7 +133,7 @@ export async function updatePropertyAction(propertyId: string, data: UpdatePrope
         ...propertyData,
         features: featuresArray,
         // Ensure only premium users can update isHotDeal status
-        isHotDeal: await isPremiumUser(userId) ? data.isHotDeal : (currentData.isHotDeal || false),
+        isHotDeal: await isPremiumUser(userId) ? data.isHotDeal : (currentData?.isHotDeal || false),
     };
 
     await propertyRef.update(docDataToUpdate);
@@ -165,7 +169,8 @@ export async function generateCaptionAction(input: GenerateImageCaptionInput) {
 }
 
 export async function deletePropertyAction(propertyId: string, userId: string) {
-  if (!adminDb || !adminStorageBucket) {
+  const admin = getAdminInstance();
+  if (!admin) {
     return { error: 'Server configuration error. Firebase Admin not initialized.' };
   }
 
@@ -174,7 +179,7 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
   }
 
   try {
-    const propertyRef = adminDb.collection('properties').doc(propertyId);
+    const propertyRef = admin.db.collection('properties').doc(propertyId);
     const docSnap = await propertyRef.get();
 
     if (!docSnap.exists) {
@@ -186,12 +191,12 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
       return { error: 'Permission denied. You are not the owner of this property.' };
     }
 
-    const imageUrls = propertyData.images as string[] || [];
+    const imageUrls: string[] = propertyData?.images || [];
     const deletePromises = imageUrls.map(async (url) => {
       try {
         // Handle both public and signed URLs
-        const publicUrlPrefix = `https://storage.googleapis.com/${adminStorageBucket.name}/`;
-        const firebaseUrlPrefix = `https://firebasestorage.googleapis.com/v0/b/${adminStorageBucket.name}/o/`;
+        const publicUrlPrefix = `https://storage.googleapis.com/${admin.storageBucket.name}/`;
+        const firebaseUrlPrefix = `https://firebasestorage.googleapis.com/v0/b/${admin.storageBucket.name}/o/`;
 
         let filePath = '';
         if (url.startsWith(publicUrlPrefix)) {
@@ -204,7 +209,7 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
         }
 
         if (filePath) {
-          return adminStorageBucket.file(filePath).delete();
+          return admin.storageBucket.file(filePath).delete();
         }
       } catch (e) {
         console.error(`Failed to delete image ${url}:`, e);
@@ -225,7 +230,8 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
 
 
 export async function addNotificationAction(formData: FormData, userId: string) {
-    if (!adminDb || !adminStorageBucket || !adminApp) {
+    const admin = getAdminInstance();
+    if (!admin) {
         return { error: 'Server configuration error.' };
     }
 
@@ -260,7 +266,7 @@ export async function addNotificationAction(formData: FormData, userId: string) 
         if (type !== 'text' && file) {
             const buffer = Buffer.from(await file.arrayBuffer());
             const fileName = `notifications/${userId}/${Date.now()}-${file.name}`;
-            const storageFile = adminStorageBucket.file(fileName);
+            const storageFile = admin.storageBucket.file(fileName);
             await storageFile.save(buffer, { contentType: file.type, public: true });
             contentUrl = storageFile.publicUrl();
         }
@@ -268,12 +274,12 @@ export async function addNotificationAction(formData: FormData, userId: string) 
         const notificationData = {
             userId,
             type,
-            content: type === 'text' ? textContent! : contentUrl,
+            content: type === 'text' ? textContent : contentUrl,
             description: type === 'text' ? textContent : description,
             createdAt: Timestamp.now(),
         };
 
-        await adminDb.collection("notifications").add(notificationData);
+        await admin.db.collection("notifications").add(notificationData);
 
         return { success: 'Notification posted successfully!' };
 
@@ -284,11 +290,12 @@ export async function addNotificationAction(formData: FormData, userId: string) 
 }
 
 export async function getNotificationsAction() {
-    if (!adminDb) {
+    const admin = getAdminInstance();
+    if (!admin) {
         return { error: 'Server configuration error.' };
     }
     try {
-        const notificationsQuery = adminDb.collection("notifications").orderBy('createdAt', 'desc');
+        const notificationsQuery = admin.db.collection("notifications").orderBy('createdAt', 'desc');
         const querySnapshot = await notificationsQuery.get();
         const fetchedNotifications = querySnapshot.docs.map(doc => {
             const data = doc.data();
@@ -303,7 +310,8 @@ export async function getNotificationsAction() {
 }
 
 export async function addMapAction(formData: FormData, userId: string) {
-    if (!adminDb || !adminStorageBucket || !adminApp) {
+    const admin = getAdminInstance();
+    if (!admin) {
         return { error: 'Server configuration error.' };
     }
 
@@ -322,7 +330,7 @@ export async function addMapAction(formData: FormData, userId: string) {
     try {
         const buffer = Buffer.from(await file.arrayBuffer());
         const fileName = `maps/${Date.now()}-${file.name}`;
-        const storageFile = adminStorageBucket.file(fileName);
+        const storageFile = admin.storageBucket.file(fileName);
         await storageFile.save(buffer, { contentType: file.type, public: true });
         const imageUrl = storageFile.publicUrl();
 
@@ -332,11 +340,14 @@ export async function addMapAction(formData: FormData, userId: string) {
             createdAt: Timestamp.now(),
         };
 
-        const docRef = await adminDb.collection("maps").add(mapData);
+        const docRef = await admin.db.collection("maps").add(mapData);
         
         const newMapDoc = await docRef.get();
         const newMapData = newMapDoc.data();
-        const createdAt = (newMapData?.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+        if (!newMapData) {
+            return { error: 'Failed to retrieve new map data.' };
+        }
+        const createdAt = (newMapData.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
 
 
         return { success: 'Map added successfully!', newMap: {id: docRef.id, ...newMapData, createdAt} as MapData };
@@ -349,12 +360,13 @@ export async function addMapAction(formData: FormData, userId: string) {
 
 
 export async function getMapsAction() {
-    if (!adminDb) {
+    const admin = getAdminInstance();
+    if (!admin) {
         // Don't return error here, just empty array so page can fallback to static list
         return { maps: [] };
     }
     try {
-        const mapsQuery = adminDb.collection("maps").orderBy('name', 'asc');
+        const mapsQuery = admin.db.collection("maps").orderBy('name', 'asc');
         const querySnapshot = await mapsQuery.get();
         const fetchedMaps = querySnapshot.docs.map(doc => {
             const data = doc.data();
@@ -369,7 +381,8 @@ export async function getMapsAction() {
 }
 
 export async function deleteNotificationAction(notificationId: string, userId: string) {
-    if (!adminDb || !adminStorageBucket || !adminApp) {
+    const admin = getAdminInstance();
+    if (!admin) {
       return { error: 'Server configuration error.' };
     }
   
@@ -379,22 +392,22 @@ export async function deleteNotificationAction(notificationId: string, userId: s
     }
   
     try {
-      const notificationRef = adminDb.collection('notifications').doc(notificationId);
+      const notificationRef = admin.db.collection('notifications').doc(notificationId);
       const docSnap = await notificationRef.get();
   
       if (!docSnap.exists) {
         return { error: 'Notification not found.' };
       }
   
-      const notificationData = docSnap.data() as Notification;
+      const notificationData = docSnap.data();
   
-      if (notificationData.type !== 'text' && notificationData.content) {
+      if (notificationData?.type !== 'text' && notificationData?.content) {
         try {
-            const publicUrlPrefix = `https://storage.googleapis.com/${adminStorageBucket.name}/`;
+            const publicUrlPrefix = `https://storage.googleapis.com/${admin.storageBucket.name}/`;
             if (notificationData.content.startsWith(publicUrlPrefix)) {
                 const filePath = notificationData.content.substring(publicUrlPrefix.length);
                 if (filePath) {
-                    await adminStorageBucket.file(filePath).delete();
+                    await admin.storageBucket.file(filePath).delete();
                 }
             }
         } catch (e) {
@@ -413,14 +426,15 @@ export async function deleteNotificationAction(notificationId: string, userId: s
 }
 
 export async function editNotificationAction(notificationId: string, newContent: string, userId: string) {
-    if (!adminDb || !adminApp) return { error: 'Server configuration error.' };
+    const admin = getAdminInstance();
+    if (!admin) return { error: 'Server configuration error.' };
     
     if (!await isPremiumUser(userId)) return { error: 'Permission denied.' };
     
     if (!newContent.trim()) return { error: 'Content cannot be empty.' };
   
     try {
-      const notificationRef = adminDb.collection('notifications').doc(notificationId);
+      const notificationRef = admin.db.collection('notifications').doc(notificationId);
       const docSnap = await notificationRef.get();
   
       if (!docSnap.exists) {
@@ -439,7 +453,10 @@ export async function editNotificationAction(notificationId: string, newContent:
       
       const updatedDoc = await notificationRef.get();
       const updatedData = updatedDoc.data();
-      const createdAt = (updatedData!.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
+       if (!updatedData) {
+        return { error: 'Failed to retrieve updated notification.' };
+      }
+      const createdAt = (updatedData.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
       const notification = { id: updatedDoc.id, ...updatedData, createdAt } as Notification;
   
       return { success: 'Notification updated successfully.', notification };
@@ -450,7 +467,8 @@ export async function editNotificationAction(notificationId: string, newContent:
 }
 
 export async function deleteMapAction(mapId: string, userId: string) {
-    if (!adminDb || !adminStorageBucket || !adminApp) {
+    const admin = getAdminInstance();
+    if (!admin) {
         return { error: 'Server configuration error.' };
     }
 
@@ -460,22 +478,22 @@ export async function deleteMapAction(mapId: string, userId: string) {
     }
 
     try {
-        const mapRef = adminDb.collection('maps').doc(mapId);
+        const mapRef = admin.db.collection('maps').doc(mapId);
         const docSnap = await mapRef.get();
 
         if (!docSnap.exists) {
             return { error: 'Map not found.' };
         }
 
-        const mapData = docSnap.data() as MapData;
+        const mapData = docSnap.data();
 
-        if (mapData.image) {
+        if (mapData?.image) {
             try {
-                const publicUrlPrefix = `https://storage.googleapis.com/${adminStorageBucket.name}/`;
+                const publicUrlPrefix = `https://storage.googleapis.com/${admin.storageBucket.name}/`;
                 if (mapData.image.startsWith(publicUrlPrefix)) {
                     const filePath = mapData.image.substring(publicUrlPrefix.length);
                     if (filePath) {
-                        await adminStorageBucket.file(filePath).delete();
+                        await admin.storageBucket.file(filePath).delete();
                     }
                 }
             } catch (e) {
@@ -493,7 +511,8 @@ export async function deleteMapAction(mapId: string, userId: string) {
 }
 
 export async function updateMapAction(formData: FormData, userId: string) {
-    if (!adminDb || !adminStorageBucket || !adminApp) {
+    const admin = getAdminInstance();
+    if (!admin) {
         return { error: 'Server configuration error.' };
     }
 
@@ -511,7 +530,7 @@ export async function updateMapAction(formData: FormData, userId: string) {
     }
 
     try {
-        const mapRef = adminDb.collection('maps').doc(mapId);
+        const mapRef = admin.db.collection('maps').doc(mapId);
         const docSnap = await mapRef.get();
 
         if (!docSnap.exists) {
@@ -521,14 +540,14 @@ export async function updateMapAction(formData: FormData, userId: string) {
         const dataToUpdate: { name: string; image?: string } = { name };
 
         if (file) {
-            const oldMapData = docSnap.data() as MapData;
-            if (oldMapData.image) {
+            const oldMapData = docSnap.data();
+            if (oldMapData?.image) {
                 try {
-                    const publicUrlPrefix = `https://storage.googleapis.com/${adminStorageBucket.name}/`;
+                    const publicUrlPrefix = `https://storage.googleapis.com/${admin.storageBucket.name}/`;
                     if (oldMapData.image.startsWith(publicUrlPrefix)) {
                         const filePath = oldMapData.image.substring(publicUrlPrefix.length);
                         if (filePath) {
-                            await adminStorageBucket.file(filePath).delete();
+                            await admin.storageBucket.file(filePath).delete();
                         }
                     }
                 } catch (e) {
@@ -538,7 +557,7 @@ export async function updateMapAction(formData: FormData, userId: string) {
 
             const buffer = Buffer.from(await file.arrayBuffer());
             const fileName = `maps/${Date.now()}-${file.name}`;
-            const storageFile = adminStorageBucket.file(fileName);
+            const storageFile = admin.storageBucket.file(fileName);
             await storageFile.save(buffer, { contentType: file.type, public: true });
             dataToUpdate.image = storageFile.publicUrl();
         }
@@ -546,7 +565,10 @@ export async function updateMapAction(formData: FormData, userId: string) {
         await mapRef.update(dataToUpdate);
 
         const updatedDoc = await mapRef.get();
-        const updatedData = updatedDoc.data()!;
+        const updatedData = updatedDoc.data();
+        if (!updatedData) {
+            return { error: 'Failed to retrieve updated map data.' };
+        }
         const createdAt = (updatedData.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
         const updatedMap = { id: updatedDoc.id, ...updatedData, createdAt } as MapData;
         

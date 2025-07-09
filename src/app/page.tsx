@@ -1,6 +1,6 @@
 
 import { HomeClient } from '@/components/HomeClient';
-import { adminDb } from '@/lib/firebase-admin';
+import { getAdminInstance } from '@/lib/firebase-admin';
 import type { Property, Notification } from '@/lib/types';
 import type { Timestamp } from 'firebase-admin/firestore';
 
@@ -9,14 +9,15 @@ import type { Timestamp } from 'firebase-admin/firestore';
 export const dynamic = 'force-dynamic';
 
 async function getProperties() {
+  const admin = getAdminInstance();
   // If the admin SDK isn't initialized, return an empty array.
-  if (!adminDb) {
+  if (!admin) {
     return [];
   }
 
   try {
     // We fetch a set of the latest properties to populate the various carousels on the homepage.
-    const propertiesSnapshot = await adminDb.collection('properties').orderBy('createdAt', 'desc').limit(20).get();
+    const propertiesSnapshot = await admin.db.collection('properties').orderBy('createdAt', 'desc').limit(20).get();
     
     const properties = propertiesSnapshot.docs.map(doc => {
       const data = doc.data();
@@ -34,11 +35,12 @@ async function getProperties() {
 }
 
 async function getLatestNotification(): Promise<Notification | null> {
-  if (!adminDb) {
+  const admin = getAdminInstance();
+  if (!admin) {
     return null;
   }
   try {
-    const notificationsSnapshot = await adminDb.collection('notifications').orderBy('createdAt', 'desc').limit(1).get();
+    const notificationsSnapshot = await admin.db.collection('notifications').orderBy('createdAt', 'desc').limit(1).get();
     if (notificationsSnapshot.empty) {
       return null;
     }

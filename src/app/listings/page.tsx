@@ -1,5 +1,5 @@
 
-import { adminDb } from '@/lib/firebase-admin';
+import { getAdminInstance } from '@/lib/firebase-admin';
 import type { Property } from '@/lib/types';
 import { ListingsClient } from '@/components/ListingsClient';
 import type { Timestamp } from 'firebase-admin/firestore';
@@ -9,14 +9,15 @@ import type { Timestamp } from 'firebase-admin/firestore';
 export const dynamic = 'force-dynamic';
 
 async function getProperties() {
+  const admin = getAdminInstance();
   // If the admin SDK isn't initialized (e.g., during build), return an empty array.
   // Dynamic rendering will ensure it's available on user request.
-  if (!adminDb) {
+  if (!admin) {
     return [];
   }
 
   try {
-    const propertiesSnapshot = await adminDb.collection('properties').orderBy('createdAt', 'desc').get();
+    const propertiesSnapshot = await admin.db.collection('properties').orderBy('createdAt', 'desc').get();
     
     const properties = propertiesSnapshot.docs.map(doc => {
       const data = doc.data();

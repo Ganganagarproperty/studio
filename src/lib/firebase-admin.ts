@@ -1,53 +1,72 @@
 
-import { initializeApp, getApps, cert, type App, type ServiceAccount } from 'firebase-admin/app';
+'use server';
+
+import { initializeApp, getApps, cert, type App } from 'firebase-admin/app';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 
-const ADMIN_APP_NAME = 'firebase-admin-ganganagar-property'; // Use a unique name to avoid conflicts
-
-function initializeAdmin(): App | null {
-    // Check if the app is already initialized
-    const existingApp = getApps().find(app => app.name === ADMIN_APP_NAME);
-    if (existingApp) {
-        return existingApp;
-    }
-
-    const projectId = process.env.GPH_PROJECT_ID;
-    const clientEmail = process.env.GPH_CLIENT_EMAIL;
-    const privateKey = process.env.GPH_PRIVATE_KEY;
-    const storageBucketName = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
-
-    if (projectId && clientEmail && privateKey && storageBucketName) {
-        try {
-            const serviceAccount: ServiceAccount = {
-                projectId,
-                clientEmail,
-                privateKey: privateKey.replace(/\\n/g, '\n'),
-            };
-            
-            return initializeApp({
-                credential: cert(serviceAccount),
-                storageBucket: storageBucketName,
-            }, ADMIN_APP_NAME);
-
-        } catch (error: any) {
-            console.error("Firebase Admin SDK initialization error:", error.message);
-            return null;
-        }
-    }
-    
-    // This warning will show during local dev if .env is missing,
-    // and on the server during build, which is expected.
-    console.warn('Firebase Admin SDK environment variables are not fully set. Admin features will be disabled.');
-    return null;
+interface FirebaseAdminServices {
+  app: App;
+  db: Firestore;
+  storageBucket: ReturnType<typeof getStorage>['bucket'];
 }
 
-// Initialize the app safely. If it fails, adminApp will be null.
-const adminApp: App | null = initializeAdmin();
+let services: FirebaseAdminServices | null = null;
 
-// Export services, which will be null if initialization failed.
-// The rest of the app is designed to handle these null values gracefully.
-const adminDb: Firestore | null = adminApp ? getFirestore(adminApp) : null;
-const adminStorageBucket = adminApp ? getStorage(adminApp).bucket() : null;
+/**
+ * Initializes and/or returns the Firebase Admin SDK services.
+ * This function is designed to be crash-proof. If initialization fails
+ * (e.g., due to missing environment variables), it will return null
+ * and log an error instead of crashing the server.
+ */
+function getAdminInstance(): FirebaseAdminServices | null {
+  if (services) {
+    return services;
+  }
 
-export { adminApp, adminDb, adminStorageBucket };
+  const projectId = process.env.GPH_PROJECT_ID;
+  const clientEmail = process.env.GPH_CLIENT_EMAIL;
+  const privateKey = process.env.GPH_PRIVATE_KEY?.replace(/\\n/g, '\n');
+  const storageBucketName = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
+  
+  const appName = 'firebase-admin-ganganagar-property';
+
+  if (projectId && clientEmail && privateKey && storageBucketName) {
+    try {
+      const app = getApps().find(app => app.name === appName) || initializeApp(
+        {
+          credential: cert({
+            projectId,
+            clientEmail,
+            privateKey,
+          }),
+          storageBucket: storageBucketName,
+        },
+        appName
+      );
+
+      services = {
+        app,
+        db: getFirestore(app),
+        storageBucket: getStorage(app).bucket(),
+      };
+      
+      return services;
+
+    } catch (error: any) {
+      console.error('Firebase Admin SDK initialization error:', error.message);
+      return null;
+    }
+  }
+
+  // Only log this warning if we haven't already tried and failed.
+  if (!services) {
+    console.warn(
+      'Firebase Admin SDK environment variables are not fully set. Admin features will be disabled.'
+    );
+  }
+
+  return null;
+}
+
+export { getAdminInstance };
