@@ -64,8 +64,6 @@ export default function MyPropertiesPage() {
         const fetchProperties = async () => {
             setLoading(true);
             try {
-                // The query is modified to remove `orderBy` to avoid needing a composite index.
-                // Sorting is now handled on the client-side after fetching.
                 const q = query(
                     collection(db, "properties"),
                     where("userId", "==", user.uid)
@@ -73,14 +71,31 @@ export default function MyPropertiesPage() {
                 const querySnapshot = await getDocs(q);
                 const userProperties = querySnapshot.docs.map(doc => {
                     const data = doc.data();
-                    // Firestore Timestamps are converted to strings for correct sorting and type safety.
-                    const createdAt = data.createdAt as Timestamp;
-                    const serializedCreatedAt = createdAt?.toDate().toISOString() || new Date(0).toISOString();
+                    const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
 
-                    return { id: doc.id, ...data, createdAt: serializedCreatedAt } as Property;
+                    return { 
+                        id: doc.id,
+                        title: data.title || 'Untitled Property',
+                        type: data.type || 'sale',
+                        propertyType: data.propertyType || 'Unknown',
+                        description: data.description || '',
+                        price: data.price || 0,
+                        pricePerSqft: data.pricePerSqft,
+                        priceInputMode: data.priceInputMode,
+                        address: data.address || '',
+                        bedrooms: data.bedrooms || 0,
+                        bathrooms: data.bathrooms || 0,
+                        area: data.area || 0,
+                        length: data.length,
+                        width: data.width,
+                        areaInputMode: data.areaInputMode,
+                        images: Array.isArray(data.images) && data.images.length > 0 ? data.images : ['https://placehold.co/600x400.png'],
+                        features: data.features || [],
+                        isHotDeal: data.isHotDeal || false,
+                        createdAt 
+                    } as Property;
                 });
 
-                // Sort properties by newest first on the client
                 userProperties.sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());
                 setProperties(userProperties);
             } catch (error) {
@@ -105,7 +120,7 @@ export default function MyPropertiesPage() {
                 toast({ title: "Success", description: result.success });
                 setProperties(prev => prev.filter(p => p.id !== propertyToDelete));
             }
-            setPropertyToDelete(null); // Close the dialog
+            setPropertyToDelete(null);
         });
     };
     

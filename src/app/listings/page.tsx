@@ -13,7 +13,6 @@ async function getProperties() {
   }
 
   try {
-    // Removed orderBy to prevent potential Firestore internal errors. Sorting is handled client-side.
     const propertiesSnapshot = await db.collection('properties').get();
     
     const properties = propertiesSnapshot.docs.map(doc => {
@@ -26,11 +25,30 @@ async function getProperties() {
         createdAt = data.createdAt;
       }
       else {
-        // Fallback for unexpected formats
         createdAt = new Date(0).toISOString();
       }
 
-      return { id: doc.id, ...data, createdAt } as Property;
+      return { 
+        id: doc.id,
+        title: data.title || 'Untitled Property',
+        type: data.type || 'sale',
+        propertyType: data.propertyType || 'Unknown',
+        description: data.description || '',
+        price: Number(data.price) || 0,
+        pricePerSqft: data.pricePerSqft,
+        priceInputMode: data.priceInputMode,
+        address: data.address || '',
+        bedrooms: Number(data.bedrooms) || 0,
+        bathrooms: Number(data.bathrooms) || 0,
+        area: Number(data.area) || 0,
+        length: data.length,
+        width: data.width,
+        areaInputMode: data.areaInputMode,
+        images: Array.isArray(data.images) && data.images.length > 0 ? data.images : ['https://placehold.co/600x400.png'],
+        features: data.features || [],
+        isHotDeal: data.isHotDeal || false,
+        createdAt 
+      } as Property;
     });
     
     return properties;

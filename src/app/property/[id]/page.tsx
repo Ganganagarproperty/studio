@@ -97,9 +97,9 @@ export default function PropertyDetailsPage() {
                     const data = docSnap.data();
                     const mainProperty = { 
                         id: docSnap.id,
-                        title: data.title || '',
+                        title: data.title || 'Untitled Property',
                         type: data.type || 'sale',
-                        propertyType: data.propertyType || '',
+                        propertyType: data.propertyType || 'Unknown',
                         description: data.description || '',
                         price: data.price || 0,
                         pricePerSqft: data.pricePerSqft,
@@ -111,7 +111,7 @@ export default function PropertyDetailsPage() {
                         length: data.length,
                         width: data.width,
                         areaInputMode: data.areaInputMode,
-                        images: data.images || [],
+                        images: Array.isArray(data.images) && data.images.length > 0 ? data.images : ['https://placehold.co/600x400.png'],
                         features: data.features || [],
                         isHotDeal: data.isHotDeal || false,
                         createdAt: data.createdAt || '',
@@ -131,9 +131,9 @@ export default function PropertyDetailsPage() {
                                 const docData = doc.data();
                                 similar.push({
                                     id: doc.id,
-                                    title: docData.title || '',
+                                    title: docData.title || 'Untitled Property',
                                     type: docData.type || 'sale',
-                                    propertyType: docData.propertyType || '',
+                                    propertyType: docData.propertyType || 'Unknown',
                                     description: docData.description || '',
                                     price: docData.price || 0,
                                     pricePerSqft: docData.pricePerSqft,
@@ -145,7 +145,7 @@ export default function PropertyDetailsPage() {
                                     length: docData.length,
                                     width: docData.width,
                                     areaInputMode: docData.areaInputMode,
-                                    images: docData.images || [],
+                                    images: Array.isArray(docData.images) && docData.images.length > 0 ? docData.images : ['https://placehold.co/600x400.png'],
                                     features: docData.features || [],
                                     isHotDeal: docData.isHotDeal || false,
                                     createdAt: docData.createdAt || '',
