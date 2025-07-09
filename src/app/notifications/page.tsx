@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -31,6 +32,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import Image from 'next/image';
 
 
 const NotificationsSkeleton = () => (
@@ -188,7 +190,7 @@ export default function PropertyNewsPage() {
                             <CardContent className="space-y-4 pt-0">
                                 {notification.type === 'image' && (
                                     <div className="relative aspect-video w-full">
-                                        <img src={notification.content} alt={notification.description || 'Notification Image'} className="object-contain rounded-md border w-full h-auto" />
+                                        <Image src={notification.content} alt={notification.description || 'Notification Image'} fill className="object-contain rounded-md border" sizes="(max-width: 768px) 100vw, 650px"/>
                                     </div>
                                 )}
                                 {notification.type === 'video' && (

@@ -4,8 +4,6 @@
 // All external service calls are disabled to isolate server errors.
 // Functions return mock data.
 
-// import { generateImageCaption } from '@/ai/flows/generate-image-caption';
-// import { db, auth, storageBucket } from './firebase-admin';
 import type { UploadFormValues, Notification, MapData, UpdatePropertyPayload, GenerateImageCaptionInput } from './types';
 
 export async function checkUserStatus(userId: string) {

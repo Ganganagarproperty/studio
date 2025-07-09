@@ -1,3 +1,4 @@
+
 'use client';
 
 import { properties as sampleProperties } from '@/lib/data';
@@ -14,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { PropertyCard } from '@/components/PropertyCard';
 import { PropertyCardSkeleton } from '@/components/PropertyCardSkeleton';
 import { useTranslation } from '@/hooks/use-translation';
+import Image from 'next/image';
 
 const PropertyDetailsSkeleton = () => {
     return (
@@ -139,9 +141,11 @@ export default function PropertyDetailsPage() {
                                 {property.images.map((img, index) => (
                                     <CarouselItem key={index}>
                                         <div className="aspect-video relative">
-                                            <img
+                                            <Image
                                                 src={img}
                                                 alt={`${property.title} image ${index + 1}`}
+                                                fill
+                                                priority={index === 0}
                                                 className="object-cover w-full h-full"
                                                 data-ai-hint="house interior"
                                             />

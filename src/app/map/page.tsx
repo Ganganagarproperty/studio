@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useEffect, useTransition } from 'react';
@@ -156,7 +157,7 @@ const staticMapsData = [
   { name: 'NEHRU NAGAR 2nd', image: 'ri_112.jpeg' },
   { name: 'NEW GANGA CITY', image: 'ri_113.jpeg' },
   { name: 'NEW GANDHI NAGAR', image: 'ri_114.jpeg' },
-  { name: 'NEW LOHA,PLYWOOD,HARDWARE &amp; SANITARY MARKET', image: 'ri_115.jpeg' },
+  { name: 'NEW LOHA,PLYWOOD,HARDWARE & SANITARY MARKET', image: 'ri_115.jpeg' },
   { name: 'OFFICER COLONY', image: 'ri_116.jpeg' },
   { name: 'PANCHVATI', image: 'ri_117.jpeg' },
   { name: 'PRAKASH NAGAR', image: 'ri_118.jpeg' },
@@ -189,7 +190,7 @@ const staticMapsData = [
   { name: 'RIDHI SIDHI HIGH STREET COMMERCIAL PROJECT', image: 'WhatsApp Image 2022-08-09 at 4.21.07 PM (1).jpeg' },
   { name: 'RIDHI SIDHI 4', image: 'WhatsApp Image 2022-08-09 at 4.21.07 PM.jpeg' },
   { name: 'RIDHI SIDHI 3', image: 'WhatsApp Image 2022-08-09 at 4.21.06 PM (1).jpeg' },
-  { name: 'RADHEY ENCLAVE', image: 'https://firebasestorage.googleapis.com/v0/b/ganganagar-property.appspot.com/o/WhatsApp%20Image%202022-11-27%20at%204.42.53%20PM.jpeg?alt=media&amp;token=550f1d93-aa45-4dd0-a7c6-41ad951c713b' },
+  { name: 'RADHEY ENCLAVE', image: 'https://firebasestorage.googleapis.com/v0/b/ganganagar-property.appspot.com/o/WhatsApp%20Image%202022-11-27%20at%204.42.53%20PM.jpeg?alt=media&token=550f1d93-aa45-4dd0-a7c6-41ad951c713b' },
   { name: 'RIDHI SIDHI-3 / RIDHI SIDHI THIRD/ RIDHI SIDHI ENCLAVE- 3', image: '0001.jpg' },
   { name: 'RIDHI VINAYAK', image: 'ri_134.jpeg' },
   { name: 'ROYAL CITY', image: 'ri_135.jpeg' },
@@ -219,7 +220,7 @@ const staticMapsData = [
   { name: 'SHIVALIK ENCLAVE 1', image: 'ri_158.jpeg' },
   { name: 'SHIVAM CITY', image: 'ri_159.jpeg' },
   { name: 'SHIVAM ENCLAVE', image: 'ri_160.jpeg' },
-  { name: 'SHRI BALA JI LOHA,PLYWOOD &amp; HARDWARE MARKET', image: 'ri_161.jpeg' },
+  { name: 'SHRI BALA JI LOHA,PLYWOOD & HARDWARE MARKET', image: 'ri_161.jpeg' },
   { name: 'SHRI GANESH RIDHI SIDHI ENCLAVE', image: 'ri_162.jpeg' },
   { name: 'SHREE GANGA ENCLAVE', image: 'ri_163.jpeg' },
   { name: 'SHREENATH ENCLAVE', image: 'IMG-20210618-WA0016.jpg' },
@@ -289,75 +290,75 @@ export default function MapPage() {
   const { user, isPremium } = useAppStore();
   const { toast } = useToast();
 
-  const [allMaps, setAllMaps] = useState&lt;MapData[]&gt;([]);
+  const [allMaps, setAllMaps] = useState<MapData[]>([]);
   const [loading, setLoading] = useState(true);
   
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedMap, setSelectedMap] = useState&lt;MapData | null&gt;(null);
+  const [selectedMap, setSelectedMap] = useState<MapData | null>(null);
   const [zoom, setZoom] = useState(1);
-  const [imageDimensions, setImageDimensions] = useState&lt;{width: number, height: number} | null&gt;(null);
+  const [imageDimensions, setImageDimensions] = useState<{width: number, height: number} | null>(null);
   
   const [isAddMapOpen, setIsAddMapOpen] = useState(false);
   const [newMapName, setNewMapName] = useState('');
-  const [newMapFile, setNewMapFile] = useState&lt;File | null&gt;(null);
+  const [newMapFile, setNewMapFile] = useState<File | null>(null);
 
-  const [mapToDelete, setMapToDelete] = useState&lt;MapData | null&gt;(null);
-  const [mapToEdit, setMapToEdit] = useState&lt;MapData | null&gt;(null);
+  const [mapToDelete, setMapToDelete] = useState<MapData | null>(null);
+  const [mapToEdit, setMapToEdit] = useState<MapData | null>(null);
   const [editedMapName, setEditedMapName] = useState('');
-  const [editedMapFile, setEditedMapFile] = useState&lt;File | null&gt;(null);
+  const [editedMapFile, setEditedMapFile] = useState<File | null>(null);
 
   const [isSubmitting, startSubmitting] = useTransition();
   const [isDeleting, startDeleting] = useTransition();
   const [isUpdating, startUpdating] = useTransition();
 
 
-  useEffect(() =&gt; {
+  useEffect(() => {
     setLoading(true);
-    const staticMapsFormatted: MapData[] = staticMapsData.map((m, i) =&gt; ({
+    const staticMapsFormatted: MapData[] = staticMapsData.map((m, i) => ({
       id: `static-${i}`,
       name: m.name,
       image: m.image,
     }));
     
-    staticMapsFormatted.sort((a, b) =&gt; a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    staticMapsFormatted.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
     
     setAllMaps(staticMapsFormatted);
     setLoading(false);
   }, []);
   
-  useEffect(() =&gt; {
+  useEffect(() => {
     if (mapToEdit) {
         setEditedMapName(mapToEdit.name);
         setEditedMapFile(null);
     }
   }, [mapToEdit]);
 
-  const filteredMaps = useMemo(() =&gt; {
+  const filteredMaps = useMemo(() => {
     if (!searchQuery) return allMaps;
-    return allMaps.filter(map =&gt;
+    return allMaps.filter(map =>
       map.name.toLowerCase().includes(searchQuery.toLowerCase())
     );
   }, [searchQuery, allMaps]);
 
-  const handleOpenModal = (map: MapData) =&gt; {
+  const handleOpenModal = (map: MapData) => {
     setSelectedMap(map);
     setZoom(1); 
     setImageDimensions(null);
   };
   
-  const handleCloseModal = () =&gt; {
+  const handleCloseModal = () => {
       setSelectedMap(null);
       setImageDimensions(null);
   }
 
-  const handleAddMapSubmit = async (e: React.FormEvent) =&gt; {
+  const handleAddMapSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !newMapName || !newMapFile) {
         toast({ variant: 'destructive', title: 'Missing Information', description: 'Please provide a name and select an image file.' });
         return;
     }
 
-    startSubmitting(async () =&gt; {
+    startSubmitting(async () => {
         const formData = new FormData();
         formData.append('name', newMapName);
         formData.append('file', newMapFile);
@@ -368,7 +369,7 @@ export default function MapPage() {
             toast({ variant: 'destructive', title: 'Upload Failed', description: result.error });
         } else {
             toast({ title: 'Success', description: 'Map has been added successfully!' });
-            setAllMaps(prev =&gt; [...prev, result.newMap!].sort((a, b) =&gt; a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })));
+            setAllMaps(prev => [...prev, result.newMap!].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })));
             setIsAddMapOpen(false);
             setNewMapName('');
             setNewMapFile(null);
@@ -376,26 +377,26 @@ export default function MapPage() {
     });
   }
   
-  const handleDeleteMap = async () =&gt; {
+  const handleDeleteMap = async () => {
     if (!mapToDelete || !user) return;
     if (mapToDelete.id.startsWith('static-')) {
         toast({ variant: 'destructive', title: 'Action Not Allowed', description: 'This is a default map and cannot be deleted.' });
         setMapToDelete(null);
         return;
     }
-    startDeleting(async () =&gt; {
+    startDeleting(async () => {
         const result = await deleteMapAction(mapToDelete.id, user.uid);
         if (result.error) {
             toast({ variant: 'destructive', title: 'Deletion Failed', description: result.error });
         } else {
             toast({ title: 'Success', description: result.success });
-            setAllMaps(prev =&gt; prev.filter(m =&gt; m.id !== mapToDelete.id));
+            setAllMaps(prev => prev.filter(m => m.id !== mapToDelete.id));
         }
         setMapToDelete(null);
     });
   };
 
-  const handleUpdateMapSubmit = async (e: React.FormEvent) =&gt; {
+  const handleUpdateMapSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
       if (!mapToEdit || !user || !editedMapName) return;
       if (mapToEdit.id.startsWith('static-')) {
@@ -404,7 +405,7 @@ export default function MapPage() {
         return;
       }
 
-      startUpdating(async () =&gt; {
+      startUpdating(async () => {
           const formData = new FormData();
           formData.append('mapId', mapToEdit.id);
           formData.append('name', editedMapName);
@@ -417,7 +418,7 @@ export default function MapPage() {
               toast({ variant: 'destructive', title: 'Update Failed', description: result.error });
           } else {
               toast({ title: 'Success', description: 'Map updated successfully!' });
-              setAllMaps(prev =&gt; prev.map(m =&gt; m.id === result.map!.id ? result.map! : m).sort((a, b) =&gt; a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })));
+              setAllMaps(prev => prev.map(m => m.id === result.map!.id ? result.map! : m).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })));
               setMapToEdit(null);
           }
       });
@@ -425,135 +426,137 @@ export default function MapPage() {
 
 
   return (
-    &lt;div className="container py-12"&gt;
-      &lt;div className="text-center mb-12"&gt;
-        &lt;h1 className="text-3xl md:text-4xl font-bold font-headline mb-2"&gt;{t('mapPageTitle')}&lt;/h1&gt;
-        &lt;p className="text-muted-foreground max-w-2xl mx-auto"&gt;{t('mapPageDesc')}&lt;/p&gt;
-      &lt;/div&gt;
+    <div className="container py-12">
+      <div className="text-center mb-12">
+        <h1 className="text-3xl md:text-4xl font-bold font-headline mb-2">{t('mapPageTitle')}</h1>
+        <p className="text-muted-foreground max-w-2xl mx-auto">{t('mapPageDesc')}</p>
+      </div>
 
-      &lt;div className="sticky top-[81px] z-40 bg-background/90 backdrop-blur-sm mb-8 py-4"&gt;
-        &lt;div className="relative max-w-lg mx-auto flex items-center gap-4"&gt;
-          &lt;div className="relative flex-grow"&gt;
-            &lt;Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" /&gt;
-            &lt;Input
+      <div className="sticky top-[81px] z-40 bg-background/90 backdrop-blur-sm mb-8 py-4">
+        <div className="relative max-w-lg mx-auto flex items-center gap-4">
+          <div className="relative flex-grow">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <Input
               type="search"
               placeholder={t('searchMapPlaceholder')}
               className="w-full pl-10 h-12 text-base"
               value={searchQuery}
-              onChange={(e) =&gt; setSearchQuery(e.target.value)}
-            /&gt;
-          &lt;/div&gt;
-          {isPremium &amp;&amp; (
-            &lt;Dialog open={isAddMapOpen} onOpenChange={setIsAddMapOpen}&gt;
-                &lt;DialogTrigger asChild&gt;
-                    &lt;Button size="icon" className="h-12 w-12 flex-shrink-0"&gt;
-                        &lt;PlusCircle className="h-6 w-6" /&gt;
-                        &lt;span className="sr-only"&gt;Add Map&lt;/span&gt;
-                    &lt;/Button&gt;
-                &lt;/DialogTrigger&gt;
-                &lt;DialogContent&gt;
-                    &lt;DialogHeader&gt;
-                        &lt;DialogTitle&gt;Add a New Map&lt;/DialogTitle&gt;
-                    &lt;/DialogHeader&gt;
-                    &lt;form onSubmit={handleAddMapSubmit} className="grid gap-4 py-4"&gt;
-                        &lt;div className="grid gap-2"&gt;
-                            &lt;Label htmlFor="map-name"&gt;Map Name&lt;/Label&gt;
-                            &lt;Input id="map-name" value={newMapName} onChange={(e) =&gt; setNewMapName(e.target.value)} required /&gt;
-                        &lt;/div&gt;
-                        &lt;div className="grid gap-2"&gt;
-                            &lt;Label htmlFor="map-file"&gt;Map Image&lt;/Label&gt;
-                            &lt;Input id="map-file" type="file" accept="image/*" onChange={(e) =&gt; setNewMapFile(e.target.files?.[0] || null)} required /&gt;
-                        &lt;/div&gt;
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          {isPremium && (
+            <Dialog open={isAddMapOpen} onOpenChange={setIsAddMapOpen}>
+                <DialogTrigger asChild>
+                    <Button size="icon" className="h-12 w-12 flex-shrink-0">
+                        <PlusCircle className="h-6 w-6" />
+                        <span className="sr-only">Add Map</span>
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Add a New Map</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleAddMapSubmit} className="grid gap-4 py-4">
+                        <div className="grid gap-2">
+                            <Label htmlFor="map-name">Map Name</Label>
+                            <Input id="map-name" value={newMapName} onChange={(e) => setNewMapName(e.target.value)} required />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="map-file">Map Image</Label>
+                            <Input id="map-file" type="file" accept="image/*" onChange={(e) => setNewMapFile(e.target.files?.[0] || null)} required />
+                        </div>
                     
-                        &lt;DialogFooter className="mt-4"&gt;
-                            &lt;Button type="submit" disabled={isSubmitting}&gt;
-                                {isSubmitting &amp;&amp; &lt;Loader2 className="mr-2 h-4 w-4 animate-spin" /&gt;}
+                        <DialogFooter className="mt-4">
+                            <Button type="submit" disabled={isSubmitting}>
+                                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                 {isSubmitting ? 'Uploading...' : 'Upload Map'}
-                            &lt;/Button&gt;
-                        &lt;/DialogFooter&gt;
-                    &lt;/form&gt;
-                &lt;/DialogContent&gt;
-            &lt;/Dialog&gt;
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
           )}
-        &lt;/div&gt;
-      &lt;/div&gt;
+        </div>
+      </div>
 
       {loading ? (
-         &lt;div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"&gt;
-            {[...Array(12)].map((_, i) =&gt; &lt;MapCardSkeleton key={i} /&gt;)}
-         &lt;/div&gt;
-      ) : filteredMaps.length &gt; 0 ? (
-         &lt;div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"&gt;
-            {filteredMaps.map((map) =&gt; (
-              &lt;Card 
+         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {[...Array(12)].map((_, i) => <MapCardSkeleton key={i} />)}
+         </div>
+      ) : filteredMaps.length > 0 ? (
+         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {filteredMaps.map((map) => (
+              <Card 
                 key={map.id} 
                 className="group overflow-hidden transform transition-all duration-300 hover:scale-105 hover:shadow-primary/20 hover:shadow-lg flex flex-col"
-              &gt;
-                &lt;CardContent 
+              >
+                <CardContent 
                     className="p-0 flex-grow cursor-pointer"
-                    onClick={() =&gt; handleOpenModal(map)}
-                &gt;
-                  &lt;div className="relative w-full aspect-[4/5] bg-muted"&gt;
-                    &lt;img
+                    onClick={() => handleOpenModal(map)}
+                >
+                  <div className="relative w-full aspect-[4/5] bg-muted">
+                    <Image
                       src={formatImageUrl(map.image)}
                       alt={map.name}
-                      className="object-contain w-full h-full"
-                    /&gt;
-                  &lt;/div&gt;
-                  &lt;h3 className="font-semibold p-4 text-center font-headline group-hover:text-primary transition-colors flex-grow"&gt;
+                      fill
+                      className="object-contain"
+                      sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    />
+                  </div>
+                  <h3 className="font-semibold p-4 text-center font-headline group-hover:text-primary transition-colors flex-grow">
                     {map.name}
-                  &lt;/h3&gt;
-                &lt;/CardContent&gt;
-                {isPremium &amp;&amp; (
-                    &lt;div className="border-t p-1 flex justify-end gap-1"&gt;
-                        &lt;Button variant="ghost" size="icon" className="h-8 w-8" onClick={() =&gt; setMapToEdit(map)}&gt;
-                            &lt;Edit className="h-4 w-4" /&gt;
-                        &lt;/Button&gt;
-                        &lt;Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() =&gt; setMapToDelete(map)}&gt;
-                            &lt;Trash2 className="h-4 w-4" /&gt;
-                        &lt;/Button&gt;
-                    &lt;/div&gt;
+                  </h3>
+                </CardContent>
+                {isPremium && (
+                    <div className="border-t p-1 flex justify-end gap-1">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setMapToEdit(map)}>
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => setMapToDelete(map)}>
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </div>
                 )}
-              &lt;/Card&gt;
+              </Card>
             ))}
-          &lt;/div&gt;
+          </div>
       ) : (
-        &lt;div className="text-center py-20 bg-card rounded-lg flex flex-col items-center border border-dashed border-border"&gt;
-          &lt;Search className="w-16 h-16 md:w-20 md:h-20 text-muted-foreground/30 mb-6" /&gt;
-          &lt;h2 className="text-2xl md:text-3xl font-headline font-bold mb-2"&gt;{t('noPropertiesFound')}&lt;/h2&gt;
-          &lt;p className="text-muted-foreground mb-6 max-w-sm"&gt;{t('noPropertiesFoundDesc')}&lt;/p&gt;
-        &lt;/div&gt;
+        <div className="text-center py-20 bg-card rounded-lg flex flex-col items-center border border-dashed border-border">
+          <Search className="w-16 h-16 md:w-20 md:h-20 text-muted-foreground/30 mb-6" />
+          <h2 className="text-2xl md:text-3xl font-headline font-bold mb-2">{t('noPropertiesFound')}</h2>
+          <p className="text-muted-foreground mb-6 max-w-sm">{t('noPropertiesFoundDesc')}</p>
+        </div>
       )}
 
-      &lt;!-- Map Viewer Modal --&gt;
-      &lt;Dialog open={!!selectedMap} onOpenChange={(isOpen) =&gt; !isOpen &amp;&amp; handleCloseModal()}&gt;
-        &lt;DialogContent className="max-w-4xl w-full h-[90vh] flex flex-col p-2 sm:p-4"&gt;
-           &lt;DialogHeader className="flex-shrink-0 flex-row items-center justify-between border-b pb-2 px-2 sm:px-4"&gt;
-              &lt;DialogTitle className="text-lg font-headline truncate"&gt;{selectedMap?.name}&lt;/DialogTitle&gt;
-               &lt;div className="flex items-center gap-2"&gt;
-                    &lt;Button variant="outline" size="icon" onClick={() =&gt; setZoom(z =&gt; Math.max(0.5, z - 0.2))}&gt;
-                        &lt;ZoomOut className="h-5 w-5" /&gt;
-                    &lt;/Button&gt;
-                    &lt;Button variant="outline" size="icon" onClick={() =&gt; setZoom(z =&gt; Math.min(3, z + 0.2))}&gt;
-                        &lt;ZoomIn className="h-5 w-5" /&gt;
-                    &lt;/Button&gt;
-                     &lt;DialogClose asChild&gt;
-                        &lt;Button variant="ghost" size="icon"&gt;&lt;X/&gt;&lt;/Button&gt;
-                    &lt;/DialogClose&gt;
-                &lt;/div&gt;
-          &lt;/DialogHeader&gt;
+      {/* Map Viewer Modal */}
+      <Dialog open={!!selectedMap} onOpenChange={(isOpen) => !isOpen && handleCloseModal()}>
+        <DialogContent className="max-w-4xl w-full h-[90vh] flex flex-col p-2 sm:p-4">
+           <DialogHeader className="flex-shrink-0 flex-row items-center justify-between border-b pb-2 px-2 sm:px-4">
+              <DialogTitle className="text-lg font-headline truncate">{selectedMap?.name}</DialogTitle>
+               <div className="flex items-center gap-2">
+                    <Button variant="outline" size="icon" onClick={() => setZoom(z => Math.max(0.5, z - 0.2))}>
+                        <ZoomOut className="h-5 w-5" />
+                    </Button>
+                    <Button variant="outline" size="icon" onClick={() => setZoom(z => Math.min(3, z + 0.2))}>
+                        <ZoomIn className="h-5 w-5" />
+                    </Button>
+                     <DialogClose asChild>
+                        <Button variant="ghost" size="icon"><X/></Button>
+                    </DialogClose>
+                </div>
+          </DialogHeader>
           
-          &lt;!-- Fixed scrollable container --&gt;
-          &lt;div className="flex-grow bg-muted/20 rounded-md border overflow-auto"&gt;
-            &lt;div className="p-4 min-h-full min-w-full flex items-center justify-center"&gt;
-              {selectedMap &amp;&amp; (
-                &lt;&gt;
-                  {!imageDimensions &amp;&amp; (
-                    &lt;div className="flex items-center justify-center"&gt;
-                        &lt;Loader2 className="h-10 w-10 animate-spin text-primary" /&gt;
-                    &lt;/div&gt;
+          {/* Fixed scrollable container */}
+          <div className="flex-grow bg-muted/20 rounded-md border overflow-auto">
+            <div className="p-4 min-h-full min-w-full flex items-center justify-center">
+              {selectedMap && (
+                <>
+                  {!imageDimensions && (
+                    <div className="flex items-center justify-center">
+                        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                    </div>
                   )}
-                  &lt;img
+                  <img
                       src={formatImageUrl(selectedMap.image)}
                       alt={selectedMap.name}
                       className="max-w-none rounded-md shadow-lg block"
@@ -564,66 +567,66 @@ export default function MapPage() {
                           minWidth: imageDimensions ? `${imageDimensions.width * zoom}px` : 'auto',
                           minHeight: imageDimensions ? `${imageDimensions.height * zoom}px` : 'auto',
                       }}
-                      onLoad={(e) =&gt; {
+                      onLoad={(e) => {
                           const img = e.currentTarget;
                           setImageDimensions({ width: img.naturalWidth, height: img.naturalHeight });
                       }}
-                  /&gt;
-                &lt;/&gt;
+                  />
+                </>
               )}
-            &lt;/div&gt;
-          &lt;/div&gt;
-        &lt;/DialogContent&gt;
-      &lt;/Dialog&gt;
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
       
-      &lt;!-- Delete Confirmation Dialog --&gt;
-      &lt;AlertDialog open={!!mapToDelete} onOpenChange={(isOpen) =&gt; !isOpen &amp;&amp; setMapToDelete(null)}&gt;
-          &lt;AlertDialogContent&gt;
-              &lt;AlertDialogHeader&gt;
-              &lt;AlertDialogTitle&gt;Delete Map&lt;/AlertDialogTitle&gt;
-              &lt;AlertDialogDescription&gt;
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!mapToDelete} onOpenChange={(isOpen) => !isOpen && setMapToDelete(null)}>
+          <AlertDialogContent>
+              <AlertDialogHeader>
+              <AlertDialogTitle>Delete Map</AlertDialogTitle>
+              <AlertDialogDescription>
                   Are you sure you want to delete the map "{mapToDelete?.name}"? This action cannot be undone.
-              &lt;/AlertDialogDescription&gt;
-              &lt;/AlertDialogHeader&gt;
-              &lt;AlertDialogFooter&gt;
-              &lt;AlertDialogCancel disabled={isDeleting}&gt;Cancel&lt;/AlertDialogCancel&gt;
-              &lt;AlertDialogAction onClick={handleDeleteMap} disabled={isDeleting} className="bg-destructive hover:bg-destructive/90"&gt;
-                  {isDeleting ? &lt;Loader2 className="mr-2 h-4 w-4 animate-spin" /&gt; : null}
+              </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+              <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDeleteMap} disabled={isDeleting} className="bg-destructive hover:bg-destructive/90">
+                  {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                   {isDeleting ? 'Deleting...' : 'Yes, delete'}
-              &lt;/AlertDialogAction&gt;
-              &lt;/AlertDialogFooter&gt;
-          &lt;/AlertDialogContent&gt;
-      &lt;/AlertDialog&gt;
+              </AlertDialogAction>
+              </AlertDialogFooter>
+          </AlertDialogContent>
+      </AlertDialog>
 
-      &lt;!-- Edit Map Dialog --&gt;
-      &lt;Dialog open={!!mapToEdit} onOpenChange={(isOpen) =&gt; !isOpen &amp;&amp; setMapToEdit(null)}&gt;
-          &lt;DialogContent&gt;
-              &lt;DialogHeader&gt;
-                  &lt;DialogTitle&gt;Edit Map&lt;/DialogTitle&gt;
-              &lt;/DialogHeader&gt;
-              &lt;form onSubmit={handleUpdateMapSubmit} className="grid gap-4 py-4"&gt;
-                  &lt;div className="grid gap-2"&gt;
-                      &lt;Label htmlFor="edit-map-name"&gt;Map Name&lt;/Label&gt;
-                      &lt;Input id="edit-map-name" value={editedMapName} onChange={(e) =&gt; setEditedMapName(e.target.value)} required /&gt;
-                  &lt;/div&gt;
-                  &lt;div className="grid gap-2"&gt;
-                      &lt;Label htmlFor="edit-map-file"&gt;Replace Map Image (Optional)&lt;/Label&gt;
-                      &lt;Input id="edit-map-file" type="file" accept="image/*" onChange={(e) =&gt; setEditedMapFile(e.target.files?.[0] || null)} /&gt;
-                  &lt;/div&gt;
+      {/* Edit Map Dialog */}
+      <Dialog open={!!mapToEdit} onOpenChange={(isOpen) => !isOpen && setMapToEdit(null)}>
+          <DialogContent>
+              <DialogHeader>
+                  <DialogTitle>Edit Map</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleUpdateMapSubmit} className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                      <Label htmlFor="edit-map-name">Map Name</Label>
+                      <Input id="edit-map-name" value={editedMapName} onChange={(e) => setEditedMapName(e.target.value)} required />
+                  </div>
+                  <div className="grid gap-2">
+                      <Label htmlFor="edit-map-file">Replace Map Image (Optional)</Label>
+                      <Input id="edit-map-file" type="file" accept="image/*" onChange={(e) => setEditedMapFile(e.target.files?.[0] || null)} />
+                  </div>
               
-                  &lt;DialogFooter className="mt-4"&gt;
-                       &lt;DialogClose asChild&gt;
-                            &lt;Button type="button" variant="secondary"&gt;Cancel&lt;/Button&gt;
-                        &lt;/DialogClose&gt;
-                      &lt;Button type="submit" disabled={isUpdating || !editedMapName}&gt;
-                          {isUpdating &amp;&amp; &lt;Loader2 className="mr-2 h-4 w-4 animate-spin" /&gt;}
+                  <DialogFooter className="mt-4">
+                       <DialogClose asChild>
+                            <Button type="button" variant="secondary">Cancel</Button>
+                        </DialogClose>
+                      <Button type="submit" disabled={isUpdating || !editedMapName}>
+                          {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                           {isUpdating ? 'Saving...' : 'Save Changes'}
-                      &lt;/Button&gt;
-                  &lt;/DialogFooter&gt;
-              &lt;/form&gt;
-          &lt;/DialogContent&gt;
-      &lt;/Dialog&gt;
-    &lt;/div&gt;
+                      </Button>
+                  </DialogFooter>
+              </form>
+          </DialogContent>
+      </Dialog>
+    </div>
   );
 }
 

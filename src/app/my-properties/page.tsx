@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
@@ -24,6 +25,7 @@ import { deletePropertyAction } from '@/lib/actions';
 import { LoginDialog } from "@/components/LoginDialog";
 import { Logo } from '@/components/Logo';
 import { useTranslation } from '@/hooks/use-translation';
+import Image from 'next/image';
 
 const MyPropertiesSkeleton = () => (
      <div className="container py-12">
@@ -139,13 +141,13 @@ export default function MyPropertiesPage() {
                     properties.map(property => (
                         <Card key={property.id} className="flex flex-col md:flex-row items-center justify-between p-4 gap-4">
                            <div className="flex items-center gap-4 flex-grow w-full">
-                                <Link href={`/property/${property.id}`} className="flex-shrink-0">
-                                    <img 
+                                <Link href={`/property/${property.id}`} className="flex-shrink-0 relative w-[100px] h-[100px]">
+                                    <Image 
                                         src={property.images[0]} 
                                         alt={property.title}
-                                        width={100}
-                                        height={100}
-                                        className="rounded-md object-cover aspect-square"
+                                        fill
+                                        sizes="100px"
+                                        className="rounded-md object-cover"
                                     />
                                 </Link>
                                 <div className="flex-grow">
