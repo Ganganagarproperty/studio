@@ -70,18 +70,23 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
                             </CardHeader>
                             <CardContent className="space-y-6 flex-grow flex flex-col">
                                 <div>
-                                    <p className="text-3xl md:text-4xl font-bold font-headline text-accent flex items-baseline gap-x-2">
-                                        <span>
+                                    <div className="flex items-end gap-x-2">
+                                        <p className="text-3xl md:text-4xl font-bold font-headline text-accent flex items-baseline gap-x-2">
+                                            <span>
+                                                {property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
+                                                    `₹${property.pricePerSqft.toLocaleString('en-IN')}` :
+                                                    `₹${property.price.toLocaleString('en-IN')}`
+                                                }
+                                            </span>
                                             {property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
-                                                `₹${property.pricePerSqft.toLocaleString('en-IN')}` :
-                                                `₹${property.price.toLocaleString('en-IN')}`
+                                                <span className="text-lg text-muted-foreground font-body font-normal"> / {t('sqft')}</span> :
+                                                (property.type === 'rent' && <span className="text-lg text-muted-foreground font-body font-normal"> {t('perMonth')}</span>)
                                             }
-                                        </span>
-                                        {property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
-                                            <span className="text-lg text-muted-foreground font-body font-normal"> / {t('sqft')}</span> :
-                                            (property.type === 'rent' && <span className="text-lg text-muted-foreground font-body font-normal"> {t('perMonth')}</span>)
-                                        }
-                                    </p>
+                                        </p>
+                                        {property.isNegotiable && (
+                                            <Badge variant="outline" className="text-xs mb-1">Negotiable</Badge>
+                                        )}
+                                    </div>
                                 </div>
                                 
                                 <Separator />

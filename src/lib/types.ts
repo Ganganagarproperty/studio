@@ -20,6 +20,7 @@ export type Property = {
   images: string[];
   features: string[];
   isHotDeal?: boolean;
+  isNegotiable?: boolean;
   createdAt?: string;
   userId?: string;
 };
@@ -32,6 +33,7 @@ export type UploadFormValues = {
   price: number;
   pricePerSqft?: number;
   priceInputMode: "total" | "perSqft";
+  isNegotiable: boolean;
   address: string;
   bedrooms: number;
   bathrooms: number;

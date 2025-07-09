@@ -39,6 +39,7 @@ import { Skeleton } from "./ui/skeleton";
 import { Card, CardContent } from "./ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import type { Property } from "@/lib/types";
+import { Label } from "./ui/label";
 
 const MAX_IMAGES = 3;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -54,6 +55,7 @@ const getUploadFormSchema = (isEditMode: boolean) => z.object({
   price: z.coerce.number().min(0, { message: "Price must be a positive number." }),
   pricePerSqft: z.coerce.number().optional(),
   priceInputMode: z.enum(["total", "perSqft"]).default('total'),
+  isNegotiable: z.boolean().default(false),
   address: z.string().min(5, { message: "Address is required." }),
   bedrooms: z.coerce.number().min(0).max(10),
   bathrooms: z.coerce.number().min(0).max(10),
@@ -128,6 +130,7 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
       price: propertyToEdit?.price || 0,
       pricePerSqft: propertyToEdit?.pricePerSqft || undefined,
       priceInputMode: propertyToEdit?.priceInputMode || 'total',
+      isNegotiable: propertyToEdit?.isNegotiable || false,
       address: propertyToEdit?.address || "",
       bedrooms: propertyToEdit?.bedrooms || 0,
       bathrooms: propertyToEdit?.bathrooms || 0,
@@ -501,6 +504,29 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
                       </FormItem>
                     )} />
                   )}
+
+                    <FormField
+                        control={form.control}
+                        name="isNegotiable"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-4">
+                                <FormControl>
+                                    <Switch
+                                        checked={field.value}
+                                        onCheckedChange={field.onChange}
+                                    />
+                                </FormControl>
+                                <div className="space-y-1 leading-none">
+                                    <FormLabel>
+                                        Price is Negotiable
+                                    </FormLabel>
+                                    <FormDescription>
+                                        Check this if you are open to negotiating the price.
+                                    </FormDescription>
+                                </div>
+                            </FormItem>
+                        )}
+                    />
               </div>
               <div className="space-y-8">
                    <FormField
