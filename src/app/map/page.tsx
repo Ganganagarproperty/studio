@@ -556,7 +556,7 @@ export default function MapPage() {
           </DialogHeader>
           <div className="flex-grow overflow-hidden h-full w-full">
             <ScrollArea className="h-full w-full">
-                <div className="w-full h-full flex items-center justify-center p-4">
+                <div className="flex min-h-full items-center justify-center p-4">
                 {selectedMap && (
                     <div className="relative transition-transform duration-300" style={{ transform: `scale(${zoom})` }}>
                         <img
