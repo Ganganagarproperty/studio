@@ -554,21 +554,19 @@ export default function MapPage() {
                     </DialogClose>
                 </div>
           </DialogHeader>
-          <div className="flex-grow overflow-hidden h-full w-full">
-            <ScrollArea className="h-full w-full">
-                <div className="flex min-h-full items-center justify-center p-4">
-                {selectedMap && (
-                    <div className="relative transition-transform duration-300" style={{ transform: `scale(${zoom})` }}>
-                        <img
-                            src={formatImageUrl(selectedMap.image)}
-                            alt={selectedMap.name}
-                            className="max-w-none w-auto h-auto rounded-md shadow-lg"
-                        />
-                    </div>
-                )}
+          <ScrollArea className="flex-grow h-full w-full">
+            <div className="flex min-h-full w-max items-center justify-center p-4">
+            {selectedMap && (
+                <div className="relative transition-transform duration-300" style={{ transform: `scale(${zoom})` }}>
+                    <img
+                        src={formatImageUrl(selectedMap.image)}
+                        alt={selectedMap.name}
+                        className="max-w-none w-auto h-auto rounded-md shadow-lg"
+                    />
                 </div>
-            </ScrollArea>
-           </div>
+            )}
+            </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
       
