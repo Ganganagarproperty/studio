@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useRef, type FC, useState, useEffect } from 'react';
@@ -23,7 +24,7 @@ import { NotificationMarquee } from './NotificationMarquee';
 
 interface HomeClientProps {
   initialProperties: Property[];
-  latestNotification: Notification | null;
+  recentNotifications: Notification[];
 }
 
 const HeroSection: FC = () => {
@@ -100,7 +101,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
                   <div className="relative z-10 h-full flex flex-col justify-end items-start text-white p-4 sm:p-6 md:p-8">
-                    <Badge variant="default" className="text-sm sm:text-base font-bold mb-3 shadow-lg accent-glow py-1 px-2 sm:px-3 border-2 border-white/50">
+                    <Badge variant="default" className="text-sm sm:text-base font-bold mb-3 shadow-lg accent-glow py-1 px-2 sm:px-3 border-2 border-white/50 bg-primary hover:bg-primary/90">
                       <Award className="mr-2 h-5 w-5" />
                       {t('hotDeal')}
                     </Badge>
@@ -240,7 +241,7 @@ const ViewAllPropertiesSection: FC = () => {
   );
 };
 
-export function HomeClient({ initialProperties, latestNotification }: HomeClientProps) {
+export function HomeClient({ initialProperties, recentNotifications }: HomeClientProps) {
   const { t } = useTranslation();
 
   const hotDeals = useMemo(() =>
@@ -273,7 +274,7 @@ export function HomeClient({ initialProperties, latestNotification }: HomeClient
   return (
     <div className="flex flex-col">
       {hotDeals.length > 0 ? <HeroCarousel properties={hotDeals} /> : <HeroSection />}
-      {latestNotification && <NotificationMarquee text={latestNotification.description || ''} />}
+      {recentNotifications.length > 0 && <NotificationMarquee notifications={recentNotifications} />}
       <QuickLinksSection />
       <ListingsCarouselSection title={saleTitle} properties={newForSale} sectionClassName="bg-card" />
       <ListingsCarouselSection title={rentTitle} properties={newForRent} sectionClassName="bg-background" />

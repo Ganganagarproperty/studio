@@ -195,22 +195,33 @@ export async function getMyProperties(userId: string): Promise<Property[]> {
 
 // --- NOTIFICATION ACTIONS ---
 
-export async function getLatestNotification(): Promise<Notification | null> {
+export async function getRecentNotifications(): Promise<Notification[]> {
     try {
-        if (!db) return null;
-        const snapshot = await db.collection('notifications').orderBy('createdAt', 'desc').limit(1).get();
-        if (snapshot.empty) return null;
+        if (!db) return [];
+        
+        const today = new Date();
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+        yesterday.setHours(0, 0, 0, 0); // Start of yesterday
 
-        const doc = snapshot.docs[0];
-        const data = doc.data();
-        return {
-            id: doc.id,
-            ...data,
-            createdAt: data.createdAt.toDate().toISOString(),
-        } as Notification;
+        const snapshot = await db.collection('notifications')
+            .where('createdAt', '>=', yesterday)
+            .orderBy('createdAt', 'desc')
+            .get();
+            
+        if (snapshot.empty) return [];
+
+        return snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: doc.id,
+                ...data,
+                createdAt: data.createdAt.toDate().toISOString(),
+            } as Notification;
+        });
     } catch (error) {
-        console.error("Error fetching latest notification:", error);
-        return null;
+        console.error("Error fetching recent notifications:", error);
+        return [];
     }
 }
 
