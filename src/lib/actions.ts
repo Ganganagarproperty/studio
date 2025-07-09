@@ -170,10 +170,10 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
 export async function getMyProperties(userId: string): Promise<Property[]> {
     try {
         if (!db) throw new Error("Firestore not initialized.");
-        const snapshot = await db.collection('properties').where('userId', '==', userId).orderBy('createdAt', 'desc').get();
+        const snapshot = await db.collection('properties').where('userId', '==', userId).get();
         if (snapshot.empty) return [];
 
-        return snapshot.docs.map(doc => {
+        const properties = snapshot.docs.map(doc => {
             const data = doc.data();
             return {
                 id: doc.id,
@@ -181,6 +181,11 @@ export async function getMyProperties(userId: string): Promise<Property[]> {
                 createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
             } as Property;
         });
+
+        // Sort properties by creation date descending after fetching
+        properties.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+        
+        return properties;
     } catch (error) {
         console.error(`Error fetching properties for user ${userId}:`, error);
         return [];
