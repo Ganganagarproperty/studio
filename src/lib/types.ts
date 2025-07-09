@@ -1,3 +1,4 @@
+
 import type { z } from "zod";
 
 export type Property = {
@@ -39,12 +40,18 @@ const uploadFormSchema = z.object({
   length: z.coerce.number().optional(),
   width: z.coerce.number().optional(),
   areaInputMode: z.enum(['sqft', 'dimensions']).default('sqft'),
+  keyFeatures: z.string().min(1, { message: "Please list at least one key feature." }),
   // In the action, we'll receive data URIs (strings), not File objects
   images: z.array(z.string()).min(1).max(3),
   isHotDeal: z.boolean().default(false),
 });
 
 export type UploadFormValues = z.infer<typeof uploadFormSchema>;
+
+// Create a separate type for update, as images are not re-uploaded/required.
+export const updatePropertyFormSchema = uploadFormSchema.omit({ images: true });
+export type UpdatePropertyPayload = z.infer<typeof updatePropertyFormSchema>;
+
 
 export type Notification = {
   id: string;

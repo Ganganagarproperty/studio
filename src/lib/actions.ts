@@ -5,7 +5,7 @@ import { generateImageCaption, type GenerateImageCaptionInput } from '@/ai/flows
 import { adminApp, adminDb, adminStorageBucket } from './firebase-admin';
 import { getAuth } from 'firebase-admin/auth';
 import { Timestamp } from 'firebase-admin/firestore';
-import type { UploadFormValues, Notification, MapData } from './types';
+import type { UploadFormValues, Notification, MapData, UpdatePropertyPayload } from './types';
 
 
 const PREMIUM_USERS = ['+919414876196', '+918290776196'];
@@ -103,7 +103,7 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
   }
 }
 
-export async function updatePropertyAction(propertyId: string, data: UploadFormValues, userId: string) {
+export async function updatePropertyAction(propertyId: string, data: UpdatePropertyPayload, userId: string) {
   if (!adminDb || !adminApp) {
     return { error: 'Server configuration error. Firebase Admin not initialized.' };
   }
@@ -123,15 +123,13 @@ export async function updatePropertyAction(propertyId: string, data: UploadFormV
     
     const featuresArray = data.keyFeatures.split(',').map(f => f.trim());
     
-    // We don't update images. The 'images' field in 'data' is an empty array.
-    // The actual image URLs are in currentData.images. We don't touch them.
-    const { images, keyFeatures, ...propertyData } = data;
+    const { keyFeatures, ...propertyData } = data;
     
     const docDataToUpdate = {
         ...propertyData,
         features: featuresArray,
         // Ensure only premium users can update isHotDeal status
-        isHotDeal: await isPremiumUser(userId) ? data.isHotDeal : currentData.isHotDeal,
+        isHotDeal: await isPremiumUser(userId) ? data.isHotDeal : (currentData.isHotDeal || false),
     };
 
     await propertyRef.update(docDataToUpdate);

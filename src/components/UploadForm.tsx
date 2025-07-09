@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -146,10 +147,10 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   useEffect(() => {
     // For edit mode, set the initial state for the tabs
     if (isEditMode) {
-      if (propertyToEdit.areaInputMode) setAreaInputMode(propertyToEdit.areaInputMode);
-      if (propertyToEdit.priceInputMode) setPriceInputMode(propertyToEdit.priceInputMode);
+      if (propertyToEdit.areaInputMode) setValue('areaInputMode', propertyToEdit.areaInputMode);
+      if (propertyToEdit.priceInputMode) setValue('priceInputMode', propertyToEdit.priceInputMode);
     }
-  }, [isEditMode, propertyToEdit]);
+  }, [isEditMode, propertyToEdit, setValue]);
 
 
   useEffect(() => {
@@ -323,7 +324,7 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
         try {
             if (isEditMode) {
                 const { images, ...updateData } = data; // Exclude form's 'images' field
-                const result = await updatePropertyAction(propertyToEdit.id, { ...updateData, images: [] }, user.uid); // Pass empty array for images type compliance
+                const result = await updatePropertyAction(propertyToEdit.id, updateData, user.uid);
                 if (result.error) {
                     toast({ variant: "destructive", title: "Update Failed", description: result.error });
                 } else {
