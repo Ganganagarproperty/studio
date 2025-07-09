@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useEffect, useTransition } from 'react';
@@ -296,6 +297,7 @@ export default function MapPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMap, setSelectedMap] = useState<MapData | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [imageDimensions, setImageDimensions] = useState<{width: number, height: number} | null>(null);
   
   const [isAddMapOpen, setIsAddMapOpen] = useState(false);
   const [newMapName, setNewMapName] = useState('');
@@ -356,10 +358,12 @@ export default function MapPage() {
   const handleOpenModal = (map: MapData) => {
     setSelectedMap(map);
     setZoom(1); 
+    setImageDimensions(null);
   };
   
   const handleCloseModal = () => {
       setSelectedMap(null);
+      setImageDimensions(null);
   }
 
   const handleAddMapSubmit = async (e: React.FormEvent) => {
@@ -554,17 +558,31 @@ export default function MapPage() {
                     </DialogClose>
                 </div>
           </DialogHeader>
-          <ScrollArea className="flex-grow h-full w-full">
-            <div className="flex min-h-full w-max items-center justify-center p-4">
-            {selectedMap && (
-                <div className="relative transition-transform duration-300" style={{ transform: `scale(${zoom})` }}>
-                    <img
-                        src={formatImageUrl(selectedMap.image)}
-                        alt={selectedMap.name}
-                        className="max-w-none w-auto h-auto rounded-md shadow-lg"
-                    />
+          <ScrollArea className="flex-grow w-full h-full bg-muted/20 rounded-md border">
+            <div className="flex items-center justify-center min-h-full p-4">
+                <div className="relative">
+                    {selectedMap && (
+                        <img
+                            src={formatImageUrl(selectedMap.image)}
+                            alt={selectedMap.name}
+                            className="max-w-none rounded-md shadow-lg transition-all duration-300"
+                            style={{
+                                width: imageDimensions ? imageDimensions.width * zoom : 'auto',
+                                height: imageDimensions ? imageDimensions.height * zoom : 'auto',
+                                visibility: imageDimensions ? 'visible' : 'hidden'
+                            }}
+                            onLoad={(e) => {
+                                const img = e.currentTarget;
+                                setImageDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+                            }}
+                        />
+                    )}
+                    {selectedMap && !imageDimensions && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                        </div>
+                    )}
                 </div>
-            )}
             </div>
           </ScrollArea>
         </DialogContent>
@@ -620,3 +638,4 @@ export default function MapPage() {
     </div>
   );
 }
+
