@@ -100,7 +100,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
                   <div className="relative z-10 h-full flex flex-col justify-end items-start text-white p-4 sm:p-6 md:p-8">
-                    <Badge variant="destructive" className="text-sm sm:text-base font-bold mb-3 shadow-lg accent-glow py-1 px-2 sm:px-3 border-2 border-white/50">
+                    <Badge variant="default" className="text-sm sm:text-base font-bold mb-3 shadow-lg accent-glow py-1 px-2 sm:px-3 border-2 border-white/50">
                       <Award className="mr-2 h-5 w-5" />
                       {t('hotDeal')}
                     </Badge>
