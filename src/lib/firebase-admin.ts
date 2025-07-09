@@ -1,8 +1,9 @@
 
 import { initializeApp, getApps, getApp, type ServiceAccount, cert, type App } from 'firebase-admin/app';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
-import { getStorage } from 'firebase-admin/storage';
-import type { Bucket } from '@google-cloud/storage';
+import { getStorage, type Bucket } from 'firebase-admin/storage';
+
+const ADMIN_APP_NAME = 'firebase-admin';
 
 let adminApp: App | null = null;
 let adminDb: Firestore | null = null;
@@ -20,14 +21,15 @@ try {
       clientEmail,
       privateKey: privateKey.replace(/\\n/g, '\n'),
     };
-
-    if (getApps().length === 0) {
-      adminApp = initializeApp({
-        credential: cert(serviceAccount),
-        storageBucket: storageBucketName,
-      });
+    
+    const existingApp = getApps().find(app => app.name === ADMIN_APP_NAME);
+    if(existingApp) {
+        adminApp = existingApp
     } else {
-      adminApp = getApp();
+        adminApp = initializeApp({
+            credential: cert(serviceAccount),
+            storageBucket: storageBucketName,
+        }, ADMIN_APP_NAME);
     }
     
     adminDb = getFirestore(adminApp);
@@ -42,4 +44,4 @@ try {
     // Keep adminDb and adminStorageBucket as null
 }
 
-export { adminDb, adminStorageBucket };
+export { adminApp, adminDb, adminStorageBucket };

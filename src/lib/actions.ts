@@ -1,7 +1,8 @@
+
 'use server';
 
 import { generateImageCaption, type GenerateImageCaptionInput } from '@/ai/flows/generate-image-caption';
-import { adminDb, adminStorageBucket } from './firebase-admin';
+import { adminApp, adminDb, adminStorageBucket } from './firebase-admin';
 import { getAuth } from 'firebase-admin/auth';
 import { Timestamp } from 'firebase-admin/firestore';
 import type { UploadFormValues, Notification, MapData } from './types';
@@ -12,8 +13,9 @@ const PROPERTY_LIMIT = 3;
 
 
 async function isPremiumUser(userId: string): Promise<boolean> {
+  if (!adminApp) return false;
   try {
-    const userRecord = await getAuth().getUser(userId);
+    const userRecord = await getAuth(adminApp).getUser(userId);
     const userPhone = userRecord.phoneNumber;
     return userPhone ? PREMIUM_USERS.includes(userPhone) : false;
   } catch (error) {
@@ -23,7 +25,7 @@ async function isPremiumUser(userId: string): Promise<boolean> {
 }
 
 export async function checkUserStatus(userId: string) {
-    if (!adminDb) {
+    if (!adminDb || !adminApp) {
         return { error: 'Server configuration error.' };
     }
     try {
@@ -45,7 +47,7 @@ export async function checkUserStatus(userId: string) {
 }
 
 export async function addPropertyAction(data: UploadFormValues, userId: string) {
-  if (!adminDb || !adminStorageBucket) {
+  if (!adminDb || !adminStorageBucket || !adminApp) {
     return { error: 'Server configuration error. Firebase Admin not initialized.' };
   }
 
@@ -102,7 +104,7 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
 }
 
 export async function updatePropertyAction(propertyId: string, data: UploadFormValues, userId: string) {
-  if (!adminDb) {
+  if (!adminDb || !adminApp) {
     return { error: 'Server configuration error. Firebase Admin not initialized.' };
   }
 
@@ -225,7 +227,7 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
 
 
 export async function addNotificationAction(formData: FormData, userId: string) {
-    if (!adminDb || !adminStorageBucket) {
+    if (!adminDb || !adminStorageBucket || !adminApp) {
         return { error: 'Server configuration error.' };
     }
 
@@ -303,7 +305,7 @@ export async function getNotificationsAction() {
 }
 
 export async function addMapAction(formData: FormData, userId: string) {
-    if (!adminDb || !adminStorageBucket) {
+    if (!adminDb || !adminStorageBucket || !adminApp) {
         return { error: 'Server configuration error.' };
     }
 
@@ -369,7 +371,7 @@ export async function getMapsAction() {
 }
 
 export async function deleteNotificationAction(notificationId: string, userId: string) {
-    if (!adminDb || !adminStorageBucket) {
+    if (!adminDb || !adminStorageBucket || !adminApp) {
       return { error: 'Server configuration error.' };
     }
   
@@ -413,7 +415,7 @@ export async function deleteNotificationAction(notificationId: string, userId: s
 }
 
 export async function editNotificationAction(notificationId: string, newContent: string, userId: string) {
-    if (!adminDb) return { error: 'Server configuration error.' };
+    if (!adminDb || !adminApp) return { error: 'Server configuration error.' };
     
     if (!await isPremiumUser(userId)) return { error: 'Permission denied.' };
     
@@ -450,7 +452,7 @@ export async function editNotificationAction(notificationId: string, newContent:
 }
 
 export async function deleteMapAction(mapId: string, userId: string) {
-    if (!adminDb || !adminStorageBucket) {
+    if (!adminDb || !adminStorageBucket || !adminApp) {
         return { error: 'Server configuration error.' };
     }
 
@@ -493,7 +495,7 @@ export async function deleteMapAction(mapId: string, userId: string) {
 }
 
 export async function updateMapAction(formData: FormData, userId: string) {
-    if (!adminDb || !adminStorageBucket) {
+    if (!adminDb || !adminStorageBucket || !adminApp) {
         return { error: 'Server configuration error.' };
     }
 

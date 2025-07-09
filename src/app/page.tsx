@@ -9,8 +9,7 @@ import type { Timestamp } from 'firebase-admin/firestore';
 export const dynamic = 'force-dynamic';
 
 async function getProperties() {
-  // If the admin SDK isn't initialized (e.g., during build), return an empty array.
-  // Dynamic rendering will ensure it's available on user request.
+  // If the admin SDK isn't initialized, return an empty array.
   if (!adminDb) {
     return [];
   }
