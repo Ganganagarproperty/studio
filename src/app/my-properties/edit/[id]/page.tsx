@@ -1,13 +1,14 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
 import { useParams, notFound } from 'next/navigation';
-import { properties as sampleProperties } from '@/lib/data';
 import type { Property } from '@/lib/types';
 import { UploadForm } from '@/components/UploadForm';
 import { useTranslation } from '@/hooks/use-translation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card } from '@/components/ui/card';
+import { getProperty } from '@/lib/actions';
 
 const EditPageSkeleton = () => (
     <div className="container py-12">
@@ -46,24 +47,22 @@ export default function EditPropertyPage() {
             return;
         }
 
-        const fetchProperty = () => {
+        const fetchProperty = async () => {
             setLoading(true);
-            setTimeout(() => {
-                try {
-                    const foundProperty = sampleProperties.find(p => p.id === params.id);
+            try {
+                const foundProperty = await getProperty(params.id);
 
-                    if (foundProperty) {
-                        setProperty(foundProperty as Property);
-                    } else {
-                        notFound();
-                    }
-                } catch (error) {
-                    console.error("Error fetching property from sample data:", error);
+                if (foundProperty) {
+                    setProperty(foundProperty);
+                } else {
                     notFound();
-                } finally {
-                    setLoading(false);
                 }
-            }, 300);
+            } catch (error) {
+                console.error("Error fetching property:", error);
+                notFound();
+            } finally {
+                setLoading(false);
+            }
         };
 
         fetchProperty();
@@ -74,7 +73,6 @@ export default function EditPropertyPage() {
     }
 
     if (!property) {
-        // This case is handled by notFound(), but as a fallback
         return notFound();
     }
 

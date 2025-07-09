@@ -8,7 +8,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Bell, Share2, Edit, Trash2, Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import { Skeleton } from '@/components/ui/skeleton';
-import { deleteNotificationAction, editNotificationAction } from '@/lib/actions';
+import { deleteNotificationAction, editNotificationAction, getNotifications } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
@@ -73,10 +73,15 @@ export default function PropertyNewsPage() {
     useEffect(() => {
         const fetchNotifications = async () => {
             setLoading(true);
-            // We will return an empty array to simulate no notifications
-            // without calling the backend.
-            setNotifications([]);
-            setLoading(false);
+            try {
+                const fetchedNotifications = await getNotifications();
+                setNotifications(fetchedNotifications);
+            } catch (error) {
+                console.error('Failed to fetch notifications:', error);
+                toast({ variant: 'destructive', title: 'Error', description: 'Could not load news feed.'});
+            } finally {
+                setLoading(false);
+            }
         };
 
         fetchNotifications();
@@ -92,7 +97,7 @@ export default function PropertyNewsPage() {
         const shareData = {
             title: 'Ganganagar Property News',
             text: notification.description || 'Check out this update!',
-            url: notification.type !== 'text' && notification.content ? notification.content : window.location.href,
+            url: window.location.href,
         };
 
         try {
@@ -188,19 +193,19 @@ export default function PropertyNewsPage() {
                                 </div>
                             </CardHeader>
                             <CardContent className="space-y-4 pt-0">
-                                {notification.type === 'image' && (
+                                {notification.type === 'image' && notification.content && (
                                     <div className="relative aspect-video w-full">
                                         <Image src={notification.content} alt={notification.description || 'Notification Image'} fill className="object-contain rounded-md border" sizes="(max-width: 768px) 100vw, 650px"/>
                                     </div>
                                 )}
-                                {notification.type === 'video' && (
+                                {notification.type === 'video' && notification.content && (
                                     <video src={notification.content} controls className="w-full rounded-md border" />
                                 )}
-                                {notification.type === 'audio' && (
+                                {notification.type === 'audio' && notification.content && (
                                     <audio src={notification.content} controls className="w-full" />
                                 )}
-                                <p className="text-base leading-relaxed">
-                                    {notification.description || notification.content}
+                                <p className="text-base leading-relaxed whitespace-pre-wrap">
+                                    {notification.type === 'text' ? notification.content : notification.description}
                                 </p>
                             </CardContent>
                         </Card>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useAppStore } from '@/hooks/use-app-store';
@@ -7,9 +8,9 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
 import type { Property } from '@/lib/types';
-import { properties as sampleProperties } from '@/lib/data';
 import { PropertyCardSkeleton } from '@/components/PropertyCardSkeleton';
 import { useTranslation } from '@/hooks/use-translation';
+import { getPropertiesByIds } from '@/lib/actions';
 
 
 export default function FavouritesPage() {
@@ -19,7 +20,7 @@ export default function FavouritesPage() {
   const { t } = useTranslation();
 
   useEffect(() => {
-    const fetchFavouriteProperties = () => {
+    const fetchFavouriteProperties = async () => {
       if (favourites.length === 0) {
         setFavouriteProperties([]);
         setLoading(false);
@@ -27,17 +28,15 @@ export default function FavouritesPage() {
       }
 
       setLoading(true);
-      setTimeout(() => {
-        try {
-            const propertiesFromSample = sampleProperties.filter(p => favourites.includes(p.id));
-            setFavouriteProperties(propertiesFromSample);
-        } catch (error) {
-            console.error("Error fetching favourite properties from sample data:", error);
-            setFavouriteProperties([]);
-        } finally {
-            setLoading(false);
-        }
-      }, 300); // Simulate network delay
+      try {
+        const properties = await getPropertiesByIds(favourites);
+        setFavouriteProperties(properties);
+      } catch (error) {
+        console.error("Error fetching favourite properties:", error);
+        setFavouriteProperties([]);
+      } finally {
+        setLoading(false);
+      }
     };
     
     fetchFavouriteProperties();

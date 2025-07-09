@@ -30,7 +30,7 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAppStore } from '@/hooks/use-app-store';
 import { useToast } from '@/hooks/use-toast';
-import { addMapAction, deleteMapAction, updateMapAction } from '@/lib/actions';
+import { addMapAction, deleteMapAction, updateMapAction, getMaps } from '@/lib/actions';
 import type { MapData } from '@/lib/types';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -313,17 +313,28 @@ export default function MapPage() {
 
 
   useEffect(() => {
-    setLoading(true);
-    const staticMapsFormatted: MapData[] = staticMapsData.map((m, i) => ({
-      id: `static-${i}`,
-      name: m.name,
-      image: m.image,
-    }));
-    
-    staticMapsFormatted.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-    
-    setAllMaps(staticMapsFormatted);
-    setLoading(false);
+    const fetchMaps = async () => {
+        setLoading(true);
+        const staticMapsFormatted: MapData[] = staticMapsData.map((m, i) => ({
+          id: `static-${i}`,
+          name: m.name,
+          image: m.image,
+        }));
+        
+        try {
+            const dynamicMaps = await getMaps();
+            const combinedMaps = [...staticMapsFormatted, ...dynamicMaps];
+            combinedMaps.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+            setAllMaps(combinedMaps);
+        } catch (error) {
+            console.error("Failed to fetch maps, falling back to static data", error);
+            staticMapsFormatted.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+            setAllMaps(staticMapsFormatted);
+        } finally {
+            setLoading(false);
+        }
+    };
+    fetchMaps();
   }, []);
   
   useEffect(() => {
@@ -507,7 +518,7 @@ export default function MapPage() {
                     {map.name}
                   </h3>
                 </CardContent>
-                {isPremium && (
+                {isPremium && !map.id.startsWith('static-') && (
                     <div className="border-t p-1 flex justify-end gap-1">
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setMapToEdit(map)}>
                             <Edit className="h-4 w-4" />
@@ -546,7 +557,6 @@ export default function MapPage() {
                 </div>
           </DialogHeader>
           
-          {/* Fixed scrollable container */}
           <div className="flex-grow bg-muted/20 rounded-md border overflow-auto">
             <div className="p-4 min-h-full min-w-full flex items-center justify-center">
               {selectedMap && (
@@ -629,5 +639,3 @@ export default function MapPage() {
     </div>
   );
 }
-
-    
