@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, type FC, useEffect } from 'react';
@@ -28,6 +29,7 @@ import {
 } from '@/components/ui/sheet';
 import { ScrollArea } from './ui/scroll-area';
 import { useTranslation } from '@/hooks/use-translation';
+import { getProperties } from '@/lib/actions';
 
 interface ListingsClientProps {
   initialProperties: Property[];
@@ -55,6 +57,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
 }) => {
   const searchParams = useSearchParams();
   const { t } = useTranslation();
+  
+  const [properties, setProperties] = useState(initialProperties);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [listingType, setListingType] = useState(
@@ -69,6 +73,17 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   const [isHotDeal, setIsHotDeal] = useState(
     searchParams.get('hotDeal') === 'true'
   );
+  
+  // Periodically refresh properties
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      const updatedProperties = await getProperties();
+      setProperties(updatedProperties);
+    }, 5000); // Refresh every 5 seconds
+
+    return () => clearInterval(interval);
+  }, []);
+
 
   // Sync state with URL search params
   useEffect(() => {
@@ -78,7 +93,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   }, [searchParams]);
 
   const filteredAndSortedProperties = useMemo(() => {
-    let properties = initialProperties.filter((property) => {
+    let filtered = properties.filter((property) => {
       const searchMatch =
         searchQuery.toLowerCase() === '' ||
         property.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -106,14 +121,14 @@ export const ListingsClient: FC<ListingsClientProps> = ({
 
     switch (sortBy) {
       case 'price-asc':
-        properties.sort((a, b) => a.price - b.price);
+        filtered.sort((a, b) => a.price - b.price);
         break;
       case 'price-desc':
-        properties.sort((a, b) => b.price - a.price);
+        filtered.sort((a, b) => b.price - a.price);
         break;
       case 'newest':
       default:
-        properties.sort(
+        filtered.sort(
           (a, b) =>
             new Date(b.createdAt || 0).getTime() -
             new Date(a.createdAt || 0).getTime()
@@ -121,7 +136,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
         break;
     }
 
-    return properties;
+    return filtered;
   }, [
     searchQuery,
     listingType,
@@ -130,7 +145,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     bedrooms,
     sortBy,
     isHotDeal,
-    initialProperties,
+    properties,
   ]);
 
   const resetFilters = () => {
