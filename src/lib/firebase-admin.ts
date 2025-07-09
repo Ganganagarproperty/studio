@@ -1,7 +1,7 @@
 
 import { initializeApp, getApps, cert, type App, type ServiceAccount } from 'firebase-admin/app';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
-import { getStorage, type Bucket } from 'firebase-admin/storage';
+import { getStorage } from 'firebase-admin/storage';
 
 const ADMIN_APP_NAME = 'firebase-admin-ganganagar-property'; // Use a unique name to avoid conflicts
 
@@ -12,9 +12,9 @@ function initializeAdmin(): App | null {
         return existingApp;
     }
 
-    const projectId = process.env.FIREBASE_PROJECT_ID;
-    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-    const privateKey = process.env.FIREBASE_PRIVATE_KEY;
+    const projectId = process.env.GPH_PROJECT_ID;
+    const clientEmail = process.env.GPH_CLIENT_EMAIL;
+    const privateKey = process.env.GPH_PRIVATE_KEY;
     const storageBucketName = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
 
     if (projectId && clientEmail && privateKey && storageBucketName) {
@@ -48,6 +48,6 @@ const adminApp: App | null = initializeAdmin();
 // Export services, which will be null if initialization failed.
 // The rest of the app is designed to handle these null values gracefully.
 const adminDb: Firestore | null = adminApp ? getFirestore(adminApp) : null;
-const adminStorageBucket: Bucket | null = adminApp ? getStorage(adminApp).bucket() : null;
+const adminStorageBucket = adminApp ? getStorage(adminApp).bucket() : null;
 
 export { adminApp, adminDb, adminStorageBucket };
