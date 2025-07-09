@@ -30,6 +30,7 @@ if (!admin.apps.length) {
 
 const db = admin.apps.length ? admin.firestore() : undefined;
 const auth = admin.apps.length ? admin.auth() : undefined;
-const storageBucket = admin.apps.length ? admin.storage().bucket() : undefined;
+// Explicitly get the bucket using the environment variable to ensure the correct one is used.
+const storageBucket = admin.apps.length ? admin.storage().bucket(process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET) : undefined;
 
 export { db, auth, storageBucket };
