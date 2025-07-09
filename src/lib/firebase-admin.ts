@@ -9,6 +9,10 @@ if (!admin.apps.length) {
     if (!process.env.FIREBASE_PROJECT_ID || !process.env.FIREBASE_CLIENT_EMAIL || !privateKey) {
         throw new Error("Missing Firebase Admin SDK credentials in environment variables.");
     }
+    
+    if (!process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET) {
+        throw new Error("Missing Firebase Storage Bucket URL in environment variables.");
+    }
 
     admin.initializeApp({
       credential: admin.credential.cert({
@@ -16,7 +20,7 @@ if (!admin.apps.length) {
         clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
         privateKey,
       }),
-      storageBucket: `ganganagar-homes-hub.firebasestorage.app`,
+      storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
     });
   } catch (error) {
     console.error("Firebase Admin initialization error:", error);
