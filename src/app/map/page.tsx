@@ -544,7 +544,7 @@ export default function MapPage() {
       {/* Map Viewer Modal */}
       <Dialog open={!!selectedMap} onOpenChange={(isOpen) => !isOpen && handleCloseModal()}>
         <DialogContent className="max-w-4xl w-full h-[90vh] flex flex-col p-2 sm:p-4">
-           <DialogHeader className="flex-row items-center justify-between border-b pb-2 px-2 sm:px-4">
+           <DialogHeader className="flex-shrink-0 flex-row items-center justify-between border-b pb-2 px-2 sm:px-4">
               <DialogTitle className="text-lg font-headline truncate">{selectedMap?.name}</DialogTitle>
                <div className="flex items-center gap-2">
                     <Button variant="outline" size="icon" onClick={() => setZoom(z => Math.max(0.5, z - 0.2))}>
@@ -558,32 +558,32 @@ export default function MapPage() {
                     </DialogClose>
                 </div>
           </DialogHeader>
-          <ScrollArea className="flex-grow w-full h-full bg-muted/20 rounded-md border">
-            <div className="flex items-center justify-center min-h-full p-4">
-                <div className="relative">
-                    {selectedMap && (
-                        <img
-                            src={formatImageUrl(selectedMap.image)}
-                            alt={selectedMap.name}
-                            className="max-w-none rounded-md shadow-lg transition-all duration-300"
-                            style={{
-                                width: imageDimensions ? imageDimensions.width * zoom : 'auto',
-                                height: imageDimensions ? imageDimensions.height * zoom : 'auto',
-                                visibility: imageDimensions ? 'visible' : 'hidden'
-                            }}
-                            onLoad={(e) => {
-                                const img = e.currentTarget;
-                                setImageDimensions({ width: img.naturalWidth, height: img.naturalHeight });
-                            }}
-                        />
+          <ScrollArea className="flex-grow bg-muted/20 rounded-md border">
+              <div className="w-fit h-fit p-4 mx-auto">
+                {selectedMap && (
+                  <>
+                    {!imageDimensions && (
+                      <div className="flex h-[calc(90vh-100px)] items-center justify-center">
+                          <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                      </div>
                     )}
-                    {selectedMap && !imageDimensions && (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                        </div>
-                    )}
-                </div>
-            </div>
+                    <img
+                        src={formatImageUrl(selectedMap.image)}
+                        alt={selectedMap.name}
+                        className="max-w-none rounded-md shadow-lg"
+                        style={{
+                            width: imageDimensions ? imageDimensions.width * zoom : 'auto',
+                            height: imageDimensions ? imageDimensions.height * zoom : 'auto',
+                            display: imageDimensions ? 'block' : 'none',
+                        }}
+                        onLoad={(e) => {
+                            const img = e.currentTarget;
+                            setImageDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+                        }}
+                    />
+                  </>
+                )}
+              </div>
           </ScrollArea>
         </DialogContent>
       </Dialog>
@@ -639,3 +639,4 @@ export default function MapPage() {
   );
 }
 
+    
