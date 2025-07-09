@@ -68,3 +68,14 @@ export type MapData = {
   image: string;
   createdAt?: string;
 };
+
+export const GenerateImageCaptionInputSchema = z.object({
+  photoDataUri: z
+    .string()
+    .describe(
+      "A photo of the property, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+  propertyType: z.string().describe('The type of property (e.g., house, apartment, commercial).'),
+  keyFeatures: z.string().describe('A comma-separated list of key features of the property.'),
+});
+export type GenerateImageCaptionInput = z.infer<typeof GenerateImageCaptionInputSchema>;
