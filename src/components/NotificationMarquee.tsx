@@ -8,7 +8,7 @@ export const NotificationMarquee = ({ text }: { text: string }) => {
   if (!text) return null;
 
   return (
-    <div className="bg-primary text-primary-foreground">
+    <div className="bg-success text-success-foreground">
       <Link href="/notifications" className="w-full h-full">
         <div className="relative flex overflow-x-hidden group py-3">
           {/* Using two divs for a seamless loop effect */}

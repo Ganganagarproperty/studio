@@ -29,6 +29,8 @@
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
+    --success: 145 63% 49%;
+    --success-foreground: 60 9.1% 97.8%;
   }
 
   .dark {
@@ -51,6 +53,8 @@
     --border: 12 6.5% 15.1%;
     --input: 12 6.5% 15.1%;
     --ring: 0 72.2% 50.6%;
+    --success: 145 63% 49%;
+    --success-foreground: 60 9.1% 97.8%;
   }
 }
 
