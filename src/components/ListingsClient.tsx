@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useMemo, type FC, useEffect } from 'react';
@@ -30,7 +29,6 @@ import {
 } from '@/components/ui/sheet';
 import { ScrollArea } from './ui/scroll-area';
 import { useTranslation } from '@/hooks/use-translation';
-import { getProperties } from '@/lib/actions';
 
 interface ListingsClientProps {
   initialProperties: Property[];
