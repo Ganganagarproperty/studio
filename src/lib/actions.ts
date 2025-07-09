@@ -53,30 +53,20 @@ export async function getPropertiesByIds(ids: string[]): Promise<Property[]> {
     if (!db || ids.length === 0) return [];
 
     try {
-        // Firestore 'in' queries support up to 30 elements.
-        // We chunk the IDs to handle more than 30 favorites.
-        const chunks: string[][] = [];
-        for (let i = 0; i < ids.length; i += 30) {
-            chunks.push(ids.slice(i, i + 30));
-        }
+        // Fetch each document individually. This is more robust than a single 'in' query.
+        const propertyPromises = ids.map(id => db.collection('properties').doc(id).get());
+        const docSnapshots = await Promise.all(propertyPromises);
 
-        const propertyPromises = chunks.map(async (chunk) => {
-            if (chunk.length === 0) return [];
-            const snapshot = await db.collection('properties').where(db.FieldPath.documentId(), 'in', chunk).get();
-            if (snapshot.empty) return [];
-            
-            return snapshot.docs.map(doc => {
-                const data = doc.data();
+        const properties = docSnapshots
+            .filter(doc => doc.exists) // Filter out any documents that don't exist
+            .map(doc => {
+                const data = doc.data()!;
                 return {
                     id: doc.id,
                     ...data,
                     createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
                 } as Property;
             });
-        });
-
-        const nestedProperties = await Promise.all(propertyPromises);
-        const properties = nestedProperties.flat().filter((p): p is Property => p !== undefined);
 
         return properties;
     } catch (error) {
