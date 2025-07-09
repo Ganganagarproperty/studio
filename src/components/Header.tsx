@@ -54,7 +54,7 @@ export function Header() {
             <div className="p-2 bg-card rounded-lg border border-primary/30 shadow-lg shadow-primary/20 transition-all duration-300 hover:shadow-primary/40 hover:scale-105 hover:border-primary/50">
                 <Logo className="h-9 w-auto" />
             </div>
-            <span className="font-bold font-headline text-xl hidden sm:inline-block">
+            <span className="font-bold font-headline text-xl hidden sm:inline-block text-primary">
               Ganganagar Property
             </span>
           </Link>
