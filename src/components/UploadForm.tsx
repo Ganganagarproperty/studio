@@ -291,7 +291,7 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
                         (value as File[]).forEach((file, index) => {
                             formData.append(`image_${index}`, file);
                         });
-                    } else {
+                    } else if (value !== undefined && value !== null) {
                         // Append other form data as strings
                         formData.append(key, String(value));
                     }

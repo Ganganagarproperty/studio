@@ -16,8 +16,6 @@ export async function getProperties(): Promise<Property[]> {
     if (!db) throw new Error("Firestore not initialized.");
     const snapshot = await db.collection('properties').orderBy('createdAt', 'desc').get();
     
-    // This is the key fix: it tells Next.js to not cache the result of this action
-    // and to revalidate the data on the listings page.
     revalidatePath('/listings', 'page');
 
     if (snapshot.empty) return [];
