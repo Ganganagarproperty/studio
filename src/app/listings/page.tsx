@@ -1,27 +1,22 @@
 
-import { getAdminInstance } from '@/lib/firebase-admin';
+import { db } from '@/lib/firebase-admin';
 import type { Property } from '@/lib/types';
 import { ListingsClient } from '@/components/ListingsClient';
 import type { Timestamp } from 'firebase-admin/firestore';
 
-// This tells Next.js to always render this page dynamically,
-// ensuring it fetches the latest data from the database on every request.
 export const dynamic = 'force-dynamic';
 
 async function getProperties() {
-  const admin = getAdminInstance();
-  // If the admin SDK isn't initialized (e.g., during build), return an empty array.
-  // Dynamic rendering will ensure it's available on user request.
-  if (!admin) {
+  if (!db) {
+    console.warn("Firestore Admin is not initialized. Skipping property fetch.");
     return [];
   }
 
   try {
-    const propertiesSnapshot = await admin.db.collection('properties').orderBy('createdAt', 'desc').get();
+    const propertiesSnapshot = await db.collection('properties').orderBy('createdAt', 'desc').get();
     
     const properties = propertiesSnapshot.docs.map(doc => {
       const data = doc.data();
-      // Convert Firestore Timestamp to a string for the client component
       const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
       return { id: doc.id, ...data, createdAt } as Property;
     });
@@ -29,7 +24,6 @@ async function getProperties() {
     return properties;
   } catch (error) {
     console.error("Error fetching properties from Firestore:", error);
-    // Return an empty array in case of an error to prevent the page from crashing.
     return [];
   }
 }
