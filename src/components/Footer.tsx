@@ -38,7 +38,6 @@ export function Footer() {
           <div className="md:col-span-1">
             <h3 className="font-headline font-bold text-lg mb-4">{t('contactUs')}</h3>
             <ul className="space-y-2 text-muted-foreground">
-                <li>{t('contactEmail')}</li>
                 <li>{t('contactPhone')}</li>
                 <li>{t('contactAddress')}</li>
             </ul>
