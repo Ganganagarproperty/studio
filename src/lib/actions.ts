@@ -2,10 +2,9 @@
 'use server';
 
 import { db, auth, storageBucket } from './firebase-admin';
-import type { Property, Notification, MapData, UploadFormValues, UpdatePropertyPayload, GenerateImageCaptionInput } from './types';
+import type { Property, Notification, MapData, UploadFormValues, UpdatePropertyPayload } from './types';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { GenerateImageCaptionInputSchema } from './types';
 
 const PREMIUM_USERS = ['+919414876196', '+918290776196'];
 const FREE_LISTING_LIMIT = 3;
@@ -136,9 +135,34 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
     }
 }
 
+const updatePropertyFormSchema = z.object({
+  type: z.enum(["sale", "rent"]),
+  propertyType: z.string().min(1),
+  title: z.string().min(5),
+  description: z.string().min(10).max(1000),
+  price: z.coerce.number().min(0),
+  pricePerSqft: z.coerce.number().optional(),
+  priceInputMode: z.enum(['total', 'perSqft']).default('total'),
+  address: z.string().min(5),
+  bedrooms: z.coerce.number().min(0).max(10),
+  bathrooms: z.coerce.number().min(0).max(10),
+  area: z.coerce.number().min(1),
+  length: z.coerce.number().optional(),
+  width: z.coerce.number().optional(),
+  areaInputMode: z.enum(['sqft', 'dimensions']).default('sqft'),
+  keyFeatures: z.string().min(1),
+  isHotDeal: z.boolean().default(false),
+});
+
+
 export async function updatePropertyAction(propertyId: string, data: UpdatePropertyPayload, userId: string) {
     if (!db) return { error: "Server not initialized." };
     try {
+        const validation = updatePropertyFormSchema.safeParse(data);
+        if (!validation.success) {
+            return { error: "Invalid data provided." };
+        }
+
         const docRef = db.collection('properties').doc(propertyId);
         const doc = await docRef.get();
         if (!doc.exists || doc.data()?.userId !== userId) {
@@ -146,8 +170,8 @@ export async function updatePropertyAction(propertyId: string, data: UpdatePrope
         }
         
         const propertyData = {
-            ...data,
-            features: data.keyFeatures.split(',').map(f => f.trim()).filter(Boolean),
+            ...validation.data,
+            features: validation.data.keyFeatures.split(',').map(f => f.trim()).filter(Boolean),
         };
         const { keyFeatures, ...finalPropertyData } = propertyData;
 
@@ -493,18 +517,12 @@ export async function checkUserStatus(userId: string) {
 }
 
 export async function generateCaptionAction(
-  input: GenerateImageCaptionInput
+  input: any
 ): Promise<{ caption?: string; error?: string }> {
   // This is a mock implementation because Genkit isn't set up.
   console.log('AI Caption Generation is in mock mode.');
 
-  const validation = GenerateImageCaptionInputSchema.safeParse(input);
-  if (!validation.success) {
-    return { error: 'Invalid input for mock AI generation.' };
-  }
-
-  // Simple mock response based on input
-  const { propertyType, keyFeatures } = validation.data;
+  const { propertyType, keyFeatures } = input;
   const caption = `This is a fantastic mock description for a ${propertyType} with features like: ${keyFeatures}. A truly great opportunity!`;
 
   return { caption };
