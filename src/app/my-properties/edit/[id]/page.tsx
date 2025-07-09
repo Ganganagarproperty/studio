@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, notFound } from 'next/navigation';
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { properties as sampleProperties } from '@/lib/data';
 import type { Property } from '@/lib/types';
 import { UploadForm } from '@/components/UploadForm';
 import { useTranslation } from '@/hooks/use-translation';
@@ -47,23 +46,24 @@ export default function EditPropertyPage() {
             return;
         }
 
-        const fetchProperty = async () => {
+        const fetchProperty = () => {
             setLoading(true);
-            try {
-                const docRef = doc(db, 'properties', params.id as string);
-                const docSnap = await getDoc(docRef);
+            setTimeout(() => {
+                try {
+                    const foundProperty = sampleProperties.find(p => p.id === params.id);
 
-                if (docSnap.exists()) {
-                    setProperty({ id: docSnap.id, ...docSnap.data() } as Property);
-                } else {
+                    if (foundProperty) {
+                        setProperty(foundProperty as Property);
+                    } else {
+                        notFound();
+                    }
+                } catch (error) {
+                    console.error("Error fetching property from sample data:", error);
                     notFound();
+                } finally {
+                    setLoading(false);
                 }
-            } catch (error) {
-                console.error("Error fetching property:", error);
-                notFound();
-            } finally {
-                setLoading(false);
-            }
+            }, 300);
         };
 
         fetchProperty();

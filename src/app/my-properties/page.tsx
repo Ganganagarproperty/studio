@@ -2,8 +2,7 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { useAppStore } from '@/hooks/use-app-store';
-import { collection, query, where, getDocs, type Timestamp } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { properties as sampleProperties } from '@/lib/data';
 import type { Property } from '@/lib/types';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -61,49 +60,16 @@ export default function MyPropertiesPage() {
             return;
         }
 
-        const fetchProperties = async () => {
+        const fetchProperties = () => {
             setLoading(true);
-            try {
-                const q = query(
-                    collection(db, "properties"),
-                    where("userId", "==", user.uid)
-                );
-                const querySnapshot = await getDocs(q);
-                const userProperties = querySnapshot.docs.map(doc => {
-                    const data = doc.data();
-                    const createdAt = (data.createdAt as Timestamp)?.toDate().toISOString() || new Date(0).toISOString();
-
-                    return { 
-                        id: doc.id,
-                        title: data.title || 'Untitled Property',
-                        type: data.type || 'sale',
-                        propertyType: data.propertyType || 'Unknown',
-                        description: data.description || '',
-                        price: data.price || 0,
-                        pricePerSqft: data.pricePerSqft,
-                        priceInputMode: data.priceInputMode,
-                        address: data.address || '',
-                        bedrooms: data.bedrooms || 0,
-                        bathrooms: data.bathrooms || 0,
-                        area: data.area || 0,
-                        length: data.length,
-                        width: data.width,
-                        areaInputMode: data.areaInputMode,
-                        images: Array.isArray(data.images) && data.images.length > 0 ? data.images : ['https://placehold.co/600x400.png'],
-                        features: data.features || [],
-                        isHotDeal: data.isHotDeal || false,
-                        createdAt 
-                    } as Property;
-                });
-
-                userProperties.sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());
+            setTimeout(() => {
+                // Since there's no userId on sample data, we'll just show some as an example.
+                const userProperties = sampleProperties.slice(0, 5);
+                
+                userProperties.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
                 setProperties(userProperties);
-            } catch (error) {
-                console.error("Error fetching user properties:", error);
-                toast({ variant: "destructive", title: "Failed to fetch properties", description: "Could not load your properties. Please try again later." });
-            } finally {
                 setLoading(false);
-            }
+            }, 300);
         };
 
         fetchProperties();
@@ -113,9 +79,10 @@ export default function MyPropertiesPage() {
         if (!propertyToDelete || !user) return;
 
         startDeletingTransition(async () => {
+            // NOTE: This action will fail without a DB connection, but is left for UI testing.
             const result = await deletePropertyAction(propertyToDelete, user.uid);
             if (result.error) {
-                toast({ variant: "destructive", title: "Deletion Failed", description: result.error });
+                toast({ variant: "destructive", title: "Deletion Failed (Sample Data Mode)", description: "Could not delete property as database is disconnected." });
             } else {
                 toast({ title: "Success", description: result.success });
                 setProperties(prev => prev.filter(p => p.id !== propertyToDelete));

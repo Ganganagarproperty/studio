@@ -7,7 +7,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Bell, Share2, Edit, Trash2, Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getNotificationsAction, deleteNotificationAction, editNotificationAction } from '@/lib/actions';
+import { deleteNotificationAction, editNotificationAction } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
@@ -71,18 +71,9 @@ export default function PropertyNewsPage() {
     useEffect(() => {
         const fetchNotifications = async () => {
             setLoading(true);
-            const result = await getNotificationsAction();
-
-            if (result.error) {
-                console.error("Error fetching notifications:", result.error);
-                toast({
-                    variant: "destructive",
-                    title: "Failed to load notifications",
-                    description: result.error,
-                });
-            } else if (result.notifications) {
-                setNotifications(result.notifications);
-            }
+            // We will return an empty array to simulate no notifications
+            // without calling the backend.
+            setNotifications([]);
             setLoading(false);
         };
 
