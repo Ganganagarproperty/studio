@@ -7,15 +7,12 @@ import { Suspense } from 'react';
 
 export const dynamic = 'force-dynamic';
 
-async function ListingsData() {
+export default async function ListingsPage() {
   const initialProperties: Property[] = await getProperties();
-  return <ListingsClient initialProperties={initialProperties} />;
-}
-
-export default function ListingsPage() {
+  
   return (
     <Suspense fallback={<ListingsLoading />}>
-      <ListingsData />
+      <ListingsClient initialProperties={initialProperties} />
     </Suspense>
   );
 }
