@@ -25,6 +25,8 @@ export type Property = {
   userId?: string;
 };
 
+// This type is now different from the form values, as the form sends raw files
+// while the server action will handle them and create string URLs.
 export type UploadFormValues = {
   type: "sale" | "rent";
   propertyType: string;
@@ -42,7 +44,7 @@ export type UploadFormValues = {
   width?: number;
   areaInputMode: "sqft" | "dimensions";
   keyFeatures: string;
-  images: string[];
+  images: File[];
   isHotDeal: boolean;
 };
 

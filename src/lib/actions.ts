@@ -2,7 +2,7 @@
 'use server';
 
 import { db, auth, storageBucket } from './firebase-admin';
-import type { Property, Notification, MapData, UploadFormValues, UpdatePropertyPayload } from './types';
+import type { Property, Notification, MapData, UpdatePropertyPayload } from './types';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -81,6 +81,9 @@ export async function getPropertiesByIds(ids: string[]): Promise<Property[]> {
     }
 }
 
+const booleanFromString = z.string().transform(val => val === 'true').or(z.boolean());
+
+// Schema for data coming from FormData
 const propertyUploadSchema = z.object({
   type: z.enum(["sale", "rent"]),
   propertyType: z.string().min(1, { message: "Please select a property type." }),
@@ -89,7 +92,7 @@ const propertyUploadSchema = z.object({
   price: z.coerce.number().min(0, { message: "Price must be a positive number." }),
   pricePerSqft: z.coerce.number().optional(),
   priceInputMode: z.enum(["total", "perSqft"]).default('total'),
-  isNegotiable: z.boolean().default(false),
+  isNegotiable: booleanFromString,
   address: z.string().min(5, { message: "Address is required." }),
   bedrooms: z.coerce.number().min(0).max(10),
   bathrooms: z.coerce.number().min(0).max(10),
@@ -98,17 +101,18 @@ const propertyUploadSchema = z.object({
   width: z.coerce.number().optional(),
   areaInputMode: z.enum(["sqft", "dimensions"]).default('sqft'),
   keyFeatures: z.string().min(5, { message: "Please list at least one key feature." }),
-  images: z.array(z.string()).min(1, "Please upload at least one image."),
-  isHotDeal: z.boolean().default(false),
+  isHotDeal: booleanFromString,
 });
 
 
-export async function addPropertyAction(data: UploadFormValues, userId: string) {
+export async function addPropertyAction(formData: FormData, userId: string) {
     if (!db || !storageBucket) return { error: "Server not initialized." };
 
     try {
-        // 1. Validate data with Zod schema
-        const validation = propertyUploadSchema.safeParse(data);
+        // 1. Extract and validate data from FormData
+        const rawData = Object.fromEntries(formData.entries());
+        const validation = propertyUploadSchema.safeParse(rawData);
+
         if (!validation.success) {
              const formattedErrors = validation.error.format();
              console.error("Zod validation failed:", formattedErrors);
@@ -127,17 +131,23 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
             }
         }
         
-        // 3. Upload images to Firebase Storage
+        // 3. Extract images and upload to Firebase Storage
         const imageUrls: string[] = [];
-        for (const [index, dataUri] of data.images.entries()) {
-            const buffer = Buffer.from(dataUri.split(',')[1], 'base64');
-            const mimeType = dataUri.split(';')[0].split(':')[1];
-            const fileExtension = mimeType.split('/')[1];
-            const filePath = `properties/${userId}/${Date.now()}-${index}.${fileExtension}`;
+        const imageFiles = Array.from(formData.entries())
+            .filter(([key]) => key.startsWith('image_'))
+            .map(([, value]) => value as File);
+
+        if (imageFiles.length === 0) {
+            return { error: 'Please upload at least one image.' };
+        }
+
+        for (const [index, fileData] of imageFiles.entries()) {
+            const buffer = Buffer.from(await fileData.arrayBuffer());
+            const filePath = `properties/${userId}/${Date.now()}-${index}-${fileData.name}`;
             
             const file = storageBucket.file(filePath);
             await file.save(buffer, {
-                metadata: { contentType: mimeType },
+                metadata: { contentType: fileData.type },
             });
             const [url] = await file.getSignedUrl({ action: 'read', expires: '03-09-2491' });
             imageUrls.push(url);
@@ -147,7 +157,7 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
         const propertyData = {
             ...validation.data, // use validated data
             images: imageUrls,
-            features: data.keyFeatures.split(',').map(f => f.trim()).filter(Boolean),
+            features: validation.data.keyFeatures.split(',').map(f => f.trim()).filter(Boolean),
             userId,
             createdAt: new Date(),
         };

@@ -92,17 +92,6 @@ const propertyTypes = [
   'PG/Hostel For Boys'
 ];
 
-
-const fileToDataUri = (file: File): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-};
-
-
 export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   const { toast } = useToast();
   const [isGenerating, startGeneratingTransition] = useTransition();
@@ -284,6 +273,7 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
     startSubmittingTransition(async () => {
         try {
             if (isEditMode) {
+                // Edit mode does not handle new image uploads in this implementation
                 const { images, ...updateData } = data; // Exclude form's 'images' field
                 const result = await updatePropertyAction(propertyToEdit.id, updateData, user.uid);
                 if (result.error) {
@@ -293,9 +283,21 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
                     router.push(`/property/${result.propertyId}`);
                 }
             } else {
-                const imageAsDataUris = await Promise.all(data.images!.map(fileToDataUri));
-                const submissionData = { ...data, images: imageAsDataUris };
-                const result = await addPropertyAction(submissionData, user.uid);
+                // Create a FormData object to send files and data
+                const formData = new FormData();
+                Object.entries(data).forEach(([key, value]) => {
+                    if (key === 'images') {
+                        // Append each file to the FormData object
+                        (value as File[]).forEach((file, index) => {
+                            formData.append(`image_${index}`, file);
+                        });
+                    } else {
+                        // Append other form data as strings
+                        formData.append(key, String(value));
+                    }
+                });
+
+                const result = await addPropertyAction(formData, user.uid);
 
                 if (result.error) {
                     toast({ variant: "destructive", title: "Submission Failed", description: result.error });
