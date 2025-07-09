@@ -559,31 +559,31 @@ export default function MapPage() {
                 </div>
           </DialogHeader>
           <ScrollArea className="flex-grow bg-muted/20 rounded-md border">
-              <div className="w-fit h-fit p-4 mx-auto">
-                {selectedMap && (
-                  <>
-                    {!imageDimensions && (
-                      <div className="flex h-[calc(90vh-100px)] items-center justify-center">
-                          <Loader2 className="h-10 w-10 animate-spin text-primary" />
-                      </div>
-                    )}
-                    <img
-                        src={formatImageUrl(selectedMap.image)}
-                        alt={selectedMap.name}
-                        className="max-w-none rounded-md shadow-lg"
-                        style={{
-                            width: imageDimensions ? imageDimensions.width * zoom : 'auto',
-                            height: imageDimensions ? imageDimensions.height * zoom : 'auto',
-                            display: imageDimensions ? 'block' : 'none',
-                        }}
-                        onLoad={(e) => {
-                            const img = e.currentTarget;
-                            setImageDimensions({ width: img.naturalWidth, height: img.naturalHeight });
-                        }}
-                    />
-                  </>
-                )}
-              </div>
+            <div className="flex h-full w-full items-center justify-center p-4">
+              {selectedMap && (
+                <>
+                  {!imageDimensions && (
+                    <div className="flex items-center justify-center">
+                        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                    </div>
+                  )}
+                  <img
+                      src={formatImageUrl(selectedMap.image)}
+                      alt={selectedMap.name}
+                      className="max-w-none rounded-md shadow-lg"
+                      style={{
+                          width: imageDimensions ? imageDimensions.width * zoom : 'auto',
+                          height: imageDimensions ? imageDimensions.height * zoom : 'auto',
+                          visibility: imageDimensions ? 'visible' : 'hidden',
+                      }}
+                      onLoad={(e) => {
+                          const img = e.currentTarget;
+                          setImageDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+                      }}
+                  />
+                </>
+              )}
+            </div>
           </ScrollArea>
         </DialogContent>
       </Dialog>
@@ -638,5 +638,3 @@ export default function MapPage() {
     </div>
   );
 }
-
-    
