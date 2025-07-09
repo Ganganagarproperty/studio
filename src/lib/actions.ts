@@ -50,19 +50,35 @@ export async function getProperty(id: string): Promise<Property | null> {
 
 
 export async function getPropertiesByIds(ids: string[]): Promise<Property[]> {
-    try {
-        if (!db || ids.length === 0) return [];
-        const snapshot = await db.collection('properties').where(db.FieldPath.documentId(), 'in', ids).get();
-        if (snapshot.empty) return [];
+    if (!db || ids.length === 0) return [];
 
-        return snapshot.docs.map(doc => {
-            const data = doc.data();
-            return {
-                id: doc.id,
-                ...data,
-                createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
-            } as Property;
+    try {
+        // Firestore 'in' queries support up to 30 elements.
+        // We chunk the IDs to handle more than 30 favorites.
+        const chunks: string[][] = [];
+        for (let i = 0; i < ids.length; i += 30) {
+            chunks.push(ids.slice(i, i + 30));
+        }
+
+        const propertyPromises = chunks.map(async (chunk) => {
+            if (chunk.length === 0) return [];
+            const snapshot = await db.collection('properties').where(db.FieldPath.documentId(), 'in', chunk).get();
+            if (snapshot.empty) return [];
+            
+            return snapshot.docs.map(doc => {
+                const data = doc.data();
+                return {
+                    id: doc.id,
+                    ...data,
+                    createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
+                } as Property;
+            });
         });
+
+        const nestedProperties = await Promise.all(propertyPromises);
+        const properties = nestedProperties.flat().filter((p): p is Property => p !== undefined);
+
+        return properties;
     } catch (error) {
         console.error("Error fetching properties by IDs:", error);
         return [];
@@ -170,6 +186,7 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
 export async function getMyProperties(userId: string): Promise<Property[]> {
     try {
         if (!db) throw new Error("Firestore not initialized.");
+        // Query without sorting first to avoid composite index requirement
         const snapshot = await db.collection('properties').where('userId', '==', userId).get();
         if (snapshot.empty) return [];
 
@@ -182,7 +199,7 @@ export async function getMyProperties(userId: string): Promise<Property[]> {
             } as Property;
         });
 
-        // Sort properties by creation date descending after fetching
+        // Sort properties by creation date descending in code
         properties.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
         
         return properties;
@@ -200,12 +217,12 @@ export async function getRecentNotifications(): Promise<Notification[]> {
         if (!db) return [];
         
         const today = new Date();
-        const yesterday = new Date(today);
-        yesterday.setDate(yesterday.getDate() - 1);
-        yesterday.setHours(0, 0, 0, 0); // Start of yesterday
+        const twoDaysAgo = new Date(today);
+        twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+        twoDaysAgo.setHours(0, 0, 0, 0);
 
         const snapshot = await db.collection('notifications')
-            .where('createdAt', '>=', yesterday)
+            .where('createdAt', '>=', twoDaysAgo)
             .orderBy('createdAt', 'desc')
             .get();
             
