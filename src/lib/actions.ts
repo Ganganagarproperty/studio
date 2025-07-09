@@ -15,6 +15,11 @@ export async function getProperties(): Promise<Property[]> {
   try {
     if (!db) throw new Error("Firestore not initialized.");
     const snapshot = await db.collection('properties').orderBy('createdAt', 'desc').get();
+    
+    // This is the key fix: it tells Next.js to not cache the result of this action
+    // and to revalidate the data on the listings page.
+    revalidatePath('/listings', 'page');
+
     if (snapshot.empty) return [];
     
     return snapshot.docs.map(doc => {
@@ -76,11 +81,40 @@ export async function getPropertiesByIds(ids: string[]): Promise<Property[]> {
     }
 }
 
+const propertyUploadSchema = z.object({
+  type: z.enum(["sale", "rent"]),
+  propertyType: z.string().min(1, { message: "Please select a property type." }),
+  title: z.string().min(5, { message: "Title must be at least 5 characters." }),
+  description: z.string().min(10, { message: "Description must be at least 10 characters." }).max(1000, "Description is too long."),
+  price: z.coerce.number().min(0, { message: "Price must be a positive number." }),
+  pricePerSqft: z.coerce.number().optional(),
+  priceInputMode: z.enum(["total", "perSqft"]).default('total'),
+  address: z.string().min(5, { message: "Address is required." }),
+  bedrooms: z.coerce.number().min(0).max(10),
+  bathrooms: z.coerce.number().min(0).max(10),
+  area: z.coerce.number().min(1, { message: "Area must be a positive number." }),
+  length: z.coerce.number().optional(),
+  width: z.coerce.number().optional(),
+  areaInputMode: z.enum(["sqft", "dimensions"]).default('sqft'),
+  keyFeatures: z.string().min(5, { message: "Please list at least one key feature." }),
+  images: z.array(z.string()).min(1, "Please upload at least one image."),
+  isHotDeal: z.boolean().default(false),
+});
+
+
 export async function addPropertyAction(data: UploadFormValues, userId: string) {
     if (!db || !storageBucket) return { error: "Server not initialized." };
 
     try {
-        // 1. Check if user is premium or has reached their listing limit
+        // 1. Validate data with Zod schema
+        const validation = propertyUploadSchema.safeParse(data);
+        if (!validation.success) {
+             const formattedErrors = validation.error.format();
+             console.error("Zod validation failed:", formattedErrors);
+             return { error: `Invalid data provided. First error: ${validation.error.issues[0].message}` };
+        }
+        
+        // 2. Check if user is premium or has reached their listing limit
         const userRecord = await auth.getUser(userId);
         const userPhone = userRecord.phoneNumber;
         const isPremium = userPhone ? PREMIUM_USERS.includes(userPhone) : false;
@@ -92,7 +126,7 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
             }
         }
         
-        // 2. Upload images to Firebase Storage
+        // 3. Upload images to Firebase Storage
         const imageUrls: string[] = [];
         for (const [index, dataUri] of data.images.entries()) {
             const buffer = Buffer.from(dataUri.split(',')[1], 'base64');
@@ -104,26 +138,24 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
             await file.save(buffer, {
                 metadata: { contentType: mimeType },
             });
-            // Get public URL
             const [url] = await file.getSignedUrl({ action: 'read', expires: '03-09-2491' });
             imageUrls.push(url);
         }
 
-        // 3. Prepare data for Firestore
+        // 4. Prepare data for Firestore
         const propertyData = {
-            ...data,
+            ...validation.data, // use validated data
             images: imageUrls,
             features: data.keyFeatures.split(',').map(f => f.trim()).filter(Boolean),
             userId,
             createdAt: new Date(),
         };
-        // Omit keyFeatures from the final object saved to DB
         const { keyFeatures, ...finalPropertyData } = propertyData;
 
-        // 4. Save to Firestore
+        // 5. Save to Firestore
         const docRef = await db.collection('properties').add(finalPropertyData);
 
-        // 5. Revalidate paths
+        // 6. Revalidate paths
         revalidatePath('/');
         revalidatePath('/listings');
         revalidatePath('/my-properties');
@@ -134,6 +166,7 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
         return { error: error.message || 'Failed to submit property.' };
     }
 }
+
 
 const updatePropertyFormSchema = z.object({
   type: z.enum(["sale", "rent"]),
