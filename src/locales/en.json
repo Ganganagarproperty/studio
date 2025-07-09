@@ -147,5 +147,10 @@
   "textContent": "News Content",
   "textContentPlaceholder": "Write your news here...",
   "postNotification": "Post News",
-  "posting": "Posting..."
+  "posting": "Posting...",
+  "edit": "Edit",
+  "editProperty": "Edit Property",
+  "editPropertyDesc": "Update the details of your property. Image uploads are disabled during editing.",
+  "saveChanges": "Save Changes",
+  "saving": "Saving..."
 }

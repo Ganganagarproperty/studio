@@ -101,6 +101,50 @@ export async function addPropertyAction(data: UploadFormValues, userId: string) 
   }
 }
 
+export async function updatePropertyAction(propertyId: string, data: UploadFormValues, userId: string) {
+  if (!adminDb) {
+    return { error: 'Server configuration error. Firebase Admin not initialized.' };
+  }
+
+  try {
+    const propertyRef = adminDb.collection('properties').doc(propertyId);
+    const docSnap = await propertyRef.get();
+
+    if (!docSnap.exists) {
+      return { error: 'Property not found.' };
+    }
+
+    const currentData = docSnap.data();
+    if (currentData?.userId !== userId) {
+      return { error: 'Permission denied. You are not the owner of this property.' };
+    }
+    
+    const featuresArray = data.keyFeatures.split(',').map(f => f.trim());
+    
+    // We don't update images. The 'images' field in 'data' is an empty array.
+    // The actual image URLs are in currentData.images. We don't touch them.
+    const { images, keyFeatures, ...propertyData } = data;
+    
+    const docDataToUpdate = {
+        ...propertyData,
+        features: featuresArray,
+        // Ensure only premium users can update isHotDeal status
+        isHotDeal: await isPremiumUser(userId) ? data.isHotDeal : currentData.isHotDeal,
+    };
+
+    await propertyRef.update(docDataToUpdate);
+
+    return { success: 'Property updated successfully!', propertyId: propertyRef.id };
+
+  } catch (error: any) {
+    console.error("Update property error:", error);
+    return {
+        error: `An Unexpected Error Occurred: ${error.message || "Please check the console and try again."}`,
+    };
+  }
+}
+
+
 export async function generateCaptionAction(input: GenerateImageCaptionInput) {
   if (!input.photoDataUri || !input.propertyType || !input.keyFeatures) {
     return {

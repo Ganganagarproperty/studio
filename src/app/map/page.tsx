@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, useEffect, useTransition } from 'react';
@@ -264,7 +263,6 @@ const staticMapsData = [
   { name: 'VISHWANATH COLONY', image: 'ri_199.jpeg' },
   { name: 'VK HOMES', image: '20210913_200917670.jpg' },
 ];
-
 const GITHUB_BASE_URL = 'https://raw.githubusercontent.com/Ganganagarproperty/pdf/main/';
 
 const formatImageUrl = (imageName: string) => {
@@ -558,8 +556,10 @@ export default function MapPage() {
                     </DialogClose>
                 </div>
           </DialogHeader>
-          <ScrollArea className="flex-grow bg-muted/20 rounded-md border">
-            <div className="flex h-full w-full items-center justify-center p-4">
+          
+          {/* Fixed scrollable container */}
+          <div className="flex-grow bg-muted/20 rounded-md border overflow-auto">
+            <div className="p-4 min-h-full min-w-full flex items-center justify-center">
               {selectedMap && (
                 <>
                   {!imageDimensions && (
@@ -570,11 +570,13 @@ export default function MapPage() {
                   <img
                       src={formatImageUrl(selectedMap.image)}
                       alt={selectedMap.name}
-                      className="max-w-none rounded-md shadow-lg"
+                      className="max-w-none rounded-md shadow-lg block"
                       style={{
-                          width: imageDimensions ? imageDimensions.width * zoom : 'auto',
-                          height: imageDimensions ? imageDimensions.height * zoom : 'auto',
+                          width: imageDimensions ? `${imageDimensions.width * zoom}px` : 'auto',
+                          height: imageDimensions ? `${imageDimensions.height * zoom}px` : 'auto',
                           visibility: imageDimensions ? 'visible' : 'hidden',
+                          minWidth: imageDimensions ? `${imageDimensions.width * zoom}px` : 'auto',
+                          minHeight: imageDimensions ? `${imageDimensions.height * zoom}px` : 'auto',
                       }}
                       onLoad={(e) => {
                           const img = e.currentTarget;
@@ -584,7 +586,7 @@ export default function MapPage() {
                 </>
               )}
             </div>
-          </ScrollArea>
+          </div>
         </DialogContent>
       </Dialog>
       

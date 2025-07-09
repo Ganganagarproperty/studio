@@ -9,7 +9,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Trash2, AlertTriangle, PlusCircle } from 'lucide-react';
+import { Trash2, AlertTriangle, PlusCircle, Edit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -174,8 +174,14 @@ export default function MyPropertiesPage() {
                                     <p className="text-lg font-bold text-accent mt-1">₹{property.price.toLocaleString('en-IN')}</p>
                                 </div>
                            </div>
-                           <div className="flex-shrink-0 w-full md:w-auto">
-                                <Button variant="destructive" onClick={() => setPropertyToDelete(property.id)} className="w-full md:w-auto">
+                           <div className="flex-shrink-0 w-full md:w-auto flex items-center gap-2">
+                               <Button asChild variant="secondary">
+                                    <Link href={`/my-properties/edit/${property.id}`}>
+                                        <Edit className="mr-2 h-4 w-4" />
+                                        {t('edit')}
+                                    </Link>
+                                </Button>
+                                <Button variant="destructive" onClick={() => setPropertyToDelete(property.id)}>
                                     <Trash2 className="mr-2 h-4 w-4" />
                                     {t('delete')}
                                 </Button>

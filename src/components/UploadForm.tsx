@@ -19,7 +19,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { useState, useTransition, useEffect } from "react";
-import { generateCaptionAction, addPropertyAction, checkUserStatus } from "@/lib/actions";
+import { generateCaptionAction, addPropertyAction, checkUserStatus, updatePropertyAction } from "@/lib/actions";
 import { Sparkles, Trash2, UploadCloud, AlertCircle, Loader2 } from "lucide-react";
 import { useAppStore } from "@/hooks/use-app-store";
 import { useRouter } from "next/navigation";
@@ -30,11 +30,13 @@ import { useTranslation } from "@/hooks/use-translation";
 import { Skeleton } from "./ui/skeleton";
 import { Card, CardContent } from "./ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
+import type { Property } from "@/lib/types";
 
 const MAX_IMAGES = 3;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
-const uploadFormSchema = z.object({
+// This schema is for form validation, the action will receive a different type.
+const getUploadFormSchema = (isEditMode: boolean) => z.object({
   type: z.enum(["sale", "rent"], {
     required_error: "You need to select a listing type.",
   }),
@@ -52,18 +54,19 @@ const uploadFormSchema = z.object({
   width: z.coerce.number().optional(),
   areaInputMode: z.enum(["sqft", "dimensions"]).default('sqft'),
   keyFeatures: z.string().min(5, { message: "Please list at least one key feature." }),
-  images: z
-    .array(z.instanceof(File))
-    .min(1, "Please upload at least one image.")
-    .max(MAX_IMAGES, `You can upload a maximum of ${MAX_IMAGES} images.`)
-    .refine(
-      (files) => files.every((file) => file.size <= MAX_FILE_SIZE),
-      `Each image size must be less than 10MB.`
-    ),
+  images: isEditMode
+    ? z.array(z.instanceof(File)).optional()
+    : z
+        .array(z.instanceof(File))
+        .min(1, "Please upload at least one image.")
+        .max(MAX_IMAGES, `You can upload a maximum of ${MAX_IMAGES} images.`)
+        .refine(
+          (files) => files.every((file) => file.size <= MAX_FILE_SIZE),
+          `Each image size must be less than 10MB.`
+        ),
   isHotDeal: z.boolean().default(false),
 });
 
-type UploadFormValues = z.infer<typeof uploadFormSchema>;
 
 const propertyTypes = [
   'Apartment', 
@@ -90,7 +93,7 @@ const fileToDataUri = (file: File): Promise<string> => {
 };
 
 
-export function UploadForm() {
+export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   const { toast } = useToast();
   const [isGenerating, startGeneratingTransition] = useTransition();
   const [isSubmitting, startSubmittingTransition] = useTransition();
@@ -102,48 +105,31 @@ export function UploadForm() {
   const [isCheckingStatus, setIsCheckingStatus] = useState(true);
   const [limitReached, setLimitReached] = useState(false);
   const [isPremium, setIsPremium] = useState(false);
-  const [areaInputMode, setAreaInputMode] = useState<'sqft' | 'dimensions'>('sqft');
-  const [priceInputMode, setPriceInputMode] = useState<'total' | 'perSqft'>('total');
 
-
-  useEffect(() => {
-    if (!user) return;
-
-    const checkStatus = async () => {
-      setIsCheckingStatus(true);
-      const result = await checkUserStatus(user.uid);
-      if (result.error) {
-        toast({ variant: 'destructive', title: 'Error', description: result.error });
-      } else {
-        setLimitReached(result.hasReachedLimit ?? false);
-        setIsPremium(result.isPremium ?? false);
-      }
-      setIsCheckingStatus(false);
-    }
-    checkStatus();
-  }, [user, toast]);
-
+  const isEditMode = !!propertyToEdit;
+  const uploadFormSchema = getUploadFormSchema(isEditMode);
+  type UploadFormValues = z.infer<typeof uploadFormSchema>;
 
   const form = useForm<UploadFormValues>({
     resolver: zodResolver(uploadFormSchema),
     defaultValues: {
-      type: "sale",
-      propertyType: "",
-      title: "",
-      description: "",
-      price: 0,
-      pricePerSqft: undefined,
-      priceInputMode: 'total',
-      address: "",
-      bedrooms: 0,
-      bathrooms: 0,
-      area: 0,
-      length: undefined,
-      width: undefined,
-      areaInputMode: 'sqft',
-      keyFeatures: "",
+      type: propertyToEdit?.type || "sale",
+      propertyType: propertyToEdit?.propertyType || "",
+      title: propertyToEdit?.title || "",
+      description: propertyToEdit?.description || "",
+      price: propertyToEdit?.price || 0,
+      pricePerSqft: propertyToEdit?.pricePerSqft || undefined,
+      priceInputMode: propertyToEdit?.priceInputMode || 'total',
+      address: propertyToEdit?.address || "",
+      bedrooms: propertyToEdit?.bedrooms || 0,
+      bathrooms: propertyToEdit?.bathrooms || 0,
+      area: propertyToEdit?.area || 0,
+      length: propertyToEdit?.length || undefined,
+      width: propertyToEdit?.width || undefined,
+      areaInputMode: propertyToEdit?.areaInputMode || 'sqft',
+      keyFeatures: propertyToEdit?.features?.join(', ') || "",
       images: [],
-      isHotDeal: false,
+      isHotDeal: propertyToEdit?.isHotDeal || false,
     },
     mode: "onChange",
   });
@@ -156,6 +142,14 @@ export function UploadForm() {
   const pricePerSqft = watch("pricePerSqft");
   const currentPriceInputMode = watch("priceInputMode");
   const currentAreaInputMode = watch("areaInputMode");
+
+  useEffect(() => {
+    // For edit mode, set the initial state for the tabs
+    if (isEditMode) {
+      if (propertyToEdit.areaInputMode) setAreaInputMode(propertyToEdit.areaInputMode);
+      if (propertyToEdit.priceInputMode) setPriceInputMode(propertyToEdit.priceInputMode);
+    }
+  }, [isEditMode, propertyToEdit]);
 
 
   useEffect(() => {
@@ -179,6 +173,40 @@ export function UploadForm() {
     'PG/Hostel For Girls', 
     'PG/Hostel For Boys'
   ].includes(propertyType);
+
+
+  useEffect(() => {
+    if (!user || isEditMode) {
+        setIsCheckingStatus(false);
+        return;
+    };
+
+    const checkStatus = async () => {
+      setIsCheckingStatus(true);
+      const result = await checkUserStatus(user.uid);
+      if (result.error) {
+        toast({ variant: 'destructive', title: 'Error', description: result.error });
+      } else {
+        setLimitReached(result.hasReachedLimit ?? false);
+        setIsPremium(result.isPremium ?? false);
+      }
+      setIsCheckingStatus(false);
+    }
+    checkStatus();
+  }, [user, toast, isEditMode]);
+
+  useEffect(() => {
+    const checkPremium = async () => {
+        if (user) {
+            const result = await checkUserStatus(user.uid);
+            setIsPremium(result.isPremium ?? false);
+        }
+    }
+    if (isEditMode) {
+        checkPremium();
+    }
+  }, [user, isEditMode]);
+
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>, fieldChange: (files: File[]) => void) => {
     const files = Array.from(e.target.files || []);
@@ -232,18 +260,29 @@ export function UploadForm() {
     const keyFeatures = form.getValues("keyFeatures");
     const imageFile = form.getValues("images")?.[0];
 
-    if (!propertyType || !keyFeatures || !imageFile) {
+    if (!propertyType || !keyFeatures) {
       toast({
         variant: "destructive",
         title: "Missing Information",
-        description: "Please provide a property type, key features, and at least one image to generate a description.",
+        description: "Please provide a property type and key features to generate a description.",
       });
       return;
     }
+    if (!isEditMode && !imageFile) {
+        toast({
+            variant: "destructive",
+            title: "Missing Information",
+            description: "Please provide at least one image to generate a description.",
+        });
+        return;
+    }
+
 
     startGeneratingTransition(async () => {
       try {
-        const photoDataUri = await fileToDataUri(imageFile);
+        const photoDataUri = isEditMode 
+            ? propertyToEdit.images[0] 
+            : await fileToDataUri(imageFile!);
         
         const result = await generateCaptionAction({
             photoDataUri,
@@ -281,40 +320,38 @@ export function UploadForm() {
     }
 
     startSubmittingTransition(async () => {
-      try {
-        const imageAsDataUris = await Promise.all(data.images.map(fileToDataUri));
-        
-        const submissionData = {
-          ...data,
-          images: imageAsDataUris,
-        };
+        try {
+            if (isEditMode) {
+                const { images, ...updateData } = data; // Exclude form's 'images' field
+                const result = await updatePropertyAction(propertyToEdit.id, { ...updateData, images: [] }, user.uid); // Pass empty array for images type compliance
+                if (result.error) {
+                    toast({ variant: "destructive", title: "Update Failed", description: result.error });
+                } else {
+                    toast({ title: "Property Updated!", description: "Your property has been updated successfully." });
+                    router.push(`/property/${result.propertyId}`);
+                }
+            } else {
+                const imageAsDataUris = await Promise.all(data.images!.map(fileToDataUri));
+                const submissionData = { ...data, images: imageAsDataUris };
+                const result = await addPropertyAction(submissionData, user.uid);
 
-        const result = await addPropertyAction(submissionData, user.uid);
-
-        if (result.error) {
+                if (result.error) {
+                    toast({ variant: "destructive", title: "Submission Failed", description: result.error });
+                } else {
+                    toast({ title: "Property Submitted!", description: "Your property has been listed successfully." });
+                    form.reset();
+                    setImagePreviews([]);
+                    router.push(`/property/${result.propertyId}`);
+                }
+            }
+        } catch (error: any) {
+            console.error("Client-side submission error:", error);
             toast({
                 variant: "destructive",
-                title: "Submission Failed",
-                description: result.error,
+                title: "An Unexpected Error Occurred",
+                description: error.message || "Failed to prepare data for submission.",
             });
-        } else {
-            toast({
-                title: "Property Submitted!",
-                description: "Your property has been listed successfully.",
-            });
-            form.reset();
-            setImagePreviews([]);
-            router.push(`/property/${result.propertyId}`);
         }
-
-      } catch (error: any) {
-          console.error("Client-side submission error:", error);
-          toast({
-              variant: "destructive",
-              title: "An Unexpected Error Occurred",
-              description: error.message || "Failed to prepare data for submission.",
-          });
-      }
     });
   }
 
@@ -332,7 +369,7 @@ export function UploadForm() {
       )
   }
 
-  if (limitReached) {
+  if (limitReached && !isEditMode) {
       return (
           <Card>
             <CardContent className="p-10 text-center">
@@ -347,40 +384,43 @@ export function UploadForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        <FormField
-          control={form.control}
-          name="images"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t('propertyImages')}</FormLabel>
-              <FormControl>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {imagePreviews.map((src, index) => (
-                    <div key={index} className="relative group">
-                      <Image src={src} alt={`Preview ${index + 1}`} width={200} height={200} className="rounded-md object-cover aspect-square w-full" />
-                      <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeImage(index, field.onChange)}>
-                        <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Remove image</span>
-                      </Button>
-                    </div>
-                  ))}
-                  {imagePreviews.length < MAX_IMAGES && (
-                    <label className="flex flex-col items-center justify-center w-full h-full aspect-square rounded-md border-2 border-dashed border-muted-foreground/50 cursor-pointer hover:bg-muted/50 transition-colors">
-                      <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center">
-                        <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
-                        <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">{t('clickToUpload')}</span> or drag and drop</p>
-                        <p className="text-xs text-muted-foreground">{t('uploadDesc')}</p>
-                      </div>
-                      <input type="file" className="hidden" multiple accept="image/png, image/jpeg, image/webp" onChange={(e) => handleImageChange(e, field.onChange)} />
-                    </label>
-                  )}
-                </div>
-              </FormControl>
-              <FormDescription>{t('uploadImagesDesc').replace('{maxImages}', MAX_IMAGES.toString())}</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {!isEditMode && (
+             <FormField
+                control={form.control}
+                name="images"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>{t('propertyImages')}</FormLabel>
+                    <FormControl>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {imagePreviews.map((src, index) => (
+                            <div key={index} className="relative group">
+                            <Image src={src} alt={`Preview ${index + 1}`} width={200} height={200} className="rounded-md object-cover aspect-square w-full" />
+                            <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeImage(index, field.onChange)}>
+                                <Trash2 className="h-4 w-4" />
+                                <span className="sr-only">Remove image</span>
+                            </Button>
+                            </div>
+                        ))}
+                        {imagePreviews.length < MAX_IMAGES && (
+                            <label className="flex flex-col items-center justify-center w-full h-full aspect-square rounded-md border-2 border-dashed border-muted-foreground/50 cursor-pointer hover:bg-muted/50 transition-colors">
+                            <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center">
+                                <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
+                                <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">{t('clickToUpload')}</span> or drag and drop</p>
+                                <p className="text-xs text-muted-foreground">{t('uploadDesc')}</p>
+                            </div>
+                            <input type="file" className="hidden" multiple accept="image/png, image/jpeg, image/webp" onChange={(e) => handleImageChange(e, field.onChange as (files: File[]) => void)} />
+                            </label>
+                        )}
+                        </div>
+                    </FormControl>
+                    <FormDescription>{t('uploadImagesDesc').replace('{maxImages}', MAX_IMAGES.toString())}</FormDescription>
+                    <FormMessage />
+                    </FormItem>
+                )}
+                />
+        )}
+       
         
         <div className="grid md:grid-cols-2 gap-8">
             <div className="space-y-8">
@@ -424,10 +464,9 @@ export function UploadForm() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>{t('priceInr')}</FormLabel>
-                        <Tabs defaultValue="total" className="w-full" onValueChange={(value) => {
+                        <Tabs defaultValue={currentPriceInputMode} className="w-full" onValueChange={(value) => {
                           const mode = value as 'total' | 'perSqft';
-                          setPriceInputMode(mode);
-                          form.setValue('priceInputMode', mode);
+                          setValue('priceInputMode', mode);
                         }}>
                           <TabsList className="grid w-full grid-cols-2">
                             <TabsTrigger value="total">{t('totalPrice')}</TabsTrigger>
@@ -536,10 +575,9 @@ export function UploadForm() {
                       render={({ field }) => (
                           <FormItem className={cn(showResidentialFields && "sm:col-span-3")}>
                               <FormLabel>{t('area')}</FormLabel>
-                              <Tabs defaultValue="sqft" className="w-full" onValueChange={(value) => {
+                              <Tabs defaultValue={currentAreaInputMode} className="w-full" onValueChange={(value) => {
                                 const mode = value as 'sqft' | 'dimensions';
-                                setAreaInputMode(mode);
-                                form.setValue('areaInputMode', mode);
+                                setValue('areaInputMode', mode);
                               }}>
                                   <TabsList className="grid w-full grid-cols-2">
                                       <TabsTrigger value="sqft">{t('sqft')}</TabsTrigger>
@@ -663,7 +701,7 @@ export function UploadForm() {
 
         <Button type="submit" size="lg" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {isSubmitting ? t('submitting') : t('submitProperty')}
+          {isSubmitting ? (isEditMode ? t('saving') : t('submitting')) : (isEditMode ? t('saveChanges') : t('submitProperty'))}
         </Button>
       </form>
     </Form>
