@@ -8,11 +8,14 @@ import { Suspense } from 'react';
 export const dynamic = 'force-dynamic';
 
 export default async function ListingsPage() {
-  const initialProperties: Property[] = await getProperties();
+  const properties: Property[] = await getProperties();
+
+  // Ensure properties are unique by ID to prevent rendering bugs
+  const uniqueProperties = Array.from(new Map(properties.map(p => [p.id, p])).values());
   
   return (
     <Suspense fallback={<ListingsLoading />}>
-      <ListingsClient initialProperties={initialProperties} />
+      <ListingsClient initialProperties={uniqueProperties} />
     </Suspense>
   );
 }

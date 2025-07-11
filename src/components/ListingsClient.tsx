@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, type FC, useEffect } from 'react';
+import { useState, useMemo, type FC, useEffect, useTransition } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { PropertyCard } from '@/components/PropertyCard';
 import { Input } from '@/components/ui/input';
@@ -298,8 +298,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
 
       {filteredAndSortedProperties.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-          {filteredAndSortedProperties.map((property) => (
-            <PropertyCard key={property.id} property={property} />
+          {filteredAndSortedProperties.map((property, index) => (
+            <PropertyCard key={`${property.id}-${index}`} property={property} />
           ))}
         </div>
       ) : (
