@@ -108,25 +108,14 @@ export const ListingsClient: FC<ListingsClientProps> = ({
 
     switch (sortBy) {
       case 'price-asc':
-        filtered.sort((a, b) => {
-          if (a.price !== b.price) return a.price - b.price;
-          return a.id.localeCompare(b.id);
-        });
+        filtered.sort((a, b) => a.price - b.price);
         break;
       case 'price-desc':
-        filtered.sort((a, b) => {
-          if (b.price !== a.price) return b.price - a.price;
-          return a.id.localeCompare(b.id);
-        });
+        filtered.sort((a, b) => b.price - a.price);
         break;
       case 'newest':
       default:
-         filtered.sort((a, b) => {
-            const dateA = new Date(a.createdAt || 0).getTime();
-            const dateB = new Date(b.createdAt || 0).getTime();
-            if (dateB !== dateA) return dateB - dateA;
-            return a.id.localeCompare(b.id);
-         });
+         filtered.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
         break;
     }
 
@@ -305,8 +294,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
 
       {filteredAndSortedProperties.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-          {filteredAndSortedProperties.map((property) => (
-            <PropertyCard key={property.id} property={property} />
+          {filteredAndSortedProperties.map((property, index) => (
+            <PropertyCard key={`${property.id}-${index}`} property={property} />
           ))}
         </div>
       ) : (
