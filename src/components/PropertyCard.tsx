@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Heart, BedDouble, Bath, Maximize } from 'lucide-react';
+import { Heart, BedDouble, Bath, Maximize, Share2 } from 'lucide-react';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
 import type { Property } from '@/lib/types';
@@ -10,6 +10,7 @@ import { Badge } from './ui/badge';
 import Link from 'next/link';
 import { useTranslation } from '@/hooks/use-translation';
 import Image from 'next/image';
+import { useToast } from '@/hooks/use-toast';
 
 interface PropertyCardProps {
   property: Property;
@@ -20,6 +21,7 @@ interface PropertyCardProps {
 export function PropertyCard({ property, aspectRatio = 'aspect-video', priority = false }: PropertyCardProps) {
   const { isFavourite, addFavourite, removeFavourite } = useAppStore();
   const { t } = useTranslation();
+  const { toast } = useToast();
   const isFav = isFavourite(property.id);
 
   const toggleFavourite = (e: React.MouseEvent) => {
@@ -39,6 +41,42 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
     e.preventDefault();
     e.stopPropagation();
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+  };
+  
+  const handleShare = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const propertyUrl = `${window.location.origin}/property/${property.id}`;
+    const shareData = {
+        title: property.title,
+        text: `Check out this property: ${property.title}`,
+        url: propertyUrl,
+    };
+
+    try {
+        if (!navigator.share) {
+            throw new Error("Web Share API not supported.");
+        }
+        await navigator.share(shareData);
+    } catch (err: any) {
+        if (err.name === 'AbortError') return;
+
+        try {
+            await navigator.clipboard.writeText(propertyUrl);
+            toast({
+                title: "Link Copied",
+                description: "The property link has been copied to your clipboard.",
+            });
+        } catch (copyError) {
+            console.error('Failed to both share and copy:', err, copyError);
+            toast({
+                variant: 'destructive',
+                title: 'Could not share or copy',
+                description: 'There was an error trying to share this property.',
+            });
+        }
+    }
   };
 
   return (
@@ -116,9 +154,12 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
               </span>
             </div>
           </div>
-           <div className="mt-auto pt-3 sm:pt-4">
+           <div className="mt-auto pt-3 sm:pt-4 flex items-center gap-2">
             <Button onClick={handleInquire} className="w-full font-bold rounded-full bg-primary/90 hover:bg-primary hover:scale-105 transition-transform">
               {t('inquireNow')}
+            </Button>
+            <Button onClick={handleShare} size="icon" variant="outline" className="flex-shrink-0 rounded-full hover:scale-105 transition-transform">
+                <Share2 className="h-5 w-5" />
             </Button>
           </div>
         </div>

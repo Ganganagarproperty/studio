@@ -1,4 +1,3 @@
-
 import type { Metadata } from 'next';
 import './globals.css';
 import { Header } from '@/components/Header';
@@ -42,7 +41,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${playfairDisplay.variable} ${notoSansDevanagari.variable} dark`} suppressHydrationWarning>
-      <head />
+      <head>
+        <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+      </head>
       <body className="font-body antialiased min-h-screen flex flex-col">
         <Providers>
           <Header />
