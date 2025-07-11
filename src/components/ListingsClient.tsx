@@ -34,8 +34,6 @@ interface ListingsClientProps {
   initialProperties: Property[];
 }
 
-const MAX_PRICE = 10000000; // 1 Crore
-
 const propertyTypes = [
   'all',
   'Apartment',
@@ -57,6 +55,11 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   const searchParams = useSearchParams();
   const { t } = useTranslation();
   
+  const maxPrice = useMemo(() => {
+    if (initialProperties.length === 0) return 10000000; // Default if no properties
+    return Math.max(...initialProperties.map(p => p.price));
+  }, [initialProperties]);
+  
   const [searchQuery, setSearchQuery] = useState('');
   const [listingType, setListingType] = useState(
     searchParams.get('type') || 'all'
@@ -64,19 +67,20 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   const [propertyType, setPropertyType] = useState(
     searchParams.get('propertyType') || 'all'
   );
-  const [priceRange, setPriceRange] = useState([0, MAX_PRICE]);
+  const [priceRange, setPriceRange] = useState([0, maxPrice]);
   const [bedrooms, setBedrooms] = useState('any');
   const [sortBy, setSortBy] = useState('newest');
   const [isHotDeal, setIsHotDeal] = useState(
     searchParams.get('hotDeal') === 'true'
   );
   
-  // Sync state with URL search params
+  // Sync state with URL search params and max price changes
   useEffect(() => {
     setListingType(searchParams.get('type') || 'all');
     setPropertyType(searchParams.get('propertyType') || 'all');
     setIsHotDeal(searchParams.get('hotDeal') === 'true');
-  }, [searchParams]);
+    setPriceRange([0, maxPrice]); // Reset price range when maxPrice changes
+  }, [searchParams, maxPrice]);
 
   const filteredAndSortedProperties = useMemo(() => {
     let filtered = initialProperties.filter((property) => {
@@ -138,7 +142,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setSearchQuery('');
     setListingType('all');
     setPropertyType('all');
-    setPriceRange([0, MAX_PRICE]);
+    setPriceRange([0, maxPrice]);
     setBedrooms('any');
     setSortBy('newest');
     setIsHotDeal(false);
@@ -213,13 +217,13 @@ export const ListingsClient: FC<ListingsClientProps> = ({
           <span className="font-semibold text-primary text-sm">
             ₹{priceRange[0].toLocaleString('en-IN')} - ₹
             {priceRange[1].toLocaleString('en-IN')}
-            {priceRange[1] === MAX_PRICE ? '+' : ''}
+            {priceRange[1] === maxPrice ? '+' : ''}
           </span>
         </div>
         <Slider
           value={priceRange}
           onValueChange={setPriceRange}
-          max={MAX_PRICE}
+          max={maxPrice}
           step={100000}
           className="w-full"
         />
