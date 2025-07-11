@@ -14,7 +14,9 @@ const FREE_LISTING_LIMIT = 3;
 export async function getProperties(): Promise<Property[]> {
   try {
     if (!db) throw new Error("Firestore not initialized.");
-    const snapshot = await db.collection('properties').orderBy('createdAt', 'desc').get();
+    
+    // Fetch all properties without ordering at the DB level to ensure all documents are retrieved.
+    const snapshot = await db.collection('properties').get();
     
     if (snapshot.empty) return [];
     
@@ -23,35 +25,26 @@ export async function getProperties(): Promise<Property[]> {
         return {
             id: doc.id,
             ...data,
+            // Provide a default for createdAt if it's missing to prevent sorting errors.
             createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date(0).toISOString(),
         } as Property;
+    });
+
+    // Perform a stable sort on the server before returning.
+    properties.sort((a, b) => {
+        const dateA = new Date(a.createdAt!).getTime();
+        const dateB = new Date(b.createdAt!).getTime();
+        if (dateB !== dateA) {
+            return dateB - dateA;
+        }
+        // If timestamps are the same, sort by ID to ensure a stable order.
+        return a.id.localeCompare(b.id);
     });
 
     return properties;
   } catch (error) {
     console.error("Error fetching properties from Firestore:", error);
-    // If the query with orderBy fails (e.g., due to missing composite index), fallback to fetching without ordering.
-    // This is a temporary safeguard. The ideal solution is to ensure the Firestore index exists.
-    try {
-        console.log("Falling back to fetching properties without ordering.");
-        const snapshot = await db.collection('properties').get();
-        if (snapshot.empty) return [];
-        
-        const properties = snapshot.docs.map(doc => {
-            const data = doc.data();
-            return {
-                id: doc.id,
-                ...data,
-                createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date(0).toISOString(),
-            } as Property;
-        });
-
-        properties.sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());
-        return properties;
-    } catch (fallbackError) {
-        console.error("Error in fallback property fetch:", fallbackError);
-        return [];
-    }
+    return [];
   }
 }
 

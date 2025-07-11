@@ -298,8 +298,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
 
       {filteredAndSortedProperties.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-          {filteredAndSortedProperties.map((property, index) => (
-            <PropertyCard key={`${property.id}-${index}`} property={property} />
+          {filteredAndSortedProperties.map((property) => (
+            <PropertyCard key={property.id} property={property} />
           ))}
         </div>
       ) : (
