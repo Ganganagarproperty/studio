@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   description: 'Find your dream property in Ganganagar.',
   icons: {
     icon: '/logo.svg',
+    shortcut: '/logo.svg',
+    apple: '/logo.svg',
   },
 };
 
