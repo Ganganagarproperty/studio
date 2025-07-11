@@ -36,6 +36,12 @@ const nextConfig = {
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: '6000-firebase-studio-1751395294174.cluster-w5vd22whf5gmav2vgkomwtc4go.cloudworkstations.dev',
+        port: '',
+        pathname: '/**',
+      }
     ],
   },
   async headers() {
