@@ -16,11 +16,9 @@ export async function getProperties(): Promise<Property[]> {
     if (!db) throw new Error("Firestore not initialized.");
     const snapshot = await db.collection('properties').orderBy('createdAt', 'desc').get();
     
-    revalidatePath('/listings', 'page');
-
     if (snapshot.empty) return [];
     
-    return snapshot.docs.map(doc => {
+    const properties = snapshot.docs.map(doc => {
         const data = doc.data();
         return {
             id: doc.id,
@@ -28,6 +26,11 @@ export async function getProperties(): Promise<Property[]> {
             createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
         } as Property;
     });
+
+    // Ensure consistent sorting, which is crucial for React keys and hydration.
+    properties.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+
+    return properties;
   } catch (error) {
     console.error("Error fetching properties from Firestore:", error);
     return [];
@@ -79,7 +82,11 @@ export async function getPropertiesByIds(ids: string[]): Promise<Property[]> {
     }
 }
 
-const booleanFromString = z.string().transform(val => val === 'true').or(z.boolean());
+const booleanFromString = z.preprocess((val) => {
+    if (typeof val === 'string') return val === 'true';
+    return val;
+}, z.boolean());
+
 
 // Schema for data coming from FormData
 const propertyUploadSchema = z.object({
@@ -88,15 +95,15 @@ const propertyUploadSchema = z.object({
   title: z.string().min(5, { message: "Title must be at least 5 characters." }),
   description: z.string().min(10, { message: "Description must be at least 10 characters." }).max(1000, "Description is too long."),
   price: z.coerce.number().min(0, { message: "Price must be a positive number." }),
-  pricePerSqft: z.coerce.number().optional(),
+  pricePerSqft: z.coerce.number().optional().nullable(),
   priceInputMode: z.enum(["total", "perSqft"]).default('total'),
   isNegotiable: booleanFromString,
   address: z.string().min(5, { message: "Address is required." }),
   bedrooms: z.coerce.number().min(0).max(10),
   bathrooms: z.coerce.number().min(0).max(10),
   area: z.coerce.number().min(1, { message: "Area must be a positive number." }),
-  length: z.coerce.number().optional(),
-  width: z.coerce.number().optional(),
+  length: z.coerce.number().optional().nullable(),
+  width: z.coerce.number().optional().nullable(),
   areaInputMode: z.enum(["sqft", "dimensions"]).default('sqft'),
   keyFeatures: z.string().min(5, { message: "Please list at least one key feature." }),
   isHotDeal: booleanFromString,
