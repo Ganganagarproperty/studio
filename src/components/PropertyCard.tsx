@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Heart, BedDouble, Bath, Maximize } from 'lucide-react';
+import { Heart, BedDouble, Bath, Maximize, Share2 } from 'lucide-react';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
 import type { Property } from '@/lib/types';
@@ -10,6 +10,7 @@ import { Badge } from './ui/badge';
 import Link from 'next/link';
 import { useTranslation } from '@/hooks/use-translation';
 import Image from 'next/image';
+import { useToast } from '@/hooks/use-toast';
 
 interface PropertyCardProps {
   property: Property;
@@ -19,6 +20,7 @@ interface PropertyCardProps {
 export function PropertyCard({ property, aspectRatio = 'aspect-video' }: PropertyCardProps) {
   const { isFavourite, addFavourite, removeFavourite } = useAppStore();
   const { t } = useTranslation();
+  const { toast } = useToast();
   const isFav = isFavourite(property.id);
 
   const toggleFavourite = (e: React.MouseEvent) => {
@@ -40,6 +42,43 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video' }: Propert
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
+  const handleShare = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const shareData = {
+        title: "Ganganagar Property",
+        text: `Check out this property: ${property.title}`,
+        url: window.location.origin + `/property/${property.id}`,
+    };
+
+    try {
+        if (navigator.share) {
+            await navigator.share(shareData);
+        } else {
+            throw new Error("Web Share API not supported.");
+        }
+    } catch (err: any) {
+        if (err.name === 'AbortError') return;
+
+        try {
+            await navigator.clipboard.writeText(shareData.url);
+            toast({
+                title: "Link Copied",
+                description: "The property link has been copied to your clipboard.",
+            });
+        } catch (copyError) {
+            console.error('Failed to both share and copy:', err, copyError);
+            toast({
+                variant: 'destructive',
+                title: 'Could not share or copy',
+                description: 'There was an error trying to share this property.',
+            });
+        }
+    }
+  };
+
+
   return (
     <Link href={`/property/${property.id}`} className="block h-full">
       <div className="group relative flex flex-col h-full w-full overflow-hidden rounded-lg bg-card shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-accent/20 hover:shadow-2xl">
@@ -58,6 +97,9 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video' }: Propert
               <div className="flex flex-wrap gap-2">
                 {property.isHotDeal && (
                     <Badge className="bg-primary border-primary text-primary-foreground shadow-lg">{t('hotDeal')}</Badge>
+                )}
+                {property.propertyType && (
+                    <Badge variant="secondary" className="shadow-lg">{property.propertyType}</Badge>
                 )}
               </div>
               <Button
@@ -90,14 +132,18 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video' }: Propert
               }
           </div>
           <div className="flex justify-around text-sm text-muted-foreground border-t pt-3 sm:pt-4">
-            <div className="flex flex-col items-center gap-1">
-              <BedDouble className="h-5 w-5 text-accent" />
-              <span className="text-xs text-foreground">{property.bedrooms} {t('beds')}</span>
-            </div>
-            <div className="flex flex-col items-center gap-1">
-              <Bath className="h-5 w-5 text-accent" />
-              <span className="text-xs text-foreground">{property.bathrooms} {t('baths')}</span>
-            </div>
+             {property.bedrooms > 0 && (
+                <div className="flex flex-col items-center gap-1">
+                <BedDouble className="h-5 w-5 text-accent" />
+                <span className="text-xs text-foreground">{property.bedrooms} {t('beds')}</span>
+                </div>
+            )}
+            {property.bathrooms > 0 && (
+                <div className="flex flex-col items-center gap-1">
+                <Bath className="h-5 w-5 text-accent" />
+                <span className="text-xs text-foreground">{property.bathrooms} {t('baths')}</span>
+                </div>
+            )}
             <div className="flex flex-col items-center gap-1">
               <Maximize className="h-5 w-5 text-accent" />
               <span className="text-xs text-foreground">
@@ -108,9 +154,12 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video' }: Propert
               </span>
             </div>
           </div>
-           <div className="mt-auto pt-3 sm:pt-4 flex">
+           <div className="mt-auto pt-3 sm:pt-4 flex gap-2">
             <Button onClick={handleInquire} className="w-full font-bold rounded-full bg-primary/90 hover:bg-primary hover:scale-105 transition-transform">
               {t('inquireNow')}
+            </Button>
+             <Button onClick={handleShare} variant="outline" size="icon" className="rounded-full flex-shrink-0">
+                <Share2 className="h-5 w-5" />
             </Button>
           </div>
         </div>
