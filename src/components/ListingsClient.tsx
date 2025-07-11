@@ -108,16 +108,25 @@ export const ListingsClient: FC<ListingsClientProps> = ({
 
     switch (sortBy) {
       case 'price-asc':
-        filtered.sort((a, b) => a.price - b.price);
+        filtered.sort((a, b) => {
+          if (a.price !== b.price) return a.price - b.price;
+          return a.id.localeCompare(b.id);
+        });
         break;
       case 'price-desc':
-        filtered.sort((a, b) => b.price - a.price);
+        filtered.sort((a, b) => {
+          if (b.price !== a.price) return b.price - a.price;
+          return a.id.localeCompare(b.id);
+        });
         break;
       case 'newest':
       default:
-         filtered.sort((a, b) => 
-            new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
-        );
+         filtered.sort((a, b) => {
+            const dateA = new Date(a.createdAt || 0).getTime();
+            const dateB = new Date(b.createdAt || 0).getTime();
+            if (dateB !== dateA) return dateB - dateA;
+            return a.id.localeCompare(b.id);
+         });
         break;
     }
 
