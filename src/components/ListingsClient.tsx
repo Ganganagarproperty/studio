@@ -150,13 +150,13 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   };
 
   const handleMinPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.valueAsNumber;
-    setPriceRange(prev => [isNaN(value) ? 0 : value, prev[1]]);
+    const value = e.target.value;
+    setPriceRange(prev => [value === '' ? 0 : Number(value), prev[1]]);
   };
   
   const handleMaxPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.valueAsNumber;
-    setPriceRange(prev => [prev[0], isNaN(value) ? MAX_PRICE : value]);
+    const value = e.target.value;
+    setPriceRange(prev => [prev[0], value === '' ? MAX_PRICE : Number(value)]);
   };
 
   const Filters = () => (
@@ -230,8 +230,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
             <Input 
               id="min-price"
               type="number"
-              placeholder="e.g., 500000"
-              value={priceRange[0] === 0 ? '' : priceRange[0]}
+              placeholder="e.g., 0"
+              value={priceRange[0] === 0 && !document.activeElement?.id.includes('min-price') ? '' : priceRange[0]}
               onChange={handleMinPriceChange}
             />
           </div>
