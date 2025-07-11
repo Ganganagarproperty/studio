@@ -49,7 +49,7 @@ const propertyTypes = [
   'PG/Hostel For Boys',
 ];
 
-const MAX_PRICE = 500000000; // 50 Crore
+const MAX_PRICE = 100000000; // 10 Crore
 
 export const ListingsClient: FC<ListingsClientProps> = ({
   initialProperties,
