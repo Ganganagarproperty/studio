@@ -62,22 +62,24 @@ export async function getPropertiesByIds(ids: string[]): Promise<Property[]> {
     if (!db || ids.length === 0) return [];
 
     try {
-        // Fetch each document individually. This is more robust than a single 'in' query.
         const propertyPromises = ids.map(id => db.collection('properties').doc(id).get());
         const docSnapshots = await Promise.all(propertyPromises);
 
-        const properties = docSnapshots
-            .filter(doc => doc.exists) // Filter out any documents that don't exist
-            .map(doc => {
+        const propertiesMap = new Map<string, Property>();
+        docSnapshots.forEach(doc => {
+            if (doc.exists) {
                 const data = doc.data()!;
-                return {
+                propertiesMap.set(doc.id, {
                     id: doc.id,
                     ...data,
                     createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
-                } as Property;
-            });
+                } as Property);
+            }
+        });
+        
+        // Return properties in the same order as the original `ids` array
+        return ids.map(id => propertiesMap.get(id)).filter(Boolean) as Property[];
 
-        return properties;
     } catch (error) {
         console.error("Error fetching properties by IDs:", error);
         return [];
