@@ -12,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import { Search, ListRestart, Filter } from 'lucide-react';
 import type { Property } from '@/lib/types';
@@ -65,7 +64,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     searchParams.get('propertyType') || 'all'
   );
   
-  const [priceRange, setPriceRange] = useState([0, MAX_PRICE]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, MAX_PRICE]);
   const [bedrooms, setBedrooms] = useState('any');
   const [sortBy, setSortBy] = useState('newest');
   const [isHotDeal, setIsHotDeal] = useState(
@@ -90,8 +89,11 @@ export const ListingsClient: FC<ListingsClientProps> = ({
         listingType === 'all' || property.type === listingType;
       const propertyTypeMatch =
         propertyType === 'all' || property.propertyType === propertyType;
-      const priceMatch =
-        property.price >= priceRange[0] && property.price <= priceRange[1];
+      
+      const minPrice = priceRange[0] || 0;
+      const maxPrice = priceRange[1] || MAX_PRICE;
+      const priceMatch = property.price >= minPrice && property.price <= maxPrice;
+
       const bedroomsMatch =
         bedrooms === 'any' || property.bedrooms >= parseInt(bedrooms, 10);
       const hotDealMatch = !isHotDeal || property.isHotDeal;
@@ -145,6 +147,16 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setBedrooms('any');
     setSortBy('newest');
     setIsHotDeal(false);
+  };
+
+  const handleMinPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.valueAsNumber;
+    setPriceRange(prev => [isNaN(value) ? 0 : value, prev[1]]);
+  };
+  
+  const handleMaxPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.valueAsNumber;
+    setPriceRange(prev => [prev[0], isNaN(value) ? MAX_PRICE : value]);
   };
 
   const Filters = () => (
@@ -211,21 +223,29 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       </div>
 
       <div className="grid gap-4">
-        <div className="flex justify-between items-center">
-          <Label>{t('priceRange')}</Label>
-          <span className="font-semibold text-primary text-sm">
-            ₹{priceRange[0].toLocaleString('en-IN')} - ₹
-            {priceRange[1].toLocaleString('en-IN')}
-            {priceRange[1] === MAX_PRICE ? '+' : ''}
-          </span>
+        <Label>{t('priceRange')}</Label>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-2">
+            <Label htmlFor="min-price" className="text-sm text-muted-foreground">Min Price</Label>
+            <Input 
+              id="min-price"
+              type="number"
+              placeholder="e.g., 500000"
+              value={priceRange[0] === 0 ? '' : priceRange[0]}
+              onChange={handleMinPriceChange}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="max-price" className="text-sm text-muted-foreground">Max Price</Label>
+            <Input 
+              id="max-price"
+              type="number"
+              placeholder="e.g., 8000000"
+              value={priceRange[1] === MAX_PRICE ? '' : priceRange[1]}
+              onChange={handleMaxPriceChange}
+            />
+          </div>
         </div>
-        <Slider
-          value={priceRange}
-          onValueChange={setPriceRange}
-          max={MAX_PRICE}
-          step={100000}
-          className="w-full"
-        />
       </div>
 
       <div className="flex items-center space-x-3 pt-2">
