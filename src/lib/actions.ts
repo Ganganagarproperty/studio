@@ -14,7 +14,7 @@ const FREE_LISTING_LIMIT = 3;
 export async function getProperties(): Promise<Property[]> {
   try {
     if (!db) throw new Error("Firestore not initialized.");
-    const snapshot = await db.collection('properties').get();
+    const snapshot = await db.collection('properties').orderBy('createdAt', 'desc').get();
     
     if (snapshot.empty) return [];
     
@@ -23,18 +23,35 @@ export async function getProperties(): Promise<Property[]> {
         return {
             id: doc.id,
             ...data,
-            // Provide a default createdAt if it's missing, for sorting purposes.
             createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date(0).toISOString(),
         } as Property;
     });
 
-    // Perform the sorting in the function after all data is fetched.
-    properties.sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());
-
     return properties;
   } catch (error) {
     console.error("Error fetching properties from Firestore:", error);
-    return [];
+    // If the query with orderBy fails (e.g., due to missing composite index), fallback to fetching without ordering.
+    // This is a temporary safeguard. The ideal solution is to ensure the Firestore index exists.
+    try {
+        console.log("Falling back to fetching properties without ordering.");
+        const snapshot = await db.collection('properties').get();
+        if (snapshot.empty) return [];
+        
+        const properties = snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: doc.id,
+                ...data,
+                createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date(0).toISOString(),
+            } as Property;
+        });
+
+        properties.sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());
+        return properties;
+    } catch (fallbackError) {
+        console.error("Error in fallback property fetch:", fallbackError);
+        return [];
+    }
   }
 }
 
