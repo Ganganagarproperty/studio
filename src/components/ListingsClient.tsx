@@ -49,17 +49,13 @@ const propertyTypes = [
   'PG/Hostel For Boys',
 ];
 
+const MAX_PRICE = 500000000; // 50 Crore
+
 export const ListingsClient: FC<ListingsClientProps> = ({
   initialProperties,
 }) => {
   const searchParams = useSearchParams();
   const { t } = useTranslation();
-  
-  const maxPrice = useMemo(() => {
-    if (initialProperties.length === 0) return 10000000;
-    const prices = initialProperties.map(p => p.price);
-    return Math.max(...prices, 10000000);
-  }, [initialProperties]);
   
   const [searchQuery, setSearchQuery] = useState('');
   const [listingType, setListingType] = useState(
@@ -69,11 +65,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     searchParams.get('propertyType') || 'all'
   );
   
-  // This state holds the final value for filtering
-  const [priceRange, setPriceRange] = useState([0, maxPrice]);
-  // This state holds the temporary value while sliding for a smooth UI
-  const [sliderValue, setSliderValue] = useState([0, maxPrice]);
-
+  const [priceRange, setPriceRange] = useState([0, MAX_PRICE]);
   const [bedrooms, setBedrooms] = useState('any');
   const [sortBy, setSortBy] = useState('newest');
   const [isHotDeal, setIsHotDeal] = useState(
@@ -84,9 +76,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setListingType(searchParams.get('type') || 'all');
     setPropertyType(searchParams.get('propertyType') || 'all');
     setIsHotDeal(searchParams.get('hotDeal') === 'true');
-    setPriceRange([0, maxPrice]);
-    setSliderValue([0, maxPrice]);
-  }, [searchParams, maxPrice]);
+    setPriceRange([0, MAX_PRICE]);
+  }, [searchParams]);
 
   const filteredAndSortedProperties = useMemo(() => {
     let filtered = initialProperties.filter((property) => {
@@ -137,7 +128,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     searchQuery,
     listingType,
     propertyType,
-    priceRange, // Only re-filters when the final priceRange is set
+    priceRange,
     bedrooms,
     sortBy,
     isHotDeal,
@@ -148,8 +139,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setSearchQuery('');
     setListingType('all');
     setPropertyType('all');
-    setPriceRange([0, maxPrice]);
-    setSliderValue([0, maxPrice]);
+    setPriceRange([0, MAX_PRICE]);
     setBedrooms('any');
     setSortBy('newest');
     setIsHotDeal(false);
@@ -222,16 +212,15 @@ export const ListingsClient: FC<ListingsClientProps> = ({
         <div className="flex justify-between items-center">
           <Label>{t('priceRange')}</Label>
           <span className="font-semibold text-primary text-sm">
-            ₹{sliderValue[0].toLocaleString('en-IN')} - ₹
-            {sliderValue[1].toLocaleString('en-IN')}
-            {sliderValue[1] === maxPrice ? '+' : ''}
+            ₹{priceRange[0].toLocaleString('en-IN')} - ₹
+            {priceRange[1].toLocaleString('en-IN')}
+            {priceRange[1] === MAX_PRICE ? '+' : ''}
           </span>
         </div>
         <Slider
-          value={sliderValue}
-          onValueChange={setSliderValue} // Updates UI smoothly
-          onValueCommit={setPriceRange} // Updates filter on commit
-          max={maxPrice}
+          value={priceRange}
+          onValueChange={setPriceRange}
+          max={MAX_PRICE}
           step={100000}
           className="w-full"
         />
