@@ -10,9 +10,12 @@ export const dynamic = 'force-dynamic';
 export default async function ListingsPage() {
   const properties: Property[] = await getProperties();
   
+  // Ensure uniqueness to prevent React keying issues
+  const uniqueProperties = Array.from(new Map(properties.map(p => [p.id, p])).values());
+
   return (
     <Suspense fallback={<ListingsLoading />}>
-      <ListingsClient initialProperties={properties} />
+      <ListingsClient initialProperties={uniqueProperties} />
     </Suspense>
   );
 }
