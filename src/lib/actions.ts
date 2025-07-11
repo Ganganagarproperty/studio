@@ -14,7 +14,6 @@ const FREE_LISTING_LIMIT = 3;
 export async function getProperties(): Promise<Property[]> {
   try {
     if (!db) throw new Error("Firestore not initialized.");
-    // Fetch all documents from the collection without ordering at the query level.
     const snapshot = await db.collection('properties').get();
     
     if (snapshot.empty) return [];
