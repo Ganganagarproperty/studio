@@ -119,6 +119,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
             const dateA = new Date(a.createdAt || 0).getTime();
             const dateB = new Date(b.createdAt || 0).getTime();
             if (dateB !== dateA) return dateB - dateA;
+            // Stable sort using ID as a tie-breaker
             return a.id.localeCompare(b.id);
         });
         break;
@@ -299,8 +300,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
 
       {filteredAndSortedProperties.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-          {filteredAndSortedProperties.map((property, index) => (
-            <PropertyCard key={`${property.id}-${index}-${property.images[0]}`} property={property} />
+          {filteredAndSortedProperties.map((property) => (
+            <PropertyCard key={property.id} property={property} />
           ))}
         </div>
       ) : (
