@@ -14,7 +14,8 @@ const FREE_LISTING_LIMIT = 3;
 export async function getProperties(): Promise<Property[]> {
   try {
     if (!db) throw new Error("Firestore not initialized.");
-    const snapshot = await db.collection('properties').orderBy('createdAt', 'desc').get();
+    // Fetch all documents from the collection without ordering at the query level.
+    const snapshot = await db.collection('properties').get();
     
     if (snapshot.empty) return [];
     
@@ -23,12 +24,13 @@ export async function getProperties(): Promise<Property[]> {
         return {
             id: doc.id,
             ...data,
-            createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
+            // Provide a default createdAt if it's missing, for sorting purposes.
+            createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date(0).toISOString(),
         } as Property;
     });
 
-    // Ensure consistent sorting, which is crucial for React keys and hydration.
-    properties.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+    // Perform the sorting in the function after all data is fetched.
+    properties.sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());
 
     return properties;
   } catch (error) {
