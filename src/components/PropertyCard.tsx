@@ -50,7 +50,7 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
     const propertyUrl = `${window.location.origin}/property/${property.id}`;
     const shareData = {
         title: property.title,
-        text: `Check out this property: ${property.title}`,
+        text: `Check out this property on Ganganagar Property: ${property.title}`,
         url: propertyUrl,
     };
 
