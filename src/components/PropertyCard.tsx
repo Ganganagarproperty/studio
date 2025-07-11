@@ -94,14 +94,18 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
               }
           </div>
           <div className="flex justify-around text-sm text-muted-foreground border-t pt-3 sm:pt-4">
-            <div className="flex flex-col items-center gap-1">
-              <BedDouble className="h-5 w-5 text-accent" />
-              <span className="text-xs text-foreground">{property.bedrooms} {t('beds')}</span>
-            </div>
-            <div className="flex flex-col items-center gap-1">
-              <Bath className="h-5 w-5 text-accent" />
-              <span className="text-xs text-foreground">{property.bathrooms} {t('baths')}</span>
-            </div>
+            {property.bedrooms > 0 && (
+              <div className="flex flex-col items-center gap-1">
+                <BedDouble className="h-5 w-5 text-accent" />
+                <span className="text-xs text-foreground">{property.bedrooms} {t('beds')}</span>
+              </div>
+            )}
+            {property.bathrooms > 0 && (
+              <div className="flex flex-col items-center gap-1">
+                <Bath className="h-5 w-5 text-accent" />
+                <span className="text-xs text-foreground">{property.bathrooms} {t('baths')}</span>
+              </div>
+            )}
             <div className="flex flex-col items-center gap-1">
               <Maximize className="h-5 w-5 text-accent" />
               <span className="text-xs text-foreground">
