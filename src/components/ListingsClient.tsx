@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, type FC, useEffect, useTransition } from 'react';
+import { useState, useMemo, type FC, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { PropertyCard } from '@/components/PropertyCard';
 import { Input } from '@/components/ui/input';
@@ -49,7 +49,7 @@ const propertyTypes = [
   'PG/Hostel For Boys',
 ];
 
-const MAX_PRICE = 10000000; // 1 Crore
+const MAX_PRICE = 100000000; // 10 Crore
 
 export const ListingsClient: FC<ListingsClientProps> = ({
   initialProperties,
