@@ -49,7 +49,7 @@ const propertyTypes = [
   'PG/Hostel For Boys',
 ];
 
-const MAX_PRICE = 100000000; // 10 Crore
+const MAX_PRICE = 10000000; // 1 Crore
 
 export const ListingsClient: FC<ListingsClientProps> = ({
   initialProperties,
@@ -108,17 +108,15 @@ export const ListingsClient: FC<ListingsClientProps> = ({
 
     switch (sortBy) {
       case 'price-asc':
-        filtered.sort((a, b) => a.price - b.price || a.id.localeCompare(b.id));
+        filtered.sort((a, b) => a.price - b.price);
         break;
       case 'price-desc':
-        filtered.sort((a, b) => b.price - a.price || a.id.localeCompare(b.id));
+        filtered.sort((a, b) => b.price - a.price);
         break;
       case 'newest':
       default:
-        filtered.sort(
-          (a, b) =>
-            new Date(b.createdAt || 0).getTime() -
-            new Date(a.createdAt || 0).getTime() || a.id.localeCompare(b.id)
+         filtered.sort((a, b) => 
+            new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
         );
         break;
     }
