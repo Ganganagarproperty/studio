@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Search, ListRestart, Filter } from 'lucide-react';
+import { Search, ListRestart, Filter, SlidersHorizontal } from 'lucide-react';
 import type { Property } from '@/lib/types';
 import { Label } from './ui/label';
 import { Switch } from './ui/switch';
@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/sheet';
 import { ScrollArea } from './ui/scroll-area';
 import { useTranslation } from '@/hooks/use-translation';
+import { Slider } from './ui/slider';
 
 interface ListingsClientProps {
   initialProperties: Property[];
@@ -64,11 +65,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     searchParams.get('propertyType') || 'all'
   );
   
-  // This state is now the "active" filter
   const [priceRange, setPriceRange] = useState<[number, number]>([0, MAX_PRICE]);
-  // This state holds the temporary values from the sheet's inputs
-  const [tempPriceRange, setTempPriceRange] = useState<[number, number]>([0, MAX_PRICE]);
-
   const [bedrooms, setBedrooms] = useState('any');
   const [sortBy, setSortBy] = useState('newest');
   const [isHotDeal, setIsHotDeal] = useState(
@@ -79,9 +76,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setListingType(searchParams.get('type') || 'all');
     setPropertyType(searchParams.get('propertyType') || 'all');
     setIsHotDeal(searchParams.get('hotDeal') === 'true');
-    const newPriceRange: [number, number] = [0, MAX_PRICE];
-    setPriceRange(newPriceRange);
-    setTempPriceRange(newPriceRange);
+    setPriceRange([0, MAX_PRICE]);
   }, [searchParams]);
 
   const filteredAndSortedProperties = useMemo(() => {
@@ -127,7 +122,6 @@ export const ListingsClient: FC<ListingsClientProps> = ({
             const dateA = new Date(a.createdAt || 0).getTime();
             const dateB = new Date(b.createdAt || 0).getTime();
             if (dateB !== dateA) return dateB - dateA;
-            // Stable sort using ID as a tie-breaker
             return a.id.localeCompare(b.id);
         });
         break;
@@ -138,7 +132,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     searchQuery,
     listingType,
     propertyType,
-    priceRange, // Filtering now depends on priceRange, not tempPriceRange
+    priceRange,
     bedrooms,
     sortBy,
     isHotDeal,
@@ -149,26 +143,20 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setSearchQuery('');
     setListingType('all');
     setPropertyType('all');
-    const newPriceRange: [number, number] = [0, MAX_PRICE];
-    setPriceRange(newPriceRange);
-    setTempPriceRange(newPriceRange);
+    setPriceRange([0, MAX_PRICE]);
     setBedrooms('any');
     setSortBy('newest');
     setIsHotDeal(false);
   };
-
-  const applyPriceFilter = () => {
-    setPriceRange(tempPriceRange);
-  };
-
+  
   const handleMinPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setTempPriceRange(prev => [value === '' ? 0 : Number(value), prev[1]]);
+    const value = Number(e.target.value);
+    setPriceRange(prev => [value, prev[1]]);
   };
   
   const handleMaxPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setTempPriceRange(prev => [prev[0], value === '' ? MAX_PRICE : Number(value)]);
+    const value = Number(e.target.value);
+    setPriceRange(prev => [prev[0], value === 0 ? MAX_PRICE : value]);
   };
 
   const Filters = () => (
@@ -237,26 +225,27 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       <div className="grid gap-4">
         <Label>{t('priceRange')}</Label>
         <div className="grid grid-cols-2 gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="min-price" className="text-sm text-muted-foreground">Min Price</Label>
-            <Input 
-              id="min-price"
-              type="number"
-              placeholder="e.g., 0"
-              value={tempPriceRange[0] === 0 && !document.activeElement?.id.includes('min-price') ? '' : tempPriceRange[0]}
-              onChange={handleMinPriceChange}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="max-price" className="text-sm text-muted-foreground">Max Price</Label>
-            <Input 
-              id="max-price"
-              type="number"
-              placeholder="e.g., 8000000"
-              value={tempPriceRange[1] === MAX_PRICE ? '' : tempPriceRange[1]}
-              onChange={handleMaxPriceChange}
-            />
-          </div>
+            <div className="grid gap-2">
+                <Label htmlFor="min-price" className="text-sm text-muted-foreground">Min Price</Label>
+                <Input
+                    id="min-price"
+                    type="number"
+                    placeholder="0"
+                    value={priceRange[0] === 0 ? '' : priceRange[0]}
+                    onChange={handleMinPriceChange}
+                    min="0"
+                />
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor="max-price" className="text-sm text-muted-foreground">Max Price</Label>
+                <Input
+                    id="max-price"
+                    type="number"
+                    placeholder={MAX_PRICE.toLocaleString('en-IN')}
+                    value={priceRange[1] === MAX_PRICE ? '' : priceRange[1]}
+                    onChange={handleMaxPriceChange}
+                />
+            </div>
         </div>
       </div>
 
@@ -302,8 +291,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
           </div>
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="outline" size="icon" className="h-12 w-12 flex-shrink-0" onClick={() => setTempPriceRange(priceRange)}>
-                <Filter className="h-5 w-5" />
+              <Button variant="outline" size="icon" className="h-12 w-12 flex-shrink-0">
+                <SlidersHorizontal className="h-5 w-5" />
                 <span className="sr-only">{t('openFilters')}</span>
               </Button>
             </SheetTrigger>
@@ -322,7 +311,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
                     {t('reset')}
                 </Button>
                 <SheetClose asChild>
-                  <Button type="button" className="w-full" onClick={applyPriceFilter}>{t('done')}</Button>
+                  <Button type="button" className="w-full">{t('done')}</Button>
                 </SheetClose>
               </SheetFooter>
             </SheetContent>
@@ -332,8 +321,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
 
       {filteredAndSortedProperties.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-          {filteredAndSortedProperties.map((property) => (
-            <PropertyCard key={property.id} property={property} />
+          {filteredAndSortedProperties.map((property, index) => (
+            <PropertyCard key={`${property.id}-${index}`} property={property} />
           ))}
         </div>
       ) : (
