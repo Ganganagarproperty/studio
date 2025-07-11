@@ -57,8 +57,6 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   const searchParams = useSearchParams();
   const { t } = useTranslation();
   
-  const [properties, setProperties] = useState(initialProperties);
-
   const [searchQuery, setSearchQuery] = useState('');
   const [listingType, setListingType] = useState(
     searchParams.get('type') || 'all'
@@ -73,12 +71,6 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     searchParams.get('hotDeal') === 'true'
   );
   
-  // Update properties from initialProperties when it changes
-  useEffect(() => {
-    setProperties(initialProperties);
-  }, [initialProperties]);
-
-
   // Sync state with URL search params
   useEffect(() => {
     setListingType(searchParams.get('type') || 'all');
@@ -87,7 +79,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   }, [searchParams]);
 
   const filteredAndSortedProperties = useMemo(() => {
-    let filtered = properties.filter((property) => {
+    let filtered = initialProperties.filter((property) => {
       const searchMatch =
         searchQuery.toLowerCase() === '' ||
         property.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -139,7 +131,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     bedrooms,
     sortBy,
     isHotDeal,
-    properties,
+    initialProperties,
   ]);
 
   const resetFilters = () => {
