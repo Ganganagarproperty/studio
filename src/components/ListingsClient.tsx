@@ -64,7 +64,11 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     searchParams.get('propertyType') || 'all'
   );
   
+  // This state is now the "active" filter
   const [priceRange, setPriceRange] = useState<[number, number]>([0, MAX_PRICE]);
+  // This state holds the temporary values from the sheet's inputs
+  const [tempPriceRange, setTempPriceRange] = useState<[number, number]>([0, MAX_PRICE]);
+
   const [bedrooms, setBedrooms] = useState('any');
   const [sortBy, setSortBy] = useState('newest');
   const [isHotDeal, setIsHotDeal] = useState(
@@ -75,7 +79,9 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setListingType(searchParams.get('type') || 'all');
     setPropertyType(searchParams.get('propertyType') || 'all');
     setIsHotDeal(searchParams.get('hotDeal') === 'true');
-    setPriceRange([0, MAX_PRICE]);
+    const newPriceRange: [number, number] = [0, MAX_PRICE];
+    setPriceRange(newPriceRange);
+    setTempPriceRange(newPriceRange);
   }, [searchParams]);
 
   const filteredAndSortedProperties = useMemo(() => {
@@ -132,7 +138,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     searchQuery,
     listingType,
     propertyType,
-    priceRange,
+    priceRange, // Filtering now depends on priceRange, not tempPriceRange
     bedrooms,
     sortBy,
     isHotDeal,
@@ -143,20 +149,26 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setSearchQuery('');
     setListingType('all');
     setPropertyType('all');
-    setPriceRange([0, MAX_PRICE]);
+    const newPriceRange: [number, number] = [0, MAX_PRICE];
+    setPriceRange(newPriceRange);
+    setTempPriceRange(newPriceRange);
     setBedrooms('any');
     setSortBy('newest');
     setIsHotDeal(false);
   };
 
+  const applyPriceFilter = () => {
+    setPriceRange(tempPriceRange);
+  };
+
   const handleMinPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    setPriceRange(prev => [value === '' ? 0 : Number(value), prev[1]]);
+    setTempPriceRange(prev => [value === '' ? 0 : Number(value), prev[1]]);
   };
   
   const handleMaxPriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    setPriceRange(prev => [prev[0], value === '' ? MAX_PRICE : Number(value)]);
+    setTempPriceRange(prev => [prev[0], value === '' ? MAX_PRICE : Number(value)]);
   };
 
   const Filters = () => (
@@ -231,7 +243,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
               id="min-price"
               type="number"
               placeholder="e.g., 0"
-              value={priceRange[0] === 0 && !document.activeElement?.id.includes('min-price') ? '' : priceRange[0]}
+              value={tempPriceRange[0] === 0 && !document.activeElement?.id.includes('min-price') ? '' : tempPriceRange[0]}
               onChange={handleMinPriceChange}
             />
           </div>
@@ -241,7 +253,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
               id="max-price"
               type="number"
               placeholder="e.g., 8000000"
-              value={priceRange[1] === MAX_PRICE ? '' : priceRange[1]}
+              value={tempPriceRange[1] === MAX_PRICE ? '' : tempPriceRange[1]}
               onChange={handleMaxPriceChange}
             />
           </div>
@@ -290,7 +302,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
           </div>
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="outline" size="icon" className="h-12 w-12 flex-shrink-0">
+              <Button variant="outline" size="icon" className="h-12 w-12 flex-shrink-0" onClick={() => setTempPriceRange(priceRange)}>
                 <Filter className="h-5 w-5" />
                 <span className="sr-only">{t('openFilters')}</span>
               </Button>
@@ -310,7 +322,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
                     {t('reset')}
                 </Button>
                 <SheetClose asChild>
-                  <Button type="button" className="w-full">{t('done')}</Button>
+                  <Button type="button" className="w-full" onClick={applyPriceFilter}>{t('done')}</Button>
                 </SheetClose>
               </SheetFooter>
             </SheetContent>
