@@ -49,15 +49,8 @@ const propertyTypes = [
   'PG/Hostel For Boys',
 ];
 
-const priceRanges = [
-  { value: 'any', label: 'Any Price' },
-  { value: '0-2000000', label: 'Under ₹20 Lakh' },
-  { value: '2000000-5000000', label: '₹20 Lakh - ₹50 Lakh' },
-  { value: '5000000-10000000', label: '₹50 Lakh - ₹1 Crore' },
-  { value: '10000000-20000000', label: '₹1 Crore - ₹2 Crore' },
-  { value: '20000000-50000000', label: '₹2 Crore - ₹5 Crore' },
-  { value: '50000001-999999999', label: 'Over ₹5 Crore' },
-];
+const MIN_PRICE = 0;
+const MAX_PRICE = 100000000; // 10 Crore
 
 export const ListingsClient: FC<ListingsClientProps> = ({
   initialProperties,
@@ -73,7 +66,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     searchParams.get('propertyType') || 'all'
   );
   
-  const [priceRange, setPriceRange] = useState('any');
+  const [priceRange, setPriceRange] = useState([MIN_PRICE, MAX_PRICE]);
   const [bedrooms, setBedrooms] = useState('any');
   const [sortBy, setSortBy] = useState('newest');
   const [isHotDeal, setIsHotDeal] = useState(
@@ -84,7 +77,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setListingType(searchParams.get('type') || 'all');
     setPropertyType(searchParams.get('propertyType') || 'all');
     setIsHotDeal(searchParams.get('hotDeal') === 'true');
-    setPriceRange('any');
+    setPriceRange([MIN_PRICE, MAX_PRICE]);
   }, [searchParams]);
 
   const filteredAndSortedProperties = useMemo(() => {
@@ -99,10 +92,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       const propertyTypeMatch =
         propertyType === 'all' || property.propertyType === propertyType;
       
-      const priceMatch = priceRange === 'any' || (
-        property.price >= parseInt(priceRange.split('-')[0]) &&
-        property.price <= parseInt(priceRange.split('-')[1])
-      );
+      const priceMatch =
+        property.price >= priceRange[0] && property.price <= priceRange[1];
 
       const bedroomsMatch =
         bedrooms === 'any' || property.bedrooms >= parseInt(bedrooms, 10);
@@ -152,7 +143,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setSearchQuery('');
     setListingType('all');
     setPropertyType('all');
-    setPriceRange('any');
+    setPriceRange([MIN_PRICE, MAX_PRICE]);
     setBedrooms('any');
     setSortBy('newest');
     setIsHotDeal(false);
@@ -190,20 +181,19 @@ export const ListingsClient: FC<ListingsClientProps> = ({
         </Select>
       </div>
 
-       <div className="grid gap-2">
+      <div className="grid gap-2">
         <Label>{t('priceRange')}</Label>
-        <Select value={priceRange} onValueChange={setPriceRange}>
-          <SelectTrigger>
-            <SelectValue placeholder="Select a price range" />
-          </SelectTrigger>
-          <SelectContent>
-            {priceRanges.map((range) => (
-              <SelectItem key={range.value} value={range.value}>
-                {range.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Slider
+          value={priceRange}
+          onValueChange={setPriceRange}
+          min={MIN_PRICE}
+          max={MAX_PRICE}
+          step={100000}
+        />
+        <div className="flex justify-between text-sm text-muted-foreground">
+          <span>₹{priceRange[0].toLocaleString('en-IN')}</span>
+          <span>₹{priceRange[1].toLocaleString('en-IN')}</span>
+        </div>
       </div>
 
       <div className="grid gap-2">
@@ -317,7 +307,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
         <div className="text-center py-20 bg-card rounded-lg flex flex-col items-center border border-dashed border-border">
           <Search className="w-16 h-16 md:w-20 md:h-20 text-muted-foreground/30 mb-6" />
           <h2 className="text-2xl md:text-3xl font-headline font-bold mb-2">
-            {t('noPropertiesFound')}
+            {t('noMapsFound')}
           </h2>
           <p className="text-muted-foreground mb-6 max-w-sm">
             {t('noPropertiesFoundDesc')}

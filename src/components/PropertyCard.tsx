@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Heart, BedDouble, Bath, Maximize, Share2 } from 'lucide-react';
+import { Heart, BedDouble, Bath, Maximize } from 'lucide-react';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
 import type { Property } from '@/lib/types';
@@ -10,18 +10,15 @@ import { Badge } from './ui/badge';
 import Link from 'next/link';
 import { useTranslation } from '@/hooks/use-translation';
 import Image from 'next/image';
-import { useToast } from '@/hooks/use-toast';
 
 interface PropertyCardProps {
   property: Property;
   aspectRatio?: string;
-  priority?: boolean;
 }
 
-export function PropertyCard({ property, aspectRatio = 'aspect-video', priority = false }: PropertyCardProps) {
+export function PropertyCard({ property, aspectRatio = 'aspect-video' }: PropertyCardProps) {
   const { isFavourite, addFavourite, removeFavourite } = useAppStore();
   const { t } = useTranslation();
-  const { toast } = useToast();
   const isFav = isFavourite(property.id);
 
   const toggleFavourite = (e: React.MouseEvent) => {
@@ -42,42 +39,6 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
     e.stopPropagation();
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
-  
-  const handleShare = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    
-    const propertyUrl = `${window.location.origin}/property/${property.id}`;
-    const shareData = {
-        title: property.title,
-        text: `Check out this property on Ganganagar Property: ${property.title}`,
-        url: propertyUrl,
-    };
-
-    try {
-        if (!navigator.share) {
-            throw new Error("Web Share API not supported.");
-        }
-        await navigator.share(shareData);
-    } catch (err: any) {
-        if (err.name === 'AbortError') return;
-
-        try {
-            await navigator.clipboard.writeText(propertyUrl);
-            toast({
-                title: "Link Copied",
-                description: "The property link has been copied to your clipboard.",
-            });
-        } catch (copyError) {
-            console.error('Failed to both share and copy:', err, copyError);
-            toast({
-                variant: 'destructive',
-                title: 'Could not share or copy',
-                description: 'There was an error trying to share this property.',
-            });
-        }
-    }
-  };
 
   return (
     <Link href={`/property/${property.id}`} className="block h-full">
@@ -87,7 +48,6 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
             src={property.images[0]}
             alt={property.title}
             fill
-            priority={priority}
             className="object-cover transition-transform duration-500 group-hover:scale-110"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             data-ai-hint="house exterior"
@@ -96,7 +56,6 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
           
           <div className="absolute top-3 left-3 right-3 flex justify-between items-start">
               <div className="flex flex-wrap gap-2">
-                <Badge variant="secondary" className="capitalize shadow-lg">{property.propertyType}</Badge>
                 {property.isHotDeal && (
                     <Badge className="bg-primary border-primary text-primary-foreground shadow-lg">{t('hotDeal')}</Badge>
                 )}
@@ -106,7 +65,6 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
                 variant="secondary"
                 className={cn("rounded-full h-9 w-9 sm:h-10 sm:w-10 bg-white/20 backdrop-blur-sm border-white/30 transition-colors", isFav ? 'text-red-500' : 'text-white')}
                 onClick={toggleFavourite}
-                aria-label={isFav ? 'Remove from Favourites' : 'Add to Favourites'}
               >
                 <Heart className={cn('h-5 w-5', isFav && 'fill-current')} />
               </Button>
@@ -132,18 +90,14 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
               }
           </div>
           <div className="flex justify-around text-sm text-muted-foreground border-t pt-3 sm:pt-4">
-            {property.bedrooms > 0 && (
-              <div className="flex flex-col items-center gap-1">
-                <BedDouble className="h-5 w-5 text-accent" />
-                <span className="text-xs text-foreground">{property.bedrooms} {t('beds')}</span>
-              </div>
-            )}
-            {property.bathrooms > 0 && (
-              <div className="flex flex-col items-center gap-1">
-                <Bath className="h-5 w-5 text-accent" />
-                <span className="text-xs text-foreground">{property.bathrooms} {t('baths')}</span>
-              </div>
-            )}
+            <div className="flex flex-col items-center gap-1">
+              <BedDouble className="h-5 w-5 text-accent" />
+              <span className="text-xs text-foreground">{property.bedrooms} {t('beds')}</span>
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <Bath className="h-5 w-5 text-accent" />
+              <span className="text-xs text-foreground">{property.bathrooms} {t('baths')}</span>
+            </div>
             <div className="flex flex-col items-center gap-1">
               <Maximize className="h-5 w-5 text-accent" />
               <span className="text-xs text-foreground">
@@ -154,12 +108,9 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
               </span>
             </div>
           </div>
-           <div className="mt-auto pt-3 sm:pt-4 flex items-center gap-2">
+           <div className="mt-auto pt-3 sm:pt-4 flex">
             <Button onClick={handleInquire} className="w-full font-bold rounded-full bg-primary/90 hover:bg-primary hover:scale-105 transition-transform">
               {t('inquireNow')}
-            </Button>
-            <Button onClick={handleShare} size="icon" variant="outline" className="flex-shrink-0 rounded-full hover:scale-105 transition-transform">
-                <Share2 className="h-5 w-5" />
             </Button>
           </div>
         </div>
