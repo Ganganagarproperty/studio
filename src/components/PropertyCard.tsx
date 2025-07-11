@@ -57,9 +57,12 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video', priority 
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
           
           <div className="absolute top-3 left-3 right-3 flex justify-between items-start">
-              {property.isHotDeal ? (
-                  <Badge className="bg-primary border-primary text-primary-foreground shadow-lg">{t('hotDeal')}</Badge>
-              ) : <div/>}
+              <div className="flex flex-wrap gap-2">
+                <Badge variant="secondary" className="capitalize shadow-lg">{property.propertyType}</Badge>
+                {property.isHotDeal && (
+                    <Badge className="bg-primary border-primary text-primary-foreground shadow-lg">{t('hotDeal')}</Badge>
+                )}
+              </div>
               <Button
                 size="icon"
                 variant="secondary"
