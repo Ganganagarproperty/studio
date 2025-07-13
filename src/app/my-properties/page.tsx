@@ -132,9 +132,9 @@ export default function MyPropertiesPage() {
             <div className="max-w-4xl mx-auto space-y-6">
                 {properties.length > 0 ? (
                     properties.map(property => (
-                        <Card key={property.id} className="flex flex-col md:flex-row items-center justify-between p-4 gap-4">
+                        <Card key={property.id} className="flex flex-col sm:flex-row items-center justify-between p-4 gap-4">
                            <div className="flex items-center gap-4 flex-grow w-full">
-                                <Link href={`/property/${property.id}`} className="flex-shrink-0 relative w-[100px] h-[100px]">
+                                <Link href={`/property/${property.id}`} className="flex-shrink-0 relative w-20 h-20 sm:w-[100px] sm:h-[100px]">
                                     <Image 
                                         src={property.images[0]} 
                                         alt={property.title}
@@ -145,20 +145,20 @@ export default function MyPropertiesPage() {
                                 </Link>
                                 <div className="flex-grow">
                                     <Link href={`/property/${property.id}`}>
-                                        <h3 className="font-bold font-headline hover:text-primary transition-colors">{property.title}</h3>
+                                        <h3 className="font-bold font-headline text-base sm:text-lg hover:text-primary transition-colors">{property.title}</h3>
                                     </Link>
-                                    <p className="text-sm text-muted-foreground">{property.address}</p>
+                                    <p className="text-xs sm:text-sm text-muted-foreground">{property.address}</p>
                                     <p className="text-lg font-bold text-accent mt-1">₹{property.price.toLocaleString('en-IN')}</p>
                                 </div>
                            </div>
-                           <div className="flex-shrink-0 w-full md:w-auto flex items-center gap-2">
-                               <Button asChild variant="secondary">
+                           <div className="flex-shrink-0 w-full sm:w-auto flex items-center justify-end gap-2">
+                               <Button asChild variant="secondary" size="sm">
                                     <Link href={`/my-properties/edit/${property.id}`}>
                                         <Edit className="mr-2 h-4 w-4" />
                                         {t('edit')}
                                     </Link>
                                 </Button>
-                                <Button variant="destructive" onClick={() => setPropertyToDelete(property.id)}>
+                                <Button variant="destructive" size="sm" onClick={() => setPropertyToDelete(property.id)}>
                                     <Trash2 className="mr-2 h-4 w-4" />
                                     {t('delete')}
                                 </Button>

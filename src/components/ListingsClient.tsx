@@ -254,25 +254,25 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   );
 
   return (
-    <div className="container py-12">
-      <div className="text-center mb-12">
+    <div className="container py-8 md:py-12">
+      <div className="text-center mb-8 md:mb-12">
         <h1 className="text-3xl md:text-4xl font-bold font-headline mb-2">
           {t('exploreAllProperties')}
         </h1>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground text-sm md:text-base">
           {t('findYourNextHome')}
         </p>
       </div>
 
       <div className="sticky top-[81px] z-40 bg-background/90 backdrop-blur-sm mb-8 py-4">
-        <div className="flex gap-4">
+        <div className="flex gap-2 sm:gap-4">
           <div className="relative flex-grow">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
               id="search"
               type="search"
               placeholder={t('searchPlaceholder')}
-              className="w-full pl-10 h-12 text-base"
+              className="w-full pl-10 h-12 text-sm sm:text-base"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -284,7 +284,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
                 <span className="sr-only">{t('openFilters')}</span>
               </Button>
             </SheetTrigger>
-            <SheetContent>
+            <SheetContent className="w-full max-w-xs sm:max-w-sm">
               <SheetHeader>
                 <SheetTitle>{t('filterProperties')}</SheetTitle>
               </SheetHeader>
@@ -308,18 +308,18 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       </div>
 
       {filteredAndSortedProperties.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
           {filteredAndSortedProperties.map((property, index) => (
-            <PropertyCard key={property.id} property={property} priority={index < 4} />
+            <PropertyCard key={property.id} property={property} />
           ))}
         </div>
       ) : (
-        <div className="text-center py-20 bg-card rounded-lg flex flex-col items-center border border-dashed border-border">
+        <div className="text-center py-16 sm:py-20 bg-card rounded-lg flex flex-col items-center border border-dashed border-border">
           <Search className="w-16 h-16 md:w-20 md:h-20 text-muted-foreground/30 mb-6" />
           <h2 className="text-2xl md:text-3xl font-headline font-bold mb-2">
             {t('noPropertiesFound')}
           </h2>
-          <p className="text-muted-foreground mb-6 max-w-sm">
+          <p className="text-muted-foreground mb-6 max-w-sm px-4">
             {t('noPropertiesFoundDesc')}
           </p>
         </div>

@@ -81,7 +81,7 @@ export function UploadNotificationForm({ onUploadSuccess }: { onUploadSuccess: (
         <Accordion type="single" collapsible className="w-full">
             <AccordionItem value="item-1">
                  <AccordionTrigger>
-                    <div className="flex flex-col items-start">
+                    <div className="flex flex-col items-start text-left">
                         <span className="font-headline text-lg">{t('uploadNotification')}</span>
                         <span className="font-normal text-sm text-muted-foreground">Click to expand and post a new update.</span>
                     </div>
@@ -94,7 +94,7 @@ export function UploadNotificationForm({ onUploadSuccess }: { onUploadSuccess: (
                                     <RadioGroup
                                         onValueChange={(value: NotificationType) => setNotificationType(value)}
                                         defaultValue={notificationType}
-                                        className="grid grid-cols-2 md:grid-cols-4 gap-4"
+                                        className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4"
                                     >
                                         {[
                                             { value: 'text', label: t('text'), icon: FileText },
@@ -105,8 +105,8 @@ export function UploadNotificationForm({ onUploadSuccess }: { onUploadSuccess: (
                                             <FormItem key={value}>
                                                 <RadioGroupItem value={value} id={`form-${value}`} className="sr-only" />
                                                 <Label htmlFor={`form-${value}`} className={`flex flex-col items-center justify-center p-4 rounded-lg border-2 cursor-pointer transition-colors ${notificationType === value ? 'border-primary bg-primary/10' : 'border-border'}`}>
-                                                    <Icon className="h-8 w-8 mb-2" />
-                                                    <span>{label}</span>
+                                                    <Icon className="h-6 w-6 sm:h-8 sm:w-8 mb-2" />
+                                                    <span className="text-xs sm:text-sm">{label}</span>
                                                 </Label>
                                             </FormItem>
                                         ))}
@@ -173,5 +173,3 @@ export function UploadNotificationForm({ onUploadSuccess }: { onUploadSuccess: (
         </Accordion>
     );
 }
-
-    

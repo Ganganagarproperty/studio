@@ -27,7 +27,7 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
 
     return (
         <div className="bg-background">
-            <div className="container py-12 md:py-20">
+            <div className="container py-8 md:py-12">
                 <div className="grid md:grid-cols-5 gap-8 lg:gap-12">
                     {/* Image Carousel */}
                     <div className="md:col-span-3">
@@ -43,13 +43,14 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
                                                 priority={index === 0}
                                                 className="object-cover w-full h-full"
                                                 data-ai-hint="house interior"
+                                                sizes="(max-width: 768px) 100vw, 60vw"
                                             />
                                         </div>
                                     </CarouselItem>
                                 ))}
                             </CarouselContent>
-                             <CarouselPrevious className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm" />
-                             <CarouselNext className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm" />
+                             <CarouselPrevious className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm" />
+                             <CarouselNext className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm" />
                         </Carousel>
                     </div>
 
@@ -63,12 +64,12 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
                                             {t('for')} {t(property.type)}
                                         </Badge>
                                         <h1 className="text-2xl md:text-3xl font-headline font-bold text-primary">{property.title}</h1>
-                                        <p className="text-muted-foreground mt-1">{property.address}</p>
+                                        <p className="text-muted-foreground mt-1 text-sm md:text-base">{property.address}</p>
                                     </div>
                                     {property.isHotDeal && <Badge className="bg-primary text-primary-foreground text-sm shadow-lg whitespace-nowrap mt-1">{t('hotDeal')}</Badge>}
                                 </div>
                             </CardHeader>
-                            <CardContent className="space-y-6 flex-grow flex flex-col">
+                            <CardContent className="space-y-4 md:space-y-6 flex-grow flex flex-col">
                                 <div>
                                     <div className="flex items-end gap-x-2">
                                         <p className="text-3xl md:text-4xl font-bold font-headline text-accent flex items-baseline gap-x-2">
@@ -91,20 +92,20 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
                                 
                                 <Separator />
 
-                                <div className="grid grid-cols-3 gap-4 text-center">
-                                    <div className="flex flex-col items-center justify-center gap-2 p-2 rounded-md bg-muted/50 h-full">
-                                        <BedDouble className="h-7 w-7 text-primary" />
-                                        <span className="font-semibold">{property.bedrooms}</span>
+                                <div className="grid grid-cols-3 gap-2 sm:gap-4 text-center">
+                                    <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 p-2 rounded-md bg-muted/50 h-full">
+                                        <BedDouble className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
+                                        <span className="font-semibold text-sm sm:text-base">{property.bedrooms}</span>
                                         <span className="text-xs text-muted-foreground">{t('beds')}</span>
                                     </div>
-                                    <div className="flex flex-col items-center justify-center gap-2 p-2 rounded-md bg-muted/50 h-full">
-                                        <Bath className="h-7 w-7 text-primary" />
-                                        <span className="font-semibold">{property.bathrooms}</span>
+                                    <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 p-2 rounded-md bg-muted/50 h-full">
+                                        <Bath className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
+                                        <span className="font-semibold text-sm sm:text-base">{property.bathrooms}</span>
                                         <span className="text-xs text-muted-foreground">{t('baths')}</span>
                                     </div>
-                                    <div className="flex flex-col items-center justify-center gap-2 p-2 rounded-md bg-muted/50 h-full">
-                                        <Maximize className="h-7 w-7 text-primary" />
-                                        <span className="font-semibold">
+                                    <div className="flex flex-col items-center justify-center gap-1 sm:gap-2 p-2 rounded-md bg-muted/50 h-full">
+                                        <Maximize className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
+                                        <span className="font-semibold text-sm sm:text-base">
                                             {property.areaInputMode === 'dimensions' && property.length && property.width
                                                 ? `${property.length}x${property.width}`
                                                 : property.area
@@ -133,11 +134,11 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
                 </div>
 
                 {/* Description and Features */}
-                <div className="grid md:grid-cols-5 gap-8 lg:gap-12 mt-12">
+                <div className="grid md:grid-cols-5 gap-8 lg:gap-12 mt-8 md:mt-12">
                      <div className="md:col-span-3">
                         <Card>
                             <CardHeader>
-                                <CardTitle>{t('aboutThisProperty')}</CardTitle>
+                                <CardTitle className="text-xl md:text-2xl">{t('aboutThisProperty')}</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <p className="text-muted-foreground leading-relaxed">
@@ -149,7 +150,7 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
                     <div className="md:col-span-2">
                         <Card>
                              <CardHeader>
-                                <CardTitle>{t('keyFeatures')}</CardTitle>
+                                <CardTitle className="text-xl md:text-2xl">{t('keyFeatures')}</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <ul className="space-y-3">
@@ -171,11 +172,11 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
 
                 {/* Similar Properties Section */}
                 {similarProperties.length > 0 && (
-                    <div className="mt-20">
-                        <h2 className="text-3xl md:text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-16 md:after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
+                    <div className="mt-16 md:mt-20">
+                        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold font-headline mb-8 md:mb-12 relative text-center after:content-[''] after:absolute after:w-16 md:after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
                             {similarPropertiesTitle}
                         </h2>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
                             {similarProperties.map((p) => (
                                 <PropertyCard key={p.id} property={p} />
                             ))}

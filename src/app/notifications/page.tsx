@@ -178,28 +178,28 @@ export default function PropertyNewsPage() {
                 {notifications.length > 0 ? (
                     notifications.map(notification => (
                         <Card key={notification.id} className="overflow-hidden">
-                             <CardHeader className="flex-row items-start justify-between">
-                                <p className="text-sm text-muted-foreground pt-2">
+                             <CardHeader className="flex-row items-start justify-between p-4 sm:p-6">
+                                <p className="text-xs sm:text-sm text-muted-foreground pt-2">
                                     {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
                                 </p>
-                                <div className="flex items-center">
+                                <div className="flex items-center -mr-2">
                                     {isPremium && (
                                         <>
-                                            <Button variant="ghost" size="icon" onClick={() => setNotificationToEdit(notification)}>
+                                            <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9" onClick={() => setNotificationToEdit(notification)}>
                                                 <Edit className="h-4 w-4" />
                                             </Button>
-                                            <Button variant="ghost" size="icon" onClick={() => setNotificationToDelete(notification.id)}>
+                                            <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9" onClick={() => setNotificationToDelete(notification.id)}>
                                                 <Trash2 className="h-4 w-4 text-destructive" />
                                             </Button>
                                         </>
                                     )}
-                                    <Button variant="ghost" size="icon" onClick={() => handleShare(notification)}>
-                                        <Share2 className="h-5 w-5" />
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9" onClick={() => handleShare(notification)}>
+                                        <Share2 className="h-4 w-4 sm:h-5 sm:w-5" />
                                         <span className="sr-only">Share</span>
                                     </Button>
                                 </div>
                             </CardHeader>
-                            <CardContent className="space-y-4 pt-0">
+                            <CardContent className="space-y-4 pt-0 p-4 sm:p-6">
                                 {notification.type === 'image' && notification.content && (
                                     <div className="relative aspect-video w-full">
                                         <Image src={notification.content} alt={notification.description || 'Notification Image'} fill className="object-contain rounded-md border" sizes="(max-width: 768px) 100vw, 650px"/>
@@ -277,5 +277,3 @@ export default function PropertyNewsPage() {
         </div>
     );
 }
-
-    

@@ -17,7 +17,7 @@ interface PropertyCardProps {
   aspectRatio?: string;
 }
 
-export function PropertyCard({ property, aspectRatio = 'aspect-video' }: PropertyCardProps) {
+export function PropertyCard({ property, aspectRatio = 'aspect-[4/3]' }: PropertyCardProps) {
   const { isFavourite, addFavourite, removeFavourite } = useAppStore();
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -127,8 +127,8 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video' }: Propert
               }
               </p>
               {property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
-                <span className="text-sm text-muted-foreground">/ {t('sqft')}</span> :
-                (property.type === 'rent' && <span className="text-sm text-muted-foreground">/ {t('rent')}</span>)
+                <span className="text-xs sm:text-sm text-muted-foreground">/ {t('sqft')}</span> :
+                (property.type === 'rent' && <span className="text-xs sm:text-sm text-muted-foreground">/ {t('rent')}</span>)
               }
           </div>
           <div className="flex justify-around text-sm text-muted-foreground border-t pt-3 sm:pt-4">
@@ -155,7 +155,7 @@ export function PropertyCard({ property, aspectRatio = 'aspect-video' }: Propert
             </div>
           </div>
            <div className="mt-auto pt-3 sm:pt-4 flex gap-2">
-            <Button onClick={handleInquire} className="w-full font-bold rounded-full bg-primary/90 hover:bg-primary hover:scale-105 transition-transform">
+            <Button onClick={handleInquire} className="w-full font-bold rounded-full bg-primary/90 hover:bg-primary hover:scale-105 transition-transform text-sm sm:text-base">
               {t('inquireNow')}
             </Button>
              <Button onClick={handleShare} variant="outline" size="icon" className="rounded-full flex-shrink-0">

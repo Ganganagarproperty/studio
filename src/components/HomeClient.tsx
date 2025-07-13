@@ -30,7 +30,7 @@ interface HomeClientProps {
 const HeroSection: FC = () => {
   const { t } = useTranslation();
   return (
-    <section className="relative h-[40vh] sm:h-[50vh] md:h-[60vh] min-h-[300px] w-full flex items-center justify-center text-center text-white overflow-hidden mt-8">
+    <section className="relative h-[50vh] md:h-[60vh] min-h-[350px] w-full flex items-center justify-center text-center text-white overflow-hidden">
       <Image
         src="https://placehold.co/1920x1080.png"
         alt="Modern buildings"
@@ -38,18 +38,19 @@ const HeroSection: FC = () => {
         priority
         className="object-cover"
         data-ai-hint="modern city skyline"
+        sizes="100vw"
       />
       <div className="absolute inset-0 bg-black/60" />
       <div className="relative z-10 container flex flex-col items-center px-4">
         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-headline mb-4 text-glow animate-fade-in-down">
           {t('findYourDreamProperty')}
         </h1>
-        <p className="text-sm sm:text-base md:text-xl text-neutral-200 mb-8 max-w-3xl animate-fade-in-up">
+        <p className="text-base sm:text-lg md:text-xl text-neutral-200 mb-8 max-w-3xl animate-fade-in-up">
           {t('discoverFineSelection')}
         </p>
-        <Button size="lg" asChild className="rounded-full font-bold text-lg animate-fade-in-up hover:scale-105 transition-transform duration-300 hover:accent-glow" style={{ animationDelay: '0.5s' }}>
+        <Button size="lg" asChild className="rounded-full font-bold text-base md:text-lg animate-fade-in-up hover:scale-105 transition-transform duration-300 hover:accent-glow" style={{ animationDelay: '0.5s' }}>
           <Link href="/listings">
-            <Search className="mr-3 h-5 w-5" />
+            <Search className="mr-2 h-5 w-5" />
             {t('startSearching')}
           </Link>
         </Button>
@@ -73,7 +74,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   if (properties.length === 0) return <HeroSection />;
 
   return (
-    <section className="relative w-full h-[50vh] md:h-[60vh] min-h-[350px] overflow-hidden bg-background mt-8">
+    <section className="relative w-full h-[50vh] md:h-[60vh] min-h-[350px] overflow-hidden bg-background">
       <Carousel
         setApi={setApi}
         plugins={[plugin.current]}
@@ -82,22 +83,23 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
         onMouseLeave={plugin.current.reset}
         opts={{ align: "center", loop: true }}
       >
-        <CarouselContent className="-ml-4 h-full">
+        <CarouselContent className="-ml-0 h-full">
           {properties.map((property, index) => (
-            <CarouselItem key={property.id} className="pl-4 basis-full sm:basis-[90%] md:basis-2/3 lg:basis-1/2">
+            <CarouselItem key={property.id} className="pl-0 basis-full sm:basis-5/6 md:basis-4/5 lg:basis-3/4 xl:basis-2/3">
               <div className={cn(
-                "transition-all duration-500 ease-in-out h-full",
+                "transition-all duration-500 ease-in-out h-full p-2",
                 index === current ? "opacity-100 scale-100" : "opacity-40 scale-90"
               )}>
                 <Link href={`/property/${property.id}`} className="block h-full w-full relative group rounded-xl overflow-hidden shadow-lg border">
                   <Image
+                    key={property.id}
                     src={property.images[0]}
                     alt={property.title}
                     fill
-                    priority={index < 3}
+                    priority={index < 2}
                     className="object-cover"
                     data-ai-hint="house luxury"
-                    sizes="(max-width: 768px) 80vw, (max-width: 1200px) 66vw, 50vw"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 66vw"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
                   <div className="relative z-10 h-full flex flex-col justify-end items-start text-white p-4 sm:p-6 md:p-8">
@@ -108,7 +110,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
                     <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold font-headline mb-1 text-glow">
                       {property.title}
                     </h2>
-                    <p className="text-xs sm:text-sm md:text-base text-neutral-200 mb-2 max-w-2xl">
+                    <p className="text-sm sm:text-base text-neutral-200 mb-2 max-w-2xl">
                       {property.address}
                     </p>
                     <p className="text-xl sm:text-2xl md:text-3xl font-bold font-headline text-accent mb-4">
@@ -126,8 +128,8 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:flex" />
-        <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:flex" />
+        <CarouselPrevious className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm" />
+        <CarouselNext className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm" />
       </Carousel>
     </section>
   );
@@ -136,50 +138,32 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
 const QuickLinksSection: FC = () => {
   const { t } = useTranslation();
   return (
-    <section className="py-8 bg-card">
+    <section className="py-8 md:py-12 bg-card">
       <div className="container text-center">
-        <h2 className="text-xl sm:text-2xl md:text-4xl font-bold font-headline mb-4">{t('startYourSearch')}</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold font-headline mb-4">{t('startYourSearch')}</h2>
         <p className="text-sm sm:text-base text-muted-foreground mb-8 max-w-2xl mx-auto">
           {t('quicklyFindProperties')}
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-          <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+          <Button asChild size="lg" className="rounded-full font-bold grow sm:grow-0" variant="outline">
             <Link href="/listings?type=sale">
               <Tag className="mr-2 h-5 w-5" />
               {t('forSale')}
             </Link>
           </Button>
-          <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
+          <Button asChild size="lg" className="rounded-full font-bold grow sm:grow-0" variant="outline">
             <Link href="/listings?type=rent">
               <KeyRound className="mr-2 h-5 w-5" />
               {t('forRent')}
             </Link>
           </Button>
-          <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
+          <Button asChild size="lg" className="rounded-full font-bold grow sm:grow-0" variant="outline">
             <Link href="/listings?hotDeal=true">
               <Flame className="mr-2 h-5 w-5" />
               {t('hotDeals')}
             </Link>
           </Button>
-          <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
-            <Link href="/map">
-              <MapIcon className="mr-2 h-5 w-5" />
-              {t('map')}
-            </Link>
-          </Button>
-          <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
-            <Link href="/listings?propertyType=House">
-              <Home className="mr-2 h-5 w-5" />
-              {t('houses')}
-            </Link>
-          </Button>
-          <Button asChild size="lg" className="rounded-full font-bold" variant="outline">
-            <Link href="/listings?propertyType=Apartment">
-              <Building2 className="mr-2 h-5 w-5" />
-              {t('apartments')}
-            </Link>
-          </Button>
-          <Button asChild size="lg" className="rounded-full font-bold">
+          <Button asChild size="lg" className="rounded-full font-bold grow sm:grow-0">
             <Link href="/upload">
               <Upload className="mr-2 h-5 w-5" />
               {t('listProperty')}
@@ -209,8 +193,8 @@ const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property
         >
           <CarouselContent className="-ml-4">
             {properties.map((property, index) => (
-              <CarouselItem key={property.id} className="pl-4 basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
-                <PropertyCard property={property} priority={index < 4} />
+              <CarouselItem key={property.id} className="pl-4 basis-full xs:basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
+                <PropertyCard property={property} />
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -248,7 +232,7 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
     initialProperties
       .filter(p => p.isHotDeal)
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
-      .slice(0, 8),
+      .slice(0, 5),
     [initialProperties]
   );
 
@@ -273,7 +257,7 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
 
   return (
     <div className="flex flex-col">
-      {hotDeals.length > 0 ? <HeroCarousel properties={hotDeals} /> : <HeroSection />}
+      <HeroCarousel properties={hotDeals} />
       {recentNotifications.length > 0 && <NotificationMarquee notifications={recentNotifications} />}
       <QuickLinksSection />
       <ListingsCarouselSection title={saleTitle} properties={newForSale} sectionClassName="bg-card" />
