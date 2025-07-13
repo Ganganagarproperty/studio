@@ -210,50 +210,50 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
           </DialogDescription>
         </DialogHeader>
         
-        {step === 'phone' ? (
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="phone" className="text-right">{t('phone')}</Label>
-              <div className="col-span-3 flex items-center gap-2">
-                <span className="text-sm border h-10 px-3 py-2 rounded-md bg-muted text-muted-foreground">+91</span>
+        <div className="relative"> {/* Added relative positioning to the content wrapper */}
+            {step === 'phone' ? (
+            <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="phone" className="text-right">{t('phone')}</Label>
+                <div className="col-span-3 flex items-center gap-2">
+                    <span className="text-sm border h-10 px-3 py-2 rounded-md bg-muted text-muted-foreground">+91</span>
+                    <Input
+                    id="phone"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="9414876196"
+                    className="flex-1"
+                    type="tel"
+                    onKeyDown={(e) => handleKeyDown(e, handleSendOtp)}
+                    disabled={loading || recaptchaLoading}
+                    />
+                </div>
+                </div>
+            </div>
+            ) : (
+            <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="otp" className="text-right">{t('otp')}</Label>
                 <Input
-                  id="phone"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="9414876196"
-                  className="flex-1"
-                  type="tel"
-                  onKeyDown={(e) => handleKeyDown(e, handleSendOtp)}
-                  disabled={loading || recaptchaLoading}
+                    id="otp"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    placeholder="e.g. 123456"
+                    className="col-span-3"
+                    type="text"
+                    maxLength={6}
+                    onKeyDown={(e) => handleKeyDown(e, handleVerifyOtp)}
+                    disabled={loading}
                 />
-              </div>
+                </div>
             </div>
-          </div>
-        ) : (
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="otp" className="text-right">{t('otp')}</Label>
-              <Input
-                id="otp"
-                value={otp}
-                onChange={(e) => setOtp(e.target.value)}
-                placeholder="e.g. 123456"
-                className="col-span-3"
-                type="text"
-                maxLength={6}
-                onKeyDown={(e) => handleKeyDown(e, handleVerifyOtp)}
-                disabled={loading}
-              />
-            </div>
-          </div>
-        )}
-        
-        {/* Container for reCAPTCHA challenge */}
-        <div className="relative">
+            )}
+            
+            {/* Container for reCAPTCHA challenge */}
             <div 
                 ref={recaptchaContainerRef} 
                 className={cn(
-                    "min-h-[80px] flex justify-center items-center z-[60] relative", // Add relative and a higher z-index
+                    "min-h-[80px] flex justify-center items-center z-[60]",
                     step !== 'phone' && 'hidden'
                 )} 
             />
