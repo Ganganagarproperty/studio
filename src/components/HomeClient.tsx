@@ -312,5 +312,3 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
     </div>
   );
 }
-
-    
