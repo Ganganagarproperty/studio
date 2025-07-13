@@ -6,7 +6,9 @@ import type { Property, Notification } from '@/lib/types';
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const properties: Property[] = await getProperties();
+  // Fetch the first page of properties for the homepage sections.
+  const { properties } = await getProperties(20); 
   const recentNotifications: Notification[] = await getRecentNotifications(); 
+  
   return <HomeClient initialProperties={properties} recentNotifications={recentNotifications} />;
 }
