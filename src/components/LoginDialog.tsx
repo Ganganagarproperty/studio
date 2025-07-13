@@ -249,13 +249,15 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
         )}
         
         {/* Container for reCAPTCHA challenge */}
-        <div 
-            ref={recaptchaContainerRef} 
-            className={cn(
-                "min-h-[80px] flex justify-center items-center -mx-6 -mb-2", 
-                step !== 'phone' && 'hidden'
-            )} 
-        />
+        <div className="relative">
+            <div 
+                ref={recaptchaContainerRef} 
+                className={cn(
+                    "min-h-[80px] flex justify-center items-center z-[60] relative", // Add relative and a higher z-index
+                    step !== 'phone' && 'hidden'
+                )} 
+            />
+        </div>
         
         <DialogFooter className="pt-2">
           <Button 
