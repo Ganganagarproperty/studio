@@ -29,11 +29,10 @@ import {
 import { ScrollArea } from './ui/scroll-area';
 import { useTranslation } from '@/hooks/use-translation';
 import { getProperties } from '@/lib/actions';
-import { DocumentData } from 'firebase/firestore';
 
 interface ListingsClientProps {
   initialProperties: Property[];
-  initialLastVisible: DocumentData | null;
+  initialLastVisible: string | null;
   pageSize: number;
 }
 
@@ -71,8 +70,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   const { t } = useTranslation();
   
   const [allProperties, setAllProperties] = useState<Property[]>(initialProperties);
-  const [lastVisible, setLastVisible] = useState<DocumentData | null>(initialLastVisible);
-  const [hasMore, setHasMore] = useState(initialProperties.length === pageSize);
+  const [lastVisible, setLastVisible] = useState<string | null>(initialLastVisible);
+  const [hasMore, setHasMore] = useState(!!initialLastVisible);
   const [isFiltering, setIsFiltering] = useState(false);
   
   const [searchQuery, setSearchQuery] = useState('');
@@ -96,14 +95,14 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setIsHotDeal(hotDeal);
     setAllProperties(initialProperties);
     setLastVisible(initialLastVisible);
-    setHasMore(initialProperties.length === pageSize);
+    setHasMore(!!initialLastVisible);
     setIsFiltering(type !== 'all' || propType !== 'all' || hotDeal);
 
-  }, [searchParams, initialProperties, initialLastVisible, pageSize]);
+  }, [searchParams, initialProperties, initialLastVisible]);
 
 
   const filteredAndSortedProperties = useMemo(() => {
-    let propertiesToFilter = isFiltering ? allProperties : initialProperties;
+    let propertiesToFilter = allProperties;
 
     let filtered = propertiesToFilter.filter((property) => {
       const searchMatch = searchQuery.toLowerCase() === '' || property.title.toLowerCase().includes(searchQuery.toLowerCase()) || property.address.toLowerCase().includes(searchQuery.toLowerCase());
@@ -129,7 +128,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     }
 
     return filtered;
-  }, [searchQuery, listingType, propertyType, priceRange, bedrooms, sortBy, isHotDeal, allProperties, isFiltering, initialProperties]);
+  }, [searchQuery, listingType, propertyType, priceRange, bedrooms, sortBy, isHotDeal, allProperties]);
   
   const handleLoadMore = () => {
     if (!hasMore || isLoadingMore) return;
@@ -143,15 +142,14 @@ export const ListingsClient: FC<ListingsClientProps> = ({
 
       setAllProperties((prev) => [...prev, ...uniqueNewProperties]);
       setLastVisible(newLastVisible);
-      setHasMore(newProperties.length === pageSize);
+      setHasMore(!!newLastVisible);
     });
   };
 
   const applyFilters = () => {
     const filtersAreActive = listingType !== 'all' || propertyType !== 'all' || isHotDeal || priceRange !== 'any' || bedrooms !== 'any' || searchQuery !== '';
-    setIsFiltering(filtersAreActive);
-    // In a real-world scenario with backend filtering, you would re-fetch data here.
-    // For now, we filter the client-side data. We need to fetch ALL data if we want to filter on client.
+    // Client-side filtering is complex with pagination. We are letting the memoized filter handle the currently loaded set.
+    // For a true backend filter, you'd trigger a re-fetch here with filter params.
   };
 
   const resetFilters = () => {
@@ -162,7 +160,6 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setBedrooms('any');
     setSortBy('newest');
     setIsHotDeal(searchParams.get('hotDeal') === 'true');
-    setIsFiltering(false);
   };
   
   const Filters = () => (
@@ -282,7 +279,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
               <PropertyCard key={property.id} property={property} />
             ))}
           </div>
-          {hasMore && !isFiltering && (
+          {hasMore && (
             <div className="mt-12 text-center">
               <Button onClick={handleLoadMore} disabled={isLoadingMore} size="lg">
                 {isLoadingMore ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}

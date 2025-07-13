@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic';
 const PAGE_SIZE = 12;
 
 export default async function ListingsPage() {
+  // Pass the page size to get the first page
   const { properties: initialProperties, lastVisible } = await getProperties(PAGE_SIZE);
   
   // Ensure uniqueness to prevent React keying issues.
@@ -18,7 +19,7 @@ export default async function ListingsPage() {
     <Suspense fallback={<ListingsLoading />}>
       <ListingsClient 
         initialProperties={uniqueProperties} 
-        initialLastVisible={lastVisible}
+        initialLastVisible={lastVisible} // lastVisible is now a string (ID) or null
         pageSize={PAGE_SIZE}
       />
     </Suspense>

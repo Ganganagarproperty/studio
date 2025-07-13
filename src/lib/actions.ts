@@ -12,43 +12,52 @@ const FREE_LISTING_LIMIT = 3;
 
 // --- PROPERTY ACTIONS ---
 
-export async function getProperties(limit?: number, lastVisible?: DocumentData | null): Promise<{ properties: Property[], lastVisible: DocumentData | null }> {
+export async function getProperties(limit?: number, lastVisible?: string | null): Promise<{ properties: Property[], lastVisible: string | null }> {
   try {
     if (!db) throw new Error("Firestore not initialized.");
     
-    let query = db.collection('properties')
-                  .where('status', '==', 'approved')
-                  .orderBy('createdAt', 'desc');
-
-    if (limit) {
-      query = query.limit(limit);
-    }
-
-    if (lastVisible) {
-      query = query.startAfter(lastVisible);
-    }
+    // Fetch all properties and filter in code to include old ones without status field
+    const snapshot = await db.collection('properties').orderBy('createdAt', 'desc').get();
     
-    const snapshot = await query.get();
-    
-    if (snapshot.empty) return { properties: [], lastVisible: null };
-    
-    const properties = snapshot.docs.map(doc => {
+    let allProperties = snapshot.docs.map(doc => {
         const data = doc.data();
         return {
             id: doc.id,
             ...data,
             createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date(0).toISOString(),
+            status: data.status || 'approved', // Default missing status to 'approved'
         } as Property;
     });
 
-    const newLastVisible = snapshot.docs[snapshot.docs.length - 1] || null;
+    let approvedProperties = allProperties.filter(p => p.status === 'approved');
 
-    return { properties, lastVisible: newLastVisible };
+    let newLastVisible: string | null = null;
+    let paginatedProperties = approvedProperties;
+
+    if (limit) {
+        let startIndex = 0;
+        if (lastVisible) {
+            const lastIndex = approvedProperties.findIndex(p => p.id === lastVisible);
+            if (lastIndex !== -1) {
+                startIndex = lastIndex + 1;
+            }
+        }
+        
+        paginatedProperties = approvedProperties.slice(startIndex, startIndex + limit);
+        
+        if (approvedProperties.length > startIndex + limit) {
+             newLastVisible = paginatedProperties[paginatedProperties.length - 1]?.id || null;
+        }
+    }
+
+
+    return { properties: paginatedProperties, lastVisible: newLastVisible };
   } catch (error) {
     console.error("Error fetching properties from Firestore:", error);
     return { properties: [], lastVisible: null };
   }
 }
+
 
 export async function getProperty(id: string): Promise<Property | null> {
     try {
@@ -61,6 +70,7 @@ export async function getProperty(id: string): Promise<Property | null> {
             id: doc.id,
             ...data,
             createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
+            status: data.status || 'approved', // Default missing status to 'approved'
         } as Property;
     } catch (error) {
         console.error(`Error fetching property ${id}:`, error);
@@ -78,13 +88,17 @@ export async function getPropertiesByIds(ids: string[]): Promise<Property[]> {
 
         const propertiesMap = new Map<string, Property>();
         docSnapshots.forEach(doc => {
-            if (doc.exists && doc.data()?.status === 'approved') {
+            if (doc.exists) {
                 const data = doc.data()!;
-                propertiesMap.set(doc.id, {
-                    id: doc.id,
-                    ...data,
-                    createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
-                } as Property);
+                const status = data.status || 'approved'; // Default missing status
+                if (status === 'approved') {
+                    propertiesMap.set(doc.id, {
+                        id: doc.id,
+                        ...data,
+                        createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
+                        status,
+                    } as Property);
+                }
             }
         });
         
@@ -295,6 +309,7 @@ export async function getMyProperties(userId: string): Promise<Property[]> {
                 id: doc.id,
                 ...data,
                 createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
+                status: data.status || 'approved', // Default missing status to 'approved'
             } as Property;
         });
 
