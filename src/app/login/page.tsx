@@ -154,7 +154,7 @@ export default function LoginPage() {
         description: "Welcome! You are now logged in." 
       });
       router.push('/'); // Redirect to home on success
-    } catch (error: any) => {
+    } catch (error: any) {
       console.error("Error verifying OTP:", error);
       toast({ 
         variant: "destructive", 
