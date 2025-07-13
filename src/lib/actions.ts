@@ -189,15 +189,23 @@ export async function addPropertyAction(formData: FormData, userId: string) {
             features: validation.data.keyFeatures.split(',').map(f => f.trim()).filter(Boolean),
             userId,
             createdAt: new Date(),
-            status: 'pending' as const, // Set default status to pending
+            status: isPremium ? 'approved' : ('pending' as const),
         };
         const { keyFeatures, ...finalPropertyData } = propertyData;
 
         const docRef = await db.collection('properties').add(finalPropertyData);
 
         revalidatePath('/my-properties');
+        if (isPremium) {
+            revalidatePath('/listings');
+            revalidatePath('/');
+        }
         
-        return { success: 'Property submitted for review!', propertyId: docRef.id };
+        return { 
+            success: isPremium ? 'Property listed successfully!' : 'Property submitted for review!', 
+            propertyId: docRef.id,
+            isPremium
+        };
     } catch (error: any) {
         console.error("Error in addPropertyAction:", error);
         return { error: error.message || 'Failed to submit property.' };

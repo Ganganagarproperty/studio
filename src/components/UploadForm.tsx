@@ -299,10 +299,14 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
                 if (result.error) {
                     toast({ variant: "destructive", title: "Submission Failed", description: result.error });
                 } else {
-                    toast({ title: "Property Submitted!", description: "Your property is now pending review." });
+                    toast({ title: result.success });
                     form.reset();
                     setImagePreviews([]);
-                    setShowSuccessMessage(true);
+                    if (!result.isPremium) {
+                        setShowSuccessMessage(true);
+                    } else {
+                         router.push('/my-properties');
+                    }
                 }
             }
         } catch (error: any) {
