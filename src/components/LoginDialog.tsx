@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -18,6 +19,7 @@ import { auth } from '@/lib/firebase';
 import { RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } from 'firebase/auth';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
+import { cn } from '@/lib/utils';
 
 // Declare RecaptchaVerifier in a wider scope
 let recaptchaVerifier: RecaptchaVerifier | null = null;
@@ -245,20 +247,27 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         )}
-
-        <DialogFooter>
+        
+        {/* Container for reCAPTCHA challenge */}
+        <div 
+            ref={recaptchaContainerRef} 
+            className={cn(
+                "min-h-[80px] flex justify-center items-center -mx-6 -mb-2", 
+                step !== 'phone' && 'hidden'
+            )} 
+        />
+        
+        <DialogFooter className="pt-2">
           <Button 
             onClick={step === 'phone' ? handleSendOtp : handleVerifyOtp} 
             disabled={loading || recaptchaLoading}
-            className="min-w-[120px]"
+            className="w-full"
           >
             {(loading || recaptchaLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {step === 'phone' ? t('sendOtp') : t('verifyLogin')}
           </Button>
         </DialogFooter>
         
-        {/* reCAPTCHA container - hidden but renders immediately */}
-        <div ref={recaptchaContainerRef} className="sr-only" />
       </DialogContent>
     </Dialog>
   );
