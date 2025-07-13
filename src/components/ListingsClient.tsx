@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, type FC, useEffect } from 'react';
+import { useState, useMemo, type FC, useEffect, useTransition } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { PropertyCard } from '@/components/PropertyCard';
 import { Input } from '@/components/ui/input';
@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Search, ListRestart, Filter, SlidersHorizontal } from 'lucide-react';
+import { Search, ListRestart, SlidersHorizontal, Loader2 } from 'lucide-react';
 import type { Property } from '@/lib/types';
 import { Label } from './ui/label';
 import { Switch } from './ui/switch';
@@ -28,10 +28,13 @@ import {
 } from '@/components/ui/sheet';
 import { ScrollArea } from './ui/scroll-area';
 import { useTranslation } from '@/hooks/use-translation';
-import { Slider } from './ui/slider';
+import { getProperties } from '@/lib/actions';
+import { DocumentData } from 'firebase/firestore';
 
 interface ListingsClientProps {
   initialProperties: Property[];
+  initialLastVisible: DocumentData | null;
+  pageSize: number;
 }
 
 const propertyTypes = [
@@ -61,61 +64,55 @@ const priceRanges = [
 
 export const ListingsClient: FC<ListingsClientProps> = ({
   initialProperties,
+  initialLastVisible,
+  pageSize
 }) => {
   const searchParams = useSearchParams();
   const { t } = useTranslation();
   
-  const [searchQuery, setSearchQuery] = useState('');
-  const [listingType, setListingType] = useState(
-    searchParams.get('type') || 'all'
-  );
-  const [propertyType, setPropertyType] = useState(
-    searchParams.get('propertyType') || 'all'
-  );
+  const [allProperties, setAllProperties] = useState<Property[]>(initialProperties);
+  const [lastVisible, setLastVisible] = useState<DocumentData | null>(initialLastVisible);
+  const [hasMore, setHasMore] = useState(initialProperties.length === pageSize);
+  const [isFiltering, setIsFiltering] = useState(false);
   
+  const [searchQuery, setSearchQuery] = useState('');
+  const [listingType, setListingType] = useState(searchParams.get('type') || 'all');
+  const [propertyType, setPropertyType] = useState(searchParams.get('propertyType') || 'all');
   const [priceRange, setPriceRange] = useState('any');
   const [bedrooms, setBedrooms] = useState('any');
   const [sortBy, setSortBy] = useState('newest');
-  const [isHotDeal, setIsHotDeal] = useState(
-    searchParams.get('hotDeal') === 'true'
-  );
+  const [isHotDeal, setIsHotDeal] = useState(searchParams.get('hotDeal') === 'true');
   
+  const [isLoadingMore, startLoadingMore] = useTransition();
+
   useEffect(() => {
-    setListingType(searchParams.get('type') || 'all');
-    setPropertyType(searchParams.get('propertyType') || 'all');
-    setIsHotDeal(searchParams.get('hotDeal') === 'true');
-    setPriceRange('any');
-  }, [searchParams]);
+    // When URL params change, reset filters and properties to reflect the new context
+    const type = searchParams.get('type') || 'all';
+    const propType = searchParams.get('propertyType') || 'all';
+    const hotDeal = searchParams.get('hotDeal') === 'true';
+
+    setListingType(type);
+    setPropertyType(propType);
+    setIsHotDeal(hotDeal);
+    setAllProperties(initialProperties);
+    setLastVisible(initialLastVisible);
+    setHasMore(initialProperties.length === pageSize);
+    setIsFiltering(type !== 'all' || propType !== 'all' || hotDeal);
+
+  }, [searchParams, initialProperties, initialLastVisible, pageSize]);
+
 
   const filteredAndSortedProperties = useMemo(() => {
-    let filtered = initialProperties.filter((property) => {
-      const searchMatch =
-        searchQuery.toLowerCase() === '' ||
-        property.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        property.address.toLowerCase().includes(searchQuery.toLowerCase());
+    let propertiesToFilter = isFiltering ? allProperties : initialProperties;
 
-      const listingTypeMatch =
-        listingType === 'all' || property.type === listingType;
-      const propertyTypeMatch =
-        propertyType === 'all' || property.propertyType === propertyType;
-      
-      const priceMatch = priceRange === 'any' || (
-        property.price >= parseInt(priceRange.split('-')[0]) &&
-        property.price <= parseInt(priceRange.split('-')[1])
-      );
-
-      const bedroomsMatch =
-        bedrooms === 'any' || property.bedrooms >= parseInt(bedrooms, 10);
+    let filtered = propertiesToFilter.filter((property) => {
+      const searchMatch = searchQuery.toLowerCase() === '' || property.title.toLowerCase().includes(searchQuery.toLowerCase()) || property.address.toLowerCase().includes(searchQuery.toLowerCase());
+      const listingTypeMatch = listingType === 'all' || property.type === listingType;
+      const propertyTypeMatch = propertyType === 'all' || property.propertyType === propertyType;
+      const priceMatch = priceRange === 'any' || (property.price >= parseInt(priceRange.split('-')[0]) && property.price <= parseInt(priceRange.split('-')[1]));
+      const bedroomsMatch = bedrooms === 'any' || property.bedrooms >= parseInt(bedrooms, 10);
       const hotDealMatch = !isHotDeal || property.isHotDeal;
-
-      return (
-        searchMatch &&
-        listingTypeMatch &&
-        propertyTypeMatch &&
-        priceMatch &&
-        bedroomsMatch &&
-        hotDealMatch
-      );
+      return searchMatch && listingTypeMatch && propertyTypeMatch && priceMatch && bedroomsMatch && hotDealMatch;
     });
 
     switch (sortBy) {
@@ -127,35 +124,45 @@ export const ListingsClient: FC<ListingsClientProps> = ({
         break;
       case 'newest':
       default:
-         filtered.sort((a, b) => {
-            const dateA = new Date(a.createdAt || 0).getTime();
-            const dateB = new Date(b.createdAt || 0).getTime();
-            if (dateB !== dateA) return dateB - dateA;
-            return a.id.localeCompare(b.id);
-        });
+         filtered.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
         break;
     }
 
     return filtered;
-  }, [
-    searchQuery,
-    listingType,
-    propertyType,
-    priceRange,
-    bedrooms,
-    sortBy,
-    isHotDeal,
-    initialProperties,
-  ]);
+  }, [searchQuery, listingType, propertyType, priceRange, bedrooms, sortBy, isHotDeal, allProperties, isFiltering, initialProperties]);
+  
+  const handleLoadMore = () => {
+    if (!hasMore || isLoadingMore) return;
+
+    startLoadingMore(async () => {
+      const { properties: newProperties, lastVisible: newLastVisible } = await getProperties(pageSize, lastVisible);
+      
+      const uniqueNewProperties = newProperties.filter(
+        (newProp) => !allProperties.some((existingProp) => existingProp.id === newProp.id)
+      );
+
+      setAllProperties((prev) => [...prev, ...uniqueNewProperties]);
+      setLastVisible(newLastVisible);
+      setHasMore(newProperties.length === pageSize);
+    });
+  };
+
+  const applyFilters = () => {
+    const filtersAreActive = listingType !== 'all' || propertyType !== 'all' || isHotDeal || priceRange !== 'any' || bedrooms !== 'any' || searchQuery !== '';
+    setIsFiltering(filtersAreActive);
+    // In a real-world scenario with backend filtering, you would re-fetch data here.
+    // For now, we filter the client-side data. We need to fetch ALL data if we want to filter on client.
+  };
 
   const resetFilters = () => {
     setSearchQuery('');
-    setListingType('all');
-    setPropertyType('all');
+    setListingType(searchParams.get('type') || 'all');
+    setPropertyType(searchParams.get('propertyType') || 'all');
     setPriceRange('any');
     setBedrooms('any');
     setSortBy('newest');
-    setIsHotDeal(false);
+    setIsHotDeal(searchParams.get('hotDeal') === 'true');
+    setIsFiltering(false);
   };
   
   const Filters = () => (
@@ -163,9 +170,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       <div className="grid gap-2">
         <Label>{t('listingType')}</Label>
         <Select value={listingType} onValueChange={setListingType}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
+          <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t('all')}</SelectItem>
             <SelectItem value="sale">{t('forSale')}</SelectItem>
@@ -177,9 +182,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       <div className="grid gap-2">
         <Label>{t('propertyType')}</Label>
         <Select value={propertyType} onValueChange={setPropertyType}>
-          <SelectTrigger>
-            <SelectValue placeholder={t('selectType')} />
-          </SelectTrigger>
+          <SelectTrigger><SelectValue placeholder={t('selectType')} /></SelectTrigger>
           <SelectContent>
             {propertyTypes.map((type) => (
               <SelectItem key={type} value={type} className="capitalize">
@@ -193,9 +196,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
        <div className="grid gap-2">
         <Label>{t('priceRange')}</Label>
         <Select value={priceRange} onValueChange={setPriceRange}>
-          <SelectTrigger>
-            <SelectValue placeholder="Select a price range" />
-          </SelectTrigger>
+          <SelectTrigger><SelectValue placeholder="Select a price range" /></SelectTrigger>
           <SelectContent>
             {priceRanges.map((range) => (
               <SelectItem key={range.value} value={range.value}>
@@ -209,9 +210,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       <div className="grid gap-2">
         <Label>{t('bedrooms')}</Label>
         <Select value={bedrooms} onValueChange={setBedrooms}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
+          <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="any">{t('any')}</SelectItem>
             <SelectItem value="1">1+</SelectItem>
@@ -226,9 +225,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       <div className="grid gap-2">
         <Label>{t('sortBy')}</Label>
         <Select value={sortBy} onValueChange={setSortBy}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
+          <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="newest">{t('newest')}</SelectItem>
             <SelectItem value="price-asc">{t('priceAsc')}</SelectItem>
@@ -238,17 +235,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       </div>
 
       <div className="flex items-center space-x-3 pt-2">
-        <Switch
-          id="hot-deals-sheet"
-          checked={isHotDeal}
-          onCheckedChange={setIsHotDeal}
-        />
-        <Label
-          htmlFor="hot-deals-sheet"
-          className="text-base font-semibold text-primary cursor-pointer"
-        >
-          {t('showHotDealsOnly')}
-        </Label>
+        <Switch id="hot-deals-sheet" checked={isHotDeal} onCheckedChange={setIsHotDeal} />
+        <Label htmlFor="hot-deals-sheet" className="text-base font-semibold text-primary cursor-pointer">{t('showHotDealsOnly')}</Label>
       </div>
     </div>
   );
@@ -256,26 +244,15 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   return (
     <div className="container py-8 md:py-12">
       <div className="text-center mb-8 md:mb-12">
-        <h1 className="text-3xl md:text-4xl font-bold font-headline mb-2">
-          {t('exploreAllProperties')}
-        </h1>
-        <p className="text-muted-foreground text-sm md:text-base">
-          {t('findYourNextHome')}
-        </p>
+        <h1 className="text-3xl md:text-4xl font-bold font-headline mb-2">{t('exploreAllProperties')}</h1>
+        <p className="text-muted-foreground text-sm md:text-base">{t('findYourNextHome')}</p>
       </div>
 
       <div className="sticky top-[81px] z-40 bg-background/90 backdrop-blur-sm mb-8 py-4">
         <div className="flex gap-2 sm:gap-4">
           <div className="relative flex-grow">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input
-              id="search"
-              type="search"
-              placeholder={t('searchPlaceholder')}
-              className="w-full pl-10 h-12 text-sm sm:text-base"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
+            <Input id="search" type="search" placeholder={t('searchPlaceholder')} className="w-full pl-10 h-12 text-sm sm:text-base" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
           </div>
           <Sheet>
             <SheetTrigger asChild>
@@ -285,22 +262,13 @@ export const ListingsClient: FC<ListingsClientProps> = ({
               </Button>
             </SheetTrigger>
             <SheetContent className="w-full max-w-xs sm:max-w-sm">
-              <SheetHeader>
-                <SheetTitle>{t('filterProperties')}</SheetTitle>
-              </SheetHeader>
+              <SheetHeader><SheetTitle>{t('filterProperties')}</SheetTitle></SheetHeader>
               <ScrollArea className="h-[calc(100%-8rem)] pr-6">
-                <div className="py-6">
-                  <Filters />
-                </div>
+                <div className="py-6"><Filters /></div>
               </ScrollArea>
               <SheetFooter className="flex-row sm:flex-row gap-2 pt-4 border-t">
-                <Button onClick={resetFilters} variant="secondary" className="w-full">
-                    <ListRestart className="mr-2 h-4 w-4" />
-                    {t('reset')}
-                </Button>
-                <SheetClose asChild>
-                  <Button type="button" className="w-full">{t('done')}</Button>
-                </SheetClose>
+                <Button onClick={resetFilters} variant="secondary" className="w-full"><ListRestart className="mr-2 h-4 w-4" />{t('reset')}</Button>
+                <SheetClose asChild><Button type="button" className="w-full" onClick={applyFilters}>{t('done')}</Button></SheetClose>
               </SheetFooter>
             </SheetContent>
           </Sheet>
@@ -308,20 +276,26 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       </div>
 
       {filteredAndSortedProperties.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-          {filteredAndSortedProperties.map((property, index) => (
-            <PropertyCard key={property.id} property={property} />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+            {filteredAndSortedProperties.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
+          </div>
+          {hasMore && !isFiltering && (
+            <div className="mt-12 text-center">
+              <Button onClick={handleLoadMore} disabled={isLoadingMore} size="lg">
+                {isLoadingMore ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                {isLoadingMore ? 'Loading...' : 'Load More Properties'}
+              </Button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="text-center py-16 sm:py-20 bg-card rounded-lg flex flex-col items-center border border-dashed border-border">
           <Search className="w-16 h-16 md:w-20 md:h-20 text-muted-foreground/30 mb-6" />
-          <h2 className="text-2xl md:text-3xl font-headline font-bold mb-2">
-            {t('noPropertiesFound')}
-          </h2>
-          <p className="text-muted-foreground mb-6 max-w-sm px-4">
-            {t('noPropertiesFoundDesc')}
-          </p>
+          <h2 className="text-2xl md:text-3xl font-headline font-bold mb-2">{t('noPropertiesFound')}</h2>
+          <p className="text-muted-foreground mb-6 max-w-sm px-4">{t('noPropertiesFoundDesc')}</p>
         </div>
       )}
     </div>

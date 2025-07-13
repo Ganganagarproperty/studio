@@ -5,46 +5,42 @@ import { db, auth, storageBucket } from './firebase-admin';
 import type { Property, Notification, MapData, UpdatePropertyPayload } from './types';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { DocumentData, QueryDocumentSnapshot } from 'firebase-admin/firestore';
 
 const PREMIUM_USERS = ['+919414876196', '+918290776196'];
 const FREE_LISTING_LIMIT = 3;
 
 // --- PROPERTY ACTIONS ---
 
-export async function getProperties(): Promise<Property[]> {
+export async function getProperties(limit: number, lastVisible?: DocumentData | null): Promise<{ properties: Property[], lastVisible: DocumentData | null }> {
   try {
     if (!db) throw new Error("Firestore not initialized.");
     
-    // Fetch all properties without ordering at the DB level to ensure all documents are retrieved.
+    let query = db.collection('properties').orderBy('createdAt', 'desc').limit(limit);
+
+    if (lastVisible) {
+      query = query.startAfter(lastVisible);
+    }
+    
     const snapshot = await db.collection('properties').get();
     
-    if (snapshot.empty) return [];
+    if (snapshot.empty) return { properties: [], lastVisible: null };
     
     const properties = snapshot.docs.map(doc => {
         const data = doc.data();
         return {
             id: doc.id,
             ...data,
-            // Provide a default for createdAt if it's missing to prevent sorting errors.
             createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date(0).toISOString(),
         } as Property;
     });
 
-    // Perform a stable sort on the server before returning.
-    properties.sort((a, b) => {
-        const dateA = new Date(a.createdAt!).getTime();
-        const dateB = new Date(b.createdAt!).getTime();
-        if (dateB !== dateA) {
-            return dateB - dateA;
-        }
-        // If timestamps are the same, sort by ID to ensure a stable order.
-        return a.id.localeCompare(b.id);
-    });
+    const newLastVisible = snapshot.docs[snapshot.docs.length - 1] || null;
 
-    return properties;
+    return { properties, lastVisible: newLastVisible };
   } catch (error) {
     console.error("Error fetching properties from Firestore:", error);
-    return [];
+    return { properties: [], lastVisible: null };
   }
 }
 

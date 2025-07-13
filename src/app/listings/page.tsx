@@ -6,17 +6,21 @@ import type { Property } from '@/lib/types';
 import { Suspense } from 'react';
 
 export const dynamic = 'force-dynamic';
+const PAGE_SIZE = 12;
 
 export default async function ListingsPage() {
-  const properties: Property[] = await getProperties();
+  const { properties: initialProperties, lastVisible } = await getProperties(PAGE_SIZE);
   
   // Ensure uniqueness to prevent React keying issues.
-  // This is the most reliable way to fix rendering bugs caused by duplicate data.
-  const uniqueProperties = Array.from(new Map(properties.map(p => [p.id, p])).values());
+  const uniqueProperties = Array.from(new Map(initialProperties.map(p => [p.id, p])).values());
 
   return (
     <Suspense fallback={<ListingsLoading />}>
-      <ListingsClient initialProperties={uniqueProperties} />
+      <ListingsClient 
+        initialProperties={uniqueProperties} 
+        initialLastVisible={lastVisible}
+        pageSize={PAGE_SIZE}
+      />
     </Suspense>
   );
 }

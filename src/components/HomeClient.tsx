@@ -15,7 +15,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-import { Search, Award, KeyRound, ArrowRight, Flame, Tag, Home, Building2, Upload, Map as MapIcon } from 'lucide-react';
+import { Search, Award, KeyRound, ArrowRight, Flame, Tag, BedDouble, Bath, Maximize } from 'lucide-react';
 import type { Property, Notification } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
@@ -26,38 +26,6 @@ interface HomeClientProps {
   initialProperties: Property[];
   recentNotifications: Notification[];
 }
-
-const HeroSection: FC = () => {
-  const { t } = useTranslation();
-  return (
-    <section className="relative h-[50vh] md:h-[60vh] min-h-[350px] w-full flex items-center justify-center text-center text-white overflow-hidden">
-      <Image
-        src="https://placehold.co/1920x1080.png"
-        alt="Modern buildings"
-        fill
-        priority
-        className="object-cover"
-        data-ai-hint="modern city skyline"
-        sizes="100vw"
-      />
-      <div className="absolute inset-0 bg-black/60" />
-      <div className="relative z-10 container flex flex-col items-center px-4">
-        <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-headline mb-4 text-glow animate-fade-in-down">
-          {t('findYourDreamProperty')}
-        </h1>
-        <p className="text-base sm:text-lg md:text-xl text-neutral-200 mb-8 max-w-3xl animate-fade-in-up">
-          {t('discoverFineSelection')}
-        </p>
-        <Button size="lg" asChild className="rounded-full font-bold text-base md:text-lg animate-fade-in-up hover:scale-105 transition-transform duration-300 hover:accent-glow" style={{ animationDelay: '0.5s' }}>
-          <Link href="/listings">
-            <Search className="mr-2 h-5 w-5" />
-            {t('startSearching')}
-          </Link>
-        </Button>
-      </div>
-    </section>
-  );
-};
 
 const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
@@ -71,7 +39,36 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
     api.on("select", () => setCurrent(api.selectedScrollSnap()));
   }, [api]);
 
-  if (properties.length === 0) return <HeroSection />;
+  if (properties.length === 0) {
+    return (
+      <section className="relative h-[50vh] md:h-[60vh] min-h-[350px] w-full flex items-center justify-center text-center text-white overflow-hidden">
+        <Image
+          src="https://placehold.co/1920x1080.png"
+          alt="Modern buildings"
+          fill
+          priority
+          className="object-cover"
+          data-ai-hint="modern city skyline"
+          sizes="100vw"
+        />
+        <div className="absolute inset-0 bg-black/60" />
+        <div className="relative z-10 container flex flex-col items-center px-4">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-headline mb-4 text-glow animate-fade-in-down">
+            {t('findYourDreamProperty')}
+          </h1>
+          <p className="text-base sm:text-lg md:text-xl text-neutral-200 mb-8 max-w-3xl animate-fade-in-up">
+            {t('discoverFineSelection')}
+          </p>
+          <Button size="lg" asChild className="rounded-full font-bold text-base md:text-lg animate-fade-in-up hover:scale-105 transition-transform duration-300 hover:accent-glow" style={{ animationDelay: '0.5s' }}>
+            <Link href="/listings">
+              <Search className="mr-2 h-5 w-5" />
+              {t('startSearching')}
+            </Link>
+          </Button>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="relative w-full h-[50vh] md:h-[60vh] min-h-[350px] overflow-hidden bg-background">
@@ -92,11 +89,11 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
               )}>
                 <Link href={`/property/${property.id}`} className="block h-full w-full relative group rounded-xl overflow-hidden shadow-lg border">
                   <Image
-                    key={property.id}
+                    key={property.id} // Essential for forcing re-render on slide change
                     src={property.images[0]}
                     alt={property.title}
                     fill
-                    priority={index < 2}
+                    priority={index < 2} // Prioritize only the first couple of images
                     className="object-cover"
                     data-ai-hint="house luxury"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 66vw"
@@ -175,6 +172,54 @@ const QuickLinksSection: FC = () => {
   );
 };
 
+// Simplified, lighter card for use inside carousels to improve performance
+const CarouselPropertyCard: FC<{ property: Property }> = ({ property }) => {
+  const { t } = useTranslation();
+  return (
+    <Link href={`/property/${property.id}`} className="block h-full">
+      <div className="group relative flex flex-col h-full w-full overflow-hidden rounded-lg bg-card shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-accent/20 hover:shadow-2xl">
+        <div className="aspect-[4/3] relative block w-full overflow-hidden">
+          <Image
+            src={property.images[0]}
+            alt={property.title}
+            fill
+            className="object-cover transition-transform duration-500 group-hover:scale-110"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            data-ai-hint="house exterior"
+          />
+        </div>
+        <div className="p-3 sm:p-4 space-y-3 sm:space-y-4 flex flex-col flex-grow">
+          <h3 className="text-lg sm:text-xl font-headline font-bold truncate">{property.title}</h3>
+          <p className="text-sm text-neutral-300 truncate">{property.address}</p>
+          <p className="text-xl sm:text-2xl font-bold font-headline text-primary">
+            ₹{property.price.toLocaleString('en-IN')}
+          </p>
+          <div className="flex justify-around text-sm text-muted-foreground border-t pt-3 sm:pt-4">
+            {property.bedrooms > 0 && (
+              <div className="flex flex-col items-center gap-1">
+                <BedDouble className="h-5 w-5 text-accent" />
+                <span className="text-xs text-foreground">{property.bedrooms} {t('beds')}</span>
+              </div>
+            )}
+            {property.bathrooms > 0 && (
+              <div className="flex flex-col items-center gap-1">
+                <Bath className="h-5 w-5 text-accent" />
+                <span className="text-xs text-foreground">{property.bathrooms} {t('baths')}</span>
+              </div>
+            )}
+            <div className="flex flex-col items-center gap-1">
+              <Maximize className="h-5 w-5 text-accent" />
+              <span className="text-xs text-foreground">
+                {property.area} {t('sqft')}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+};
+
 const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property[]; sectionClassName?: string }> = ({ title, properties, sectionClassName }) => {
   const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
   if (properties.length === 0) return null;
@@ -192,8 +237,9 @@ const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property
           onMouseLeave={plugin.current.reset}
         >
           <CarouselContent className="-ml-4">
-            {properties.map((property, index) => (
+            {properties.map((property) => (
               <CarouselItem key={property.id} className="pl-4 basis-full xs:basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
+                 {/* Using the full PropertyCard here for now, can be swapped for CarouselPropertyCard if more optimization is needed */}
                 <PropertyCard property={property} />
               </CarouselItem>
             ))}
@@ -232,13 +278,13 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
     initialProperties
       .filter(p => p.isHotDeal)
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
-      .slice(0, 5),
+      .slice(0, 5), // Limit to 5 for the hero carousel
     [initialProperties]
   );
 
   const newForSale = useMemo(() =>
     initialProperties
-      .filter(p => p.type === 'sale')
+      .filter(p => p.type === 'sale' && !p.isHotDeal) // Exclude hot deals to avoid repetition
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
       .slice(0, 8),
     [initialProperties]
@@ -246,7 +292,7 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
 
   const newForRent = useMemo(() =>
     initialProperties
-      .filter(p => p.type === 'rent')
+      .filter(p => p.type === 'rent' && !p.isHotDeal) // Exclude hot deals
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
       .slice(0, 8),
     [initialProperties]
