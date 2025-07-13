@@ -7,7 +7,7 @@ import { getPendingProperties, updatePropertyStatusAction } from '@/lib/actions'
 import type { Property } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, ShieldX, Check, X } from 'lucide-react';
+import { Loader2, ShieldX, Check, X, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -117,4 +117,3 @@ export default function ApprovalPage() {
         </div>
     );
 }
-
