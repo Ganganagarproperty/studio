@@ -7,10 +7,13 @@ import { getPendingProperties, updatePropertyStatusAction } from '@/lib/actions'
 import type { Property } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, ShieldX, Check, X, CheckCircle } from 'lucide-react';
+import { Loader2, ShieldX, Check, X, CheckCircle, BedDouble, Bath, Maximize } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
-import Link from 'next/link';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '@/components/ui/dialog';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 
 export default function ApprovalPage() {
     const { user, isPremium } = useAppStore();
@@ -18,6 +21,7 @@ export default function ApprovalPage() {
     const [pendingProperties, setPendingProperties] = useState<Property[]>([]);
     const [loading, setLoading] = useState(true);
     const [isProcessing, startProcessing] = useTransition();
+    const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
 
     useEffect(() => {
         if (isPremium) {
@@ -83,9 +87,13 @@ export default function ApprovalPage() {
                                 </div>
                                 <p className="text-lg font-bold text-primary">₹{property.price.toLocaleString('en-IN')}</p>
                                 <p className="text-sm text-muted-foreground line-clamp-3">{property.description}</p>
-                                <Button asChild variant="outline" size="sm">
-                                    <Link href={`/property/${property.id}`} target="_blank">View Full Details</Link>
-                                </Button>
+                                <Dialog>
+                                    <DialogTrigger asChild>
+                                        <Button variant="outline" size="sm" onClick={() => setSelectedProperty(property)}>
+                                            View Full Details
+                                        </Button>
+                                    </DialogTrigger>
+                                </Dialog>
                             </CardContent>
                             <CardFooter className="flex gap-4">
                                 <Button
@@ -113,6 +121,96 @@ export default function ApprovalPage() {
                     <h2 className="text-2xl md:text-3xl font-headline font-bold mb-2">All Caught Up!</h2>
                     <p className="text-muted-foreground">There are no pending properties to review.</p>
                 </div>
+            )}
+
+            {selectedProperty && (
+                <Dialog open={!!selectedProperty} onOpenChange={(isOpen) => !isOpen && setSelectedProperty(null)}>
+                    <DialogContent className="max-w-4xl w-full h-[90vh] flex flex-col p-2 sm:p-4">
+                        <DialogHeader className="flex-shrink-0 flex-row items-center justify-between border-b pb-2 px-2 sm:px-4">
+                            <DialogTitle className="text-lg font-headline truncate">{selectedProperty.title}</DialogTitle>
+                            <DialogClose asChild>
+                                <Button variant="ghost" size="icon"><X/></Button>
+                            </DialogClose>
+                        </DialogHeader>
+                        <div className="flex-grow overflow-y-auto pr-4">
+                            <div className="grid md:grid-cols-2 gap-8 py-4">
+                                <div>
+                                    <Carousel className="w-full rounded-lg overflow-hidden shadow-lg border">
+                                        <CarouselContent>
+                                            {selectedProperty.images.map((img, index) => (
+                                                <CarouselItem key={index}>
+                                                    <div className="aspect-video relative">
+                                                        <Image
+                                                            src={img}
+                                                            alt={`${selectedProperty.title} image ${index + 1}`}
+                                                            fill
+                                                            className="object-cover w-full h-full"
+                                                        />
+                                                    </div>
+                                                </CarouselItem>
+                                            ))}
+                                        </CarouselContent>
+                                        <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2 z-10 h-8 w-8 bg-black/30 hover:bg-black/60 text-white border-0" />
+                                        <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2 z-10 h-8 w-8 bg-black/30 hover:bg-black/60 text-white border-0" />
+                                    </Carousel>
+                                    <Card className="mt-4">
+                                        <CardHeader>
+                                            <CardTitle>Key Features</CardTitle>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <ul className="space-y-2">
+                                                {selectedProperty.features.map((feature, index) => (
+                                                    <li key={index} className="flex items-center gap-2 text-muted-foreground">
+                                                        <CheckCircle className="h-4 w-4 text-green-500" />
+                                                        <span>{feature}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </CardContent>
+                                    </Card>
+                                </div>
+                                <div>
+                                    <Badge variant={selectedProperty.type === 'sale' ? 'default' : 'secondary'} className="capitalize mb-2">
+                                        For {selectedProperty.type}
+                                    </Badge>
+                                    <h1 className="text-2xl font-headline font-bold text-primary">{selectedProperty.title}</h1>
+                                    <p className="text-muted-foreground mt-1">{selectedProperty.address}</p>
+
+                                    <Separator className="my-4" />
+
+                                    <p className="text-3xl font-bold font-headline text-accent">
+                                        ₹{selectedProperty.price.toLocaleString('en-IN')}
+                                    </p>
+                                    
+                                    <div className="grid grid-cols-3 gap-4 text-center my-4">
+                                        <div className="flex flex-col items-center justify-center gap-1 p-2 rounded-md bg-muted/50">
+                                            <BedDouble className="h-6 w-6 text-primary" />
+                                            <span className="font-semibold">{selectedProperty.bedrooms}</span>
+                                            <span className="text-xs text-muted-foreground">Beds</span>
+                                        </div>
+                                        <div className="flex flex-col items-center justify-center gap-1 p-2 rounded-md bg-muted/50">
+                                            <Bath className="h-6 w-6 text-primary" />
+                                            <span className="font-semibold">{selectedProperty.bathrooms}</span>
+                                            <span className="text-xs text-muted-foreground">Baths</span>
+                                        </div>
+                                        <div className="flex flex-col items-center justify-center gap-1 p-2 rounded-md bg-muted/50">
+                                            <Maximize className="h-6 w-6 text-primary" />
+                                            <span className="font-semibold">{selectedProperty.area}</span>
+                                            <span className="text-xs text-muted-foreground">sqft</span>
+                                        </div>
+                                    </div>
+
+                                    <Separator className="my-4" />
+
+                                    <h3 className="font-bold text-lg mb-2">Description</h3>
+                                    <p className="text-muted-foreground text-sm leading-relaxed">
+                                        {selectedProperty.description}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </DialogContent>
+                </Dialog>
             )}
         </div>
     );

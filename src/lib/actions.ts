@@ -325,7 +325,7 @@ export async function getMyProperties(userId: string): Promise<Property[]> {
 export async function getPendingProperties(): Promise<Property[]> {
     if (!db) return [];
     try {
-        const snapshot = await db.collection('properties').where('status', '==', 'pending').orderBy('createdAt', 'desc').get();
+        const snapshot = await db.collection('properties').where('status', '==', 'pending').get();
         if (snapshot.empty) return [];
 
         return snapshot.docs.map(doc => {
