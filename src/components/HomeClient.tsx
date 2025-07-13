@@ -15,7 +15,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-import { Search, Award, KeyRound, ArrowRight, Flame, Tag, BedDouble, Bath, Maximize } from 'lucide-react';
+import { Search, Award, KeyRound, ArrowRight, Flame, Tag, BedDouble, Bath, Maximize, Upload } from 'lucide-react';
 import type { Property, Notification } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
@@ -312,3 +312,5 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
     </div>
   );
 }
+
+    
