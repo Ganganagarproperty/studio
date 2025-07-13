@@ -23,6 +23,7 @@ export type Property = {
   isNegotiable?: boolean;
   createdAt?: string;
   userId?: string;
+  status: 'pending' | 'approved' | 'declined';
 };
 
 // This type is now different from the form values, as the form sends raw files

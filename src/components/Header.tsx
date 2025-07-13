@@ -1,9 +1,10 @@
+
 'use client';
 
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
-import { LogOut, Heart, Upload, UserCircle, Languages, Menu, Home, List, Map as MapIcon, Bell } from 'lucide-react';
+import { LogOut, Heart, Upload, UserCircle, Languages, Menu, Home, List, Map as MapIcon, Bell, ShieldCheck } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -109,12 +110,20 @@ export function Header() {
                         </Link>
                     </DropdownMenuItem>
                     {isPremium && (
-                      <DropdownMenuItem asChild>
-                          <Link href="/notifications/upload">
-                              <Bell className="mr-2 h-4 w-4" />
-                              <span>{t('uploadNotification')}</span>
-                          </Link>
-                      </DropdownMenuItem>
+                      <>
+                        <DropdownMenuItem asChild>
+                            <Link href="/admin/approval">
+                                <ShieldCheck className="mr-2 h-4 w-4" />
+                                <span>Approval</span>
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href="/notifications/upload">
+                                <Bell className="mr-2 h-4 w-4" />
+                                <span>{t('uploadNotification')}</span>
+                            </Link>
+                        </DropdownMenuItem>
+                      </>
                     )}
                     <DropdownMenuItem onClick={logout}>
                         <LogOut className="mr-2 h-4 w-4" />
@@ -178,6 +187,11 @@ export function Header() {
                         <SheetClose asChild>
                            <Link href="/my-properties" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Logo className="h-4 w-4"/> {t('myProperties')}</Link>
                         </SheetClose>
+                        {isPremium && (
+                             <SheetClose asChild>
+                               <Link href="/admin/approval" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><ShieldCheck/> Approval</Link>
+                            </SheetClose>
+                        )}
                     </nav>
 
                     <div className="mt-auto space-y-4">

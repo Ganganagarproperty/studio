@@ -12,17 +12,23 @@ const FREE_LISTING_LIMIT = 3;
 
 // --- PROPERTY ACTIONS ---
 
-export async function getProperties(limit: number, lastVisible?: DocumentData | null): Promise<{ properties: Property[], lastVisible: DocumentData | null }> {
+export async function getProperties(limit?: number, lastVisible?: DocumentData | null): Promise<{ properties: Property[], lastVisible: DocumentData | null }> {
   try {
     if (!db) throw new Error("Firestore not initialized.");
     
-    let query = db.collection('properties').orderBy('createdAt', 'desc').limit(limit);
+    let query = db.collection('properties')
+                  .where('status', '==', 'approved')
+                  .orderBy('createdAt', 'desc');
+
+    if (limit) {
+      query = query.limit(limit);
+    }
 
     if (lastVisible) {
       query = query.startAfter(lastVisible);
     }
     
-    const snapshot = await db.collection('properties').get();
+    const snapshot = await query.get();
     
     if (snapshot.empty) return { properties: [], lastVisible: null };
     
@@ -72,7 +78,7 @@ export async function getPropertiesByIds(ids: string[]): Promise<Property[]> {
 
         const propertiesMap = new Map<string, Property>();
         docSnapshots.forEach(doc => {
-            if (doc.exists) {
+            if (doc.exists && doc.data()?.status === 'approved') {
                 const data = doc.data()!;
                 propertiesMap.set(doc.id, {
                     id: doc.id,
@@ -82,7 +88,6 @@ export async function getPropertiesByIds(ids: string[]): Promise<Property[]> {
             }
         });
         
-        // Return properties in the same order as the original `ids` array
         return ids.map(id => propertiesMap.get(id)).filter(Boolean) as Property[];
 
     } catch (error) {
@@ -123,7 +128,6 @@ export async function addPropertyAction(formData: FormData, userId: string) {
     if (!db || !storageBucket) return { error: "Server not initialized." };
 
     try {
-        // 1. Extract and validate data from FormData
         const rawData = Object.fromEntries(formData.entries());
         const validation = propertyUploadSchema.safeParse(rawData);
 
@@ -133,7 +137,6 @@ export async function addPropertyAction(formData: FormData, userId: string) {
              return { error: `Invalid data provided. First error: ${validation.error.issues[0].message}` };
         }
         
-        // 2. Check if user is premium or has reached their listing limit
         const userRecord = await auth.getUser(userId);
         const userPhone = userRecord.phoneNumber;
         const isPremium = userPhone ? PREMIUM_USERS.includes(userPhone) : false;
@@ -145,7 +148,6 @@ export async function addPropertyAction(formData: FormData, userId: string) {
             }
         }
         
-        // 3. Extract images and upload to Firebase Storage
         const imageUrls: string[] = [];
         const imageFiles = Array.from(formData.entries())
             .filter(([key]) => key.startsWith('image_'))
@@ -167,25 +169,21 @@ export async function addPropertyAction(formData: FormData, userId: string) {
             imageUrls.push(url);
         }
 
-        // 4. Prepare data for Firestore
         const propertyData = {
-            ...validation.data, // use validated data
+            ...validation.data,
             images: imageUrls,
             features: validation.data.keyFeatures.split(',').map(f => f.trim()).filter(Boolean),
             userId,
             createdAt: new Date(),
+            status: 'pending' as const, // Set default status to pending
         };
         const { keyFeatures, ...finalPropertyData } = propertyData;
 
-        // 5. Save to Firestore
         const docRef = await db.collection('properties').add(finalPropertyData);
 
-        // 6. Revalidate paths
-        revalidatePath('/');
-        revalidatePath('/listings');
         revalidatePath('/my-properties');
         
-        return { success: 'Property submitted successfully!', propertyId: docRef.id };
+        return { success: 'Property submitted for review!', propertyId: docRef.id };
     } catch (error: any) {
         console.error("Error in addPropertyAction:", error);
         return { error: error.message || 'Failed to submit property.' };
@@ -231,6 +229,7 @@ export async function updatePropertyAction(propertyId: string, data: UpdatePrope
         const propertyData = {
             ...validation.data,
             features: validation.data.keyFeatures.split(',').map(f => f.trim()).filter(Boolean),
+            status: 'pending' as const, // Reset status to pending on edit
         };
         const { keyFeatures, ...finalPropertyData } = propertyData;
 
@@ -238,10 +237,9 @@ export async function updatePropertyAction(propertyId: string, data: UpdatePrope
 
         revalidatePath(`/property/${propertyId}`);
         revalidatePath('/my-properties');
-        revalidatePath('/listings');
-        revalidatePath('/');
+        revalidatePath('/admin/approval');
 
-        return { success: 'Property updated successfully!', propertyId };
+        return { success: 'Property updated and submitted for re-approval!', propertyId };
     } catch (error: any) {
         console.error(`Error updating property ${propertyId}:`, error);
         return { error: error.message || "Failed to update property." };
@@ -254,7 +252,12 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
         const docRef = db.collection('properties').doc(propertyId);
         const doc = await docRef.get();
         if (!doc.exists || doc.data()?.userId !== userId) {
-            return { error: "Property not found or permission denied." };
+            // Allow premium users to delete any property
+            const user = await auth.getUser(userId);
+            const isPremium = user.phoneNumber ? PREMIUM_USERS.includes(user.phoneNumber) : false;
+            if (!isPremium) {
+                return { error: "Property not found or permission denied." };
+            }
         }
 
         const images = doc.data()?.images || [];
@@ -272,6 +275,7 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
         revalidatePath('/my-properties');
         revalidatePath('/listings');
         revalidatePath('/');
+        revalidatePath('/admin/approval');
         return { success: 'Property deleted successfully.' };
     } catch (error: any) {
         console.error(`Error deleting property ${propertyId}:`, error);
@@ -282,7 +286,6 @@ export async function deletePropertyAction(propertyId: string, userId: string) {
 export async function getMyProperties(userId: string): Promise<Property[]> {
     try {
         if (!db) throw new Error("Firestore not initialized.");
-        // Query without sorting first to avoid composite index requirement
         const snapshot = await db.collection('properties').where('userId', '==', userId).get();
         if (snapshot.empty) return [];
 
@@ -295,13 +298,57 @@ export async function getMyProperties(userId: string): Promise<Property[]> {
             } as Property;
         });
 
-        // Sort properties by creation date descending in code
         properties.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
         
         return properties;
     } catch (error) {
         console.error(`Error fetching properties for user ${userId}:`, error);
         return [];
+    }
+}
+
+export async function getPendingProperties(): Promise<Property[]> {
+    if (!db) return [];
+    try {
+        const snapshot = await db.collection('properties').where('status', '==', 'pending').orderBy('createdAt', 'desc').get();
+        if (snapshot.empty) return [];
+
+        return snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: doc.id,
+                ...data,
+                createdAt: data.createdAt.toDate().toISOString(),
+            } as Property;
+        });
+    } catch (error) {
+        console.error("Error fetching pending properties:", error);
+        return [];
+    }
+}
+
+export async function updatePropertyStatusAction(propertyId: string, status: 'approved' | 'declined', userId: string) {
+    if (!db || !auth) return { error: "Server not initialized." };
+    try {
+        const user = await auth.getUser(userId);
+        const isPremium = user.phoneNumber ? PREMIUM_USERS.includes(user.phoneNumber) : false;
+
+        if (!isPremium) {
+            return { error: "You do not have permission to perform this action." };
+        }
+
+        const docRef = db.collection('properties').doc(propertyId);
+        await docRef.update({ status });
+
+        revalidatePath('/admin/approval');
+        revalidatePath('/listings');
+        revalidatePath(`/property/${propertyId}`);
+        revalidatePath('/');
+
+        return { success: `Property has been ${status}.` };
+    } catch (error: any) {
+        console.error(`Error updating property ${propertyId} status:`, error);
+        return { error: error.message || 'Failed to update property status.' };
     }
 }
 

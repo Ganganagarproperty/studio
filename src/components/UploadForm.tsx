@@ -40,6 +40,7 @@ import { Card, CardContent } from "./ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import type { Property } from "@/lib/types";
 import { Label } from "./ui/label";
+import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 
 const MAX_IMAGES = 3;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -104,6 +105,8 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   const [isCheckingStatus, setIsCheckingStatus] = useState(true);
   const [limitReached, setLimitReached] = useState(false);
   const [isPremium, setIsPremium] = useState(false);
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
+
 
   const isEditMode = !!propertyToEdit;
   const uploadFormSchema = getUploadFormSchema(isEditMode);
@@ -144,7 +147,6 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   const currentAreaInputMode = watch("areaInputMode");
 
   useEffect(() => {
-    // For edit mode, set the initial state for the tabs
     if (isEditMode) {
       if (propertyToEdit.areaInputMode) setValue('areaInputMode', propertyToEdit.areaInputMode);
       if (propertyToEdit.priceInputMode) setValue('priceInputMode', propertyToEdit.priceInputMode);
@@ -256,7 +258,6 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   };
 
   const handleGenerateDescription = () => {
-    // This is a placeholder as AI generation is not part of this request.
     console.log("Generate Description Clicked");
     toast({
         title: "AI Generation Placeholder",
@@ -273,26 +274,22 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
     startSubmittingTransition(async () => {
         try {
             if (isEditMode) {
-                // Edit mode does not handle new image uploads in this implementation
-                const { images, ...updateData } = data; // Exclude form's 'images' field
+                const { images, ...updateData } = data;
                 const result = await updatePropertyAction(propertyToEdit.id, updateData, user.uid);
                 if (result.error) {
                     toast({ variant: "destructive", title: "Update Failed", description: result.error });
                 } else {
-                    toast({ title: "Property Updated!", description: "Your property has been updated successfully." });
-                    router.push(`/property/${result.propertyId}`);
+                    toast({ title: "Property Updated!", description: "Your property has been submitted for re-approval." });
+                    router.push(`/my-properties`);
                 }
             } else {
-                // Create a FormData object to send files and data
                 const formData = new FormData();
                 Object.entries(data).forEach(([key, value]) => {
                     if (key === 'images') {
-                        // Append each file to the FormData object
                         (value as File[]).forEach((file, index) => {
                             formData.append(`image_${index}`, file);
                         });
                     } else if (value !== undefined && value !== null) {
-                        // Append other form data as strings
                         formData.append(key, String(value));
                     }
                 });
@@ -302,10 +299,10 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
                 if (result.error) {
                     toast({ variant: "destructive", title: "Submission Failed", description: result.error });
                 } else {
-                    toast({ title: "Property Submitted!", description: "Your property has been listed successfully." });
+                    toast({ title: "Property Submitted!", description: "Your property is now pending review." });
                     form.reset();
                     setImagePreviews([]);
-                    router.push(`/property/${result.propertyId}`);
+                    setShowSuccessMessage(true);
                 }
             }
         } catch (error: any) {
@@ -343,6 +340,24 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
             </CardContent>
           </Card>
       )
+  }
+
+  if (showSuccessMessage) {
+    return (
+        <Card>
+            <CardContent className="p-10 text-center">
+                <AlertCircle className="mx-auto h-16 w-16 text-green-500 mb-4" />
+                <h3 className="text-2xl font-headline font-bold mb-2">Submission Received!</h3>
+                <Alert>
+                    <AlertTitle>What Happens Next?</AlertTitle>
+                    <AlertDescription>
+                        Your property is now pending review. It will be listed on our page within 12-24 hours after approval. If we find anything suspicious, we may decline the request. You can check the status on your 'My Properties' page.
+                    </AlertDescription>
+                </Alert>
+                <Button onClick={() => router.push('/my-properties')} className="mt-6">View My Properties</Button>
+            </CardContent>
+        </Card>
+    )
   }
 
   return (
