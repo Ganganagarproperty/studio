@@ -89,7 +89,6 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
               )}>
                 <Link href={`/property/${property.id}`} className="block h-full w-full relative group rounded-xl overflow-hidden shadow-lg border">
                   <Image
-                    key={property.id} // Essential for forcing re-render on slide change
                     src={property.images[0]}
                     alt={property.title}
                     fill
@@ -172,54 +171,6 @@ const QuickLinksSection: FC = () => {
   );
 };
 
-// Simplified, lighter card for use inside carousels to improve performance
-const CarouselPropertyCard: FC<{ property: Property }> = ({ property }) => {
-  const { t } = useTranslation();
-  return (
-    <Link href={`/property/${property.id}`} className="block h-full">
-      <div className="group relative flex flex-col h-full w-full overflow-hidden rounded-lg bg-card shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-accent/20 hover:shadow-2xl">
-        <div className="aspect-[4/3] relative block w-full overflow-hidden">
-          <Image
-            src={property.images[0]}
-            alt={property.title}
-            fill
-            className="object-cover transition-transform duration-500 group-hover:scale-110"
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            data-ai-hint="house exterior"
-          />
-        </div>
-        <div className="p-3 sm:p-4 space-y-3 sm:space-y-4 flex flex-col flex-grow">
-          <h3 className="text-lg sm:text-xl font-headline font-bold truncate">{property.title}</h3>
-          <p className="text-sm text-neutral-300 truncate">{property.address}</p>
-          <p className="text-xl sm:text-2xl font-bold font-headline text-primary">
-            ₹{property.price.toLocaleString('en-IN')}
-          </p>
-          <div className="flex justify-around text-sm text-muted-foreground border-t pt-3 sm:pt-4">
-            {property.bedrooms > 0 && (
-              <div className="flex flex-col items-center gap-1">
-                <BedDouble className="h-5 w-5 text-accent" />
-                <span className="text-xs text-foreground">{property.bedrooms} {t('beds')}</span>
-              </div>
-            )}
-            {property.bathrooms > 0 && (
-              <div className="flex flex-col items-center gap-1">
-                <Bath className="h-5 w-5 text-accent" />
-                <span className="text-xs text-foreground">{property.bathrooms} {t('baths')}</span>
-              </div>
-            )}
-            <div className="flex flex-col items-center gap-1">
-              <Maximize className="h-5 w-5 text-accent" />
-              <span className="text-xs text-foreground">
-                {property.area} {t('sqft')}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Link>
-  );
-};
-
 const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property[]; sectionClassName?: string }> = ({ title, properties, sectionClassName }) => {
   const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
   if (properties.length === 0) return null;
@@ -239,7 +190,6 @@ const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property
           <CarouselContent className="-ml-4">
             {properties.map((property) => (
               <CarouselItem key={property.id} className="pl-4 basis-full xs:basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
-                 {/* Using the full PropertyCard here for now, can be swapped for CarouselPropertyCard if more optimization is needed */}
                 <PropertyCard property={property} />
               </CarouselItem>
             ))}
