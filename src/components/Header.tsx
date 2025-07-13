@@ -26,6 +26,7 @@ import dynamic from 'next/dynamic';
 import { Logo } from './Logo';
 import { useTranslation } from '@/hooks/use-translation';
 import { Separator } from './ui/separator';
+import { ScrollArea } from './ui/scroll-area';
 
 const LoginDialog = dynamic(() => import('@/components/LoginDialog').then((mod) => mod.LoginDialog), {
   ssr: false,
@@ -117,12 +118,6 @@ export function Header() {
                                 <span>Approval</span>
                             </Link>
                         </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                            <Link href="/notifications/upload">
-                                <Bell className="mr-2 h-4 w-4" />
-                                <span>{t('uploadNotification')}</span>
-                            </Link>
-                        </DropdownMenuItem>
                       </>
                     )}
                     <DropdownMenuItem onClick={logout}>
@@ -158,44 +153,45 @@ export function Header() {
                         <span className="sr-only">Open menu</span>
                     </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-full max-w-xs sm:max-w-sm flex flex-col">
-                    <SheetHeader>
+                <SheetContent side="right" className="w-full max-w-xs sm:max-w-sm flex flex-col p-0">
+                    <SheetHeader className="p-6 pb-0">
                         <SheetTitle className="sr-only">Menu</SheetTitle>
                         <SheetDescription className="sr-only">
                             Primary navigation and account options.
                         </SheetDescription>
                     </SheetHeader>
-                    <nav className="flex flex-col gap-4 text-lg mt-8">
-                        <SheetClose asChild>
-                            <Link href="/" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Home/> {t('home')}</Link>
-                        </SheetClose>
-                        <SheetClose asChild>
-                            <Link href="/listings" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><List/> {t('listings')}</Link>
-                        </SheetClose>
-                         <SheetClose asChild>
-                            <Link href="/notifications" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Bell/> {t('notifications')}</Link>
-                        </SheetClose>
-                        <SheetClose asChild>
-                            <Link href="/map" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><MapIcon/> {t('map')}</Link>
-                        </SheetClose>
-                        <SheetClose asChild>
-                           <Link href="/upload" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Upload/> {t('listProperty')}</Link>
-                        </SheetClose>
-                        <SheetClose asChild>
-                           <Link href="/favourites" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Heart/> {t('favourites')}</Link>
-                        </SheetClose>
-                        <SheetClose asChild>
-                           <Link href="/my-properties" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Logo className="h-4 w-4"/> {t('myProperties')}</Link>
-                        </SheetClose>
-                        {isPremium && (
-                             <SheetClose asChild>
-                               <Link href="/admin/approval" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><ShieldCheck/> Approval</Link>
+                    <ScrollArea className="flex-grow my-4">
+                        <nav className="flex flex-col gap-4 text-lg px-6">
+                            <SheetClose asChild>
+                                <Link href="/" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Home/> {t('home')}</Link>
                             </SheetClose>
-                        )}
-                    </nav>
+                            <SheetClose asChild>
+                                <Link href="/listings" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><List/> {t('listings')}</Link>
+                            </SheetClose>
+                             <SheetClose asChild>
+                                <Link href="/notifications" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Bell/> {t('notifications')}</Link>
+                            </SheetClose>
+                            <SheetClose asChild>
+                                <Link href="/map" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><MapIcon/> {t('map')}</Link>
+                            </SheetClose>
+                            <SheetClose asChild>
+                               <Link href="/upload" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Upload/> {t('listProperty')}</Link>
+                            </SheetClose>
+                            <SheetClose asChild>
+                               <Link href="/favourites" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Heart/> {t('favourites')}</Link>
+                            </SheetClose>
+                            <SheetClose asChild>
+                               <Link href="/my-properties" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Logo className="h-4 w-4"/> {t('myProperties')}</Link>
+                            </SheetClose>
+                            {isPremium && (
+                                 <SheetClose asChild>
+                                   <Link href="/admin/approval" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><ShieldCheck/> Approval</Link>
+                                </SheetClose>
+                            )}
+                        </nav>
+                    </ScrollArea>
 
-                    <div className="mt-auto space-y-4">
-                        <Separator />
+                    <div className="mt-auto space-y-4 p-6 border-t">
                         <Button variant="ghost" onClick={toggleLanguage} className="w-full justify-start p-2 gap-3 text-lg"><Languages /><span>{language === 'en' ? 'हिन्दी में बदलें' : 'Switch to English'}</span></Button>
                          <Separator />
                          {user ? (
