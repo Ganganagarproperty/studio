@@ -3,15 +3,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from '@/hooks/use-toast';
@@ -20,23 +11,31 @@ import { RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult } fro
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { useRouter } from 'next/navigation';
+import { useAppStore } from '@/hooks/use-app-store';
 
-// Declare RecaptchaVerifier in a wider scope
 let recaptchaVerifier: RecaptchaVerifier | null = null;
 
-export function LoginDialog({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+export default function LoginPage() {
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [loading, setLoading] = useState(false);
-  const [recaptchaLoading, setRecaptchaLoading] = useState(false);
+  const [recaptchaLoading, setRecaptchaLoading] = useState(true); // Start as true
   const recaptchaContainerRef = useRef<HTMLDivElement | null>(null);
   const { toast } = useToast();
   const { t } = useTranslation();
+  const router = useRouter();
+  const { user } = useAppStore();
+
+  useEffect(() => {
+    if (user) {
+      router.push('/');
+    }
+  }, [user, router]);
   
-  // Initialize reCAPTCHA immediately when dialog opens
   const initializeRecaptcha = useCallback(async () => {
     if (recaptchaVerifier || !recaptchaContainerRef.current) return;
     
@@ -44,33 +43,31 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
     try {
       recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, {
         'size': 'invisible',
-        'callback': () => {
-          // reCAPTCHA solved
-        },
+        'callback': () => {},
         'expired-callback': () => {
           toast({
             variant: "destructive",
             title: "reCAPTCHA Expired",
             description: "Please try signing in again.",
           });
+          cleanupRecaptcha();
+          initializeRecaptcha();
         }
       });
       
-      // Wait for reCAPTCHA to be fully rendered
       await recaptchaVerifier.render();
     } catch (error) {
       console.error("Error initializing reCAPTCHA:", error);
       toast({
         variant: "destructive",
         title: "reCAPTCHA Error",
-        description: "Failed to initialize security verification. Please try again.",
+        description: "Failed to initialize security verification. Please refresh the page.",
       });
     } finally {
       setRecaptchaLoading(false);
     }
   }, [toast]);
 
-  // Clean up reCAPTCHA
   const cleanupRecaptcha = useCallback(() => {
     if (recaptchaVerifier) {
       try {
@@ -82,23 +79,16 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Initialize reCAPTCHA when dialog opens
   useEffect(() => {
-    if (open && !recaptchaVerifier) {
-      // Use a small delay to ensure DOM is ready
-      const timeoutId = setTimeout(() => {
-        initializeRecaptcha();
-      }, 100);
-      
-      return () => clearTimeout(timeoutId);
-    }
+    const timeoutId = setTimeout(() => {
+      initializeRecaptcha();
+    }, 100);
     
     return () => {
-      if (!open) {
-        cleanupRecaptcha();
-      }
+      clearTimeout(timeoutId);
+      cleanupRecaptcha();
     };
-  }, [open, initializeRecaptcha, cleanupRecaptcha]);
+  }, [initializeRecaptcha, cleanupRecaptcha]);
   
   const handleSendOtp = async () => {
     if (!recaptchaVerifier) {
@@ -110,7 +100,6 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // Basic phone number validation
     const phoneNumber = `+91${phone.trim()}`;
     if (!/^\+91\d{10}$/.test(phoneNumber)) {
       toast({ 
@@ -138,7 +127,6 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
         description: error.message 
       });
       
-      // Recreate reCAPTCHA after error
       cleanupRecaptcha();
       setTimeout(() => {
         initializeRecaptcha();
@@ -165,8 +153,8 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
         title: "Login Successful", 
         description: "Welcome! You are now logged in." 
       });
-      setOpen(false);
-    } catch (error: any) {
+      router.push('/'); // Redirect to home on success
+    } catch (error: any) => {
       console.error("Error verifying OTP:", error);
       toast({ 
         variant: "destructive", 
@@ -178,19 +166,6 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
     }
   };
   
-  // Reset state when dialog is closed
-  useEffect(() => {
-    if (!open) {
-      setPhone('');
-      setOtp('');
-      setStep('phone');
-      setConfirmationResult(null);
-      setLoading(false);
-      setRecaptchaLoading(false);
-    }
-  }, [open]);
-
-  // Handle Enter key press
   const handleKeyDown = useCallback((e: React.KeyboardEvent, action: () => void) => {
     if (e.key === 'Enter' && !loading && !recaptchaLoading) {
       action();
@@ -198,79 +173,71 @@ export function LoginDialog({ children }: { children: React.ReactNode }) {
   }, [loading, recaptchaLoading]);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {children}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>{t('loginDialogTitle')}</DialogTitle>
-          <DialogDescription>
-            {step === 'phone' ? t('loginDialogPhoneDesc') : t('loginDialogOtpDesc')}
-          </DialogDescription>
-        </DialogHeader>
-        
-        <div className="relative"> {/* Added relative positioning to the content wrapper */}
-            {step === 'phone' ? (
-            <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="phone" className="text-right">{t('phone')}</Label>
-                <div className="col-span-3 flex items-center gap-2">
-                    <span className="text-sm border h-10 px-3 py-2 rounded-md bg-muted text-muted-foreground">+91</span>
-                    <Input
-                    id="phone"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="9414876196"
-                    className="flex-1"
-                    type="tel"
-                    onKeyDown={(e) => handleKeyDown(e, handleSendOtp)}
-                    disabled={loading || recaptchaLoading}
-                    />
+    <div className="container py-12 flex items-center justify-center min-h-[calc(100vh-10rem)]">
+        <Card className="w-full max-w-md">
+            <CardHeader className="text-center">
+                <CardTitle className="text-2xl">{t('loginDialogTitle')}</CardTitle>
+                <CardDescription>
+                    {step === 'phone' ? t('loginDialogPhoneDesc') : t('loginDialogOtpDesc')}
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="relative">
+                {step === 'phone' ? (
+                <div className="grid gap-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="phone">{t('phone')}</Label>
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm border h-10 px-3 py-2 rounded-md bg-muted text-muted-foreground">+91</span>
+                            <Input
+                                id="phone"
+                                value={phone}
+                                onChange={(e) => setPhone(e.target.value)}
+                                placeholder="9414876196"
+                                className="flex-1"
+                                type="tel"
+                                onKeyDown={(e) => handleKeyDown(e, handleSendOtp)}
+                                disabled={loading || recaptchaLoading}
+                            />
+                        </div>
+                    </div>
                 </div>
+                ) : (
+                <div className="grid gap-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="otp">{t('otp')}</Label>
+                        <Input
+                            id="otp"
+                            value={otp}
+                            onChange={(e) => setOtp(e.target.value)}
+                            placeholder="e.g. 123456"
+                            type="text"
+                            maxLength={6}
+                            onKeyDown={(e) => handleKeyDown(e, handleVerifyOtp)}
+                            disabled={loading}
+                        />
+                    </div>
                 </div>
-            </div>
-            ) : (
-            <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="otp" className="text-right">{t('otp')}</Label>
-                <Input
-                    id="otp"
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
-                    placeholder="e.g. 123456"
-                    className="col-span-3"
-                    type="text"
-                    maxLength={6}
-                    onKeyDown={(e) => handleKeyDown(e, handleVerifyOtp)}
-                    disabled={loading}
+                )}
+                
+                <div 
+                    ref={recaptchaContainerRef} 
+                    className={cn(
+                        "min-h-[80px] flex justify-center items-center",
+                        step !== 'phone' && 'hidden'
+                    )}
                 />
-                </div>
-            </div>
-            )}
-            
-            {/* Container for reCAPTCHA challenge */}
-            <div 
-                ref={recaptchaContainerRef} 
-                className={cn(
-                    "min-h-[80px] flex justify-center items-center z-[60]",
-                    step !== 'phone' && 'hidden'
-                )} 
-            />
-        </div>
-        
-        <DialogFooter className="pt-2">
-          <Button 
-            onClick={step === 'phone' ? handleSendOtp : handleVerifyOtp} 
-            disabled={loading || recaptchaLoading}
-            className="w-full"
-          >
-            {(loading || recaptchaLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {step === 'phone' ? t('sendOtp') : t('verifyLogin')}
-          </Button>
-        </DialogFooter>
-        
-      </DialogContent>
-    </Dialog>
+            </CardContent>
+            <CardFooter>
+                <Button 
+                    onClick={step === 'phone' ? handleSendOtp : handleVerifyOtp} 
+                    disabled={loading || recaptchaLoading}
+                    className="w-full"
+                >
+                    {(loading || recaptchaLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {step === 'phone' ? t('sendOtp') : t('verifyLogin')}
+                </Button>
+            </CardFooter>
+        </Card>
+    </div>
   );
 }

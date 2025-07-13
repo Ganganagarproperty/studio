@@ -22,16 +22,10 @@ import {
     SheetTitle,
     SheetDescription
 } from "@/components/ui/sheet";
-import dynamic from 'next/dynamic';
 import { Logo } from './Logo';
 import { useTranslation } from '@/hooks/use-translation';
 import { Separator } from './ui/separator';
 import { ScrollArea } from './ui/scroll-area';
-
-const LoginDialog = dynamic(() => import('@/components/LoginDialog').then((mod) => mod.LoginDialog), {
-  ssr: false,
-  loading: () => <Button className="rounded-full font-bold" disabled>Loading...</Button>
-});
 
 export function Header() {
   const { user, logout, language, setLanguage, isPremium } = useAppStore();
@@ -127,9 +121,9 @@ export function Header() {
                 </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <LoginDialog>
-              <Button className="rounded-full font-bold">{t('loginSignUp')}</Button>
-            </LoginDialog>
+            <Button asChild className="rounded-full font-bold">
+              <Link href="/login">{t('loginSignUp')}</Link>
+            </Button>
           )}
         </div>
 
@@ -142,9 +136,9 @@ export function Header() {
                     </Link>
                 </Button>
             ) : (
-                <LoginDialog>
-                    <Button className="rounded-full font-bold">{t('loginSignUp')}</Button>
-                </LoginDialog>
+                <Button asChild className="rounded-full font-bold">
+                  <Link href="/login">{t('loginSignUp')}</Link>
+                </Button>
             )}
             <Sheet>
                 <SheetTrigger asChild>
@@ -200,9 +194,9 @@ export function Header() {
                             }} className="w-full justify-start p-2 gap-3 text-lg"><LogOut/>{t('logout')}</Button>
                         ) : (
                             <SheetClose asChild>
-                                <LoginDialog>
-                                    <Button className="w-full text-lg">{t('loginSignUp')}</Button>
-                                </LoginDialog>
+                                <Button asChild className="w-full text-lg">
+                                    <Link href="/login">{t('loginSignUp')}</Link>
+                                </Button>
                             </SheetClose>
                         )}
                     </div>

@@ -3,9 +3,9 @@
 import { UploadForm } from "@/components/UploadForm";
 import { useAppStore } from "@/hooks/use-app-store";
 import { Button } from "@/components/ui/button";
-import { LoginDialog } from "@/components/LoginDialog";
 import { Lock } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
+import Link from "next/link";
 
 export default function UploadPage() {
     const { user } = useAppStore();
@@ -20,9 +20,9 @@ export default function UploadPage() {
                     </div>
                     <h1 className="text-3xl md:text-4xl font-bold font-headline mb-4">{t('accessDenied')}</h1>
                     <p className="text-muted-foreground mb-8">{t('loginToUpload')}</p>
-                    <LoginDialog>
-                        <Button size="lg" className="rounded-full font-bold">{t('loginToContinue')}</Button>
-                    </LoginDialog>
+                    <Button size="lg" asChild className="rounded-full font-bold">
+                        <Link href="/login">{t('loginToContinue')}</Link>
+                    </Button>
                 </div>
             </div>
         )

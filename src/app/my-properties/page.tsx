@@ -21,7 +21,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { deletePropertyAction, getMyProperties } from '@/lib/actions';
-import { LoginDialog } from "@/components/LoginDialog";
 import { useTranslation } from '@/hooks/use-translation';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
@@ -121,9 +120,9 @@ export default function MyPropertiesPage() {
                 <div className="text-center py-20 px-10 bg-card rounded-lg flex flex-col items-center border border-dashed border-border max-w-2xl">
                      <h1 className="text-3xl md:text-4xl font-bold font-headline mb-4">{t('accessRestricted')}</h1>
                     <p className="text-muted-foreground mb-8">{t('loginToViewMyProperties')}</p>
-                    <LoginDialog>
-                        <Button size="lg" className="rounded-full font-bold">{t('loginToContinue')}</Button>
-                    </LoginDialog>
+                    <Button asChild size="lg" className="rounded-full font-bold">
+                      <Link href="/login">{t('loginToContinue')}</Link>
+                    </Button>
                 </div>
             </div>
         );
