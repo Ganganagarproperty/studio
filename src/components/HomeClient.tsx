@@ -341,15 +341,13 @@ const ViewAllPropertiesSection: FC = () => {
 export function HomeClient({ initialProperties, recentNotifications, initialNewLaunches }: HomeClientProps) {
   const { t } = useTranslation();
 
-  const hotDeals = useMemo(() =>
+  const heroProperties = useMemo(() => 
     initialProperties
       .filter(p => p.isHotDeal)
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
-      .slice(0, 8), // More items for the new carousel
+      .slice(0, 5), 
     [initialProperties]
   );
-
-  const heroProperties = useMemo(() => initialProperties.filter(p => p.isHotDeal).slice(0, 5), [initialProperties]);
 
   const newForSale = useMemo(() =>
     initialProperties
