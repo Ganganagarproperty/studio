@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Search, ListRestart, SlidersHorizontal, Loader2 } from 'lucide-react';
+import { Search, ListRestart, SlidersHorizontal, Loader2, ChevronDown } from 'lucide-react';
 import type { Property, NewLaunch } from '@/lib/types';
 import { Label } from './ui/label';
 import { Switch } from './ui/switch';
@@ -84,6 +84,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   const [bedrooms, setBedrooms] = useState('any');
   const [sortBy, setSortBy] = useState('newest');
   const [isHotDeal, setIsHotDeal] = useState(searchParams.get('hotDeal') === 'true');
+  const [showAllNewLaunches, setShowAllNewLaunches] = useState(false);
   
   const [isLoadingMore, startLoadingMore] = useTransition();
 
@@ -99,8 +100,13 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setAllProperties(initialProperties);
     setLastVisible(initialLastVisible);
     setHasMore(!!initialLastVisible);
+    setShowAllNewLaunches(false);
 
   }, [searchParams, initialProperties, initialLastVisible]);
+
+  const displayedNewLaunches = useMemo(() => {
+    return showAllNewLaunches ? initialNewLaunches : initialNewLaunches.slice(0, 2);
+  }, [showAllNewLaunches, initialNewLaunches]);
 
 
   const filteredAndSortedProperties = useMemo(() => {
@@ -277,10 +283,17 @@ export const ListingsClient: FC<ListingsClientProps> = ({
           <div className='mb-12'>
               <h2 className="text-2xl font-bold font-headline mb-6 text-center">New Launches & Featured Projects</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-                  {initialNewLaunches.map(launch => (
+                  {displayedNewLaunches.map(launch => (
                       <NewLaunchCard key={launch.id} launch={launch} />
                   ))}
               </div>
+              {initialNewLaunches.length > 2 && !showAllNewLaunches && (
+                <div className="mt-8 text-center">
+                    <Button onClick={() => setShowAllNewLaunches(true)} variant="outline">
+                        Show All New Launches <ChevronDown className="ml-2 h-4 w-4" />
+                    </Button>
+                </div>
+              )}
               <Separator className="my-12" />
           </div>
       )}
