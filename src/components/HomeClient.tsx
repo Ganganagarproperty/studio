@@ -349,7 +349,7 @@ export function HomeClient({ initialProperties, recentNotifications, initialNewL
     [initialProperties]
   );
 
-  const heroProperties = useMemo(() => hotDeals.slice(0, 5), [hotDeals]);
+  const heroProperties = useMemo(() => initialProperties.filter(p => p.isHotDeal).slice(0, 5), [initialProperties]);
 
   const newForSale = useMemo(() =>
     initialProperties
