@@ -150,7 +150,7 @@ const QuickLinksSection: FC = () => {
                 <p className="text-sm sm:text-base text-muted-foreground mb-10 max-w-2xl mx-auto text-center">
                     {t('quicklyFindProperties')}
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 md:gap-6">
+                <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 md:gap-6">
                     {categories.map((category) => (
                         <Link href={category.href} key={category.label} className="group text-center space-y-3">
                             <div className="relative aspect-square w-full rounded-2xl overflow-hidden shadow-lg transform transition-all duration-300 group-hover:scale-105 group-hover:shadow-primary/30">
@@ -159,7 +159,7 @@ const QuickLinksSection: FC = () => {
                                     alt={category.label}
                                     fill
                                     className="object-cover"
-                                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                                    sizes="(max-width: 640px) 33vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 16vw"
                                     data-ai-hint={category.hint}
                                 />
                                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
