@@ -15,7 +15,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-import { Search, Award, KeyRound, ArrowRight, Flame, Tag, BedDouble, Bath, Maximize, Upload } from 'lucide-react';
+import { Search, Award, KeyRound, ArrowRight, Flame, Tag, BedDouble, Bath, Maximize, Upload, Building, Home as HomeIcon, LandPlot, Store } from 'lucide-react';
 import type { Property, Notification } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
@@ -132,47 +132,49 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
 };
 
 const QuickLinksSection: FC = () => {
-  const { t } = useTranslation();
-  return (
-    <section className="py-8 md:py-12 bg-card">
-      <div className="container text-center">
-        <h2 className="text-2xl sm:text-3xl font-bold font-headline mb-4">{t('startYourSearch')}</h2>
-        <p className="text-sm sm:text-base text-muted-foreground mb-8 max-w-2xl mx-auto">
-          {t('quicklyFindProperties')}
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
-          <Button asChild size="lg" className="rounded-full font-bold grow sm:grow-0" variant="outline">
-            <Link href="/listings?type=sale">
-              <Tag className="mr-2 h-5 w-5" />
-              {t('forSale')}
-            </Link>
-          </Button>
-          <Button asChild size="lg" className="rounded-full font-bold grow sm:grow-0" variant="outline">
-            <Link href="/listings?type=rent">
-              <KeyRound className="mr-2 h-5 w-5" />
-              {t('forRent')}
-            </Link>
-          </Button>
-          <Button asChild size="lg" className="rounded-full font-bold grow sm:grow-0" variant="outline">
-            <Link href="/listings?hotDeal=true">
-              <Flame className="mr-2 h-5 w-5" />
-              {t('hotDeals')}
-            </Link>
-          </Button>
-          <Button asChild size="lg" className="rounded-full font-bold grow sm:grow-0">
-            <Link href="/upload">
-              <Upload className="mr-2 h-5 w-5" />
-              {t('listProperty')}
-            </Link>
-          </Button>
-        </div>
-      </div>
-    </section>
-  );
+    const { t } = useTranslation();
+
+    const categories = [
+        { label: t('houses'), href: '/listings?propertyType=House', imageUrl: 'https://placehold.co/300x400.png', hint: 'modern house' },
+        { label: t('apartments'), href: '/listings?propertyType=Apartment', imageUrl: 'https://placehold.co/300x400.png', hint: 'apartment building' },
+        { label: t('forSale'), href: '/listings?type=sale', imageUrl: 'https://placehold.co/300x400.png', hint: 'house for sale sign' },
+        { label: t('forRent'), href: '/listings?type=rent', imageUrl: 'https://placehold.co/300x400.png', hint: 'apartment interior' },
+        { label: t('land'), href: '/listings?propertyType=Land', imageUrl: 'https://placehold.co/300x400.png', hint: 'empty land' },
+        { label: t('commercial'), href: '/listings?propertyType=Shop%2FRretail', imageUrl: 'https://placehold.co/300x400.png', hint: 'storefront' },
+    ];
+
+    return (
+        <section className="py-12 md:py-16 bg-card">
+            <div className="container">
+                <h2 className="text-2xl sm:text-3xl font-bold font-headline mb-4 text-center">{t('startYourSearch')}</h2>
+                <p className="text-sm sm:text-base text-muted-foreground mb-10 max-w-2xl mx-auto text-center">
+                    {t('quicklyFindProperties')}
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 md:gap-6">
+                    {categories.map((category) => (
+                        <Link href={category.href} key={category.label} className="group text-center space-y-3">
+                            <div className="relative aspect-square w-full rounded-2xl overflow-hidden shadow-lg transform transition-all duration-300 group-hover:scale-105 group-hover:shadow-primary/30">
+                                <Image
+                                    src={category.imageUrl}
+                                    alt={category.label}
+                                    fill
+                                    className="object-cover"
+                                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                                    data-ai-hint={category.hint}
+                                />
+                                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+                            </div>
+                            <span className="font-semibold text-sm sm:text-base group-hover:text-primary transition-colors">{category.label}</span>
+                        </Link>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
 };
 
 const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property[]; sectionClassName?: string }> = ({ title, properties, sectionClassName }) => {
-  const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
+  const plugin = useRef(Autoplay({ delay: 1000, stopOnInteraction: true }));
   if (properties.length === 0) return null;
   return (
     <section className={cn("py-12 md:py-20", sectionClassName)}>
@@ -234,7 +236,7 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
 
   const newForSale = useMemo(() =>
     initialProperties
-      .filter(p => p.type === 'sale' && !p.isHotDeal) // Exclude hot deals to avoid repetition
+      .filter(p => p.type === 'sale') // Exclude hot deals to avoid repetition
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
       .slice(0, 8),
     [initialProperties]
@@ -242,7 +244,7 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
 
   const newForRent = useMemo(() =>
     initialProperties
-      .filter(p => p.type === 'rent' && !p.isHotDeal) // Exclude hot deals
+      .filter(p => p.type === 'rent') // Exclude hot deals
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
       .slice(0, 8),
     [initialProperties]
