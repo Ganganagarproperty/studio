@@ -126,8 +126,8 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:inline-flex" />
-        <CarouselNext className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:inline-flex" />
+        <CarouselPrevious className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:inline-flex" />
+        <CarouselNext className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:inline-flex" />
       </Carousel>
     </section>
   );
@@ -177,6 +177,15 @@ const NewLaunchesCarousel: FC<{ properties: Property[] }> = ({ properties }) => 
                         isActive ? "opacity-100 scale-100" : "opacity-50 scale-90"
                       )}
                     >
+                      <div className="relative w-full aspect-video md:w-2/3 md:h-full">
+                        <Image
+                          src={property.images[0]}
+                          alt={property.title}
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                        />
+                      </div>
                       <CardContent className="w-full md:w-1/3 p-6 space-y-4 flex flex-col justify-between self-stretch">
                         <div>
                            <div className="flex items-center gap-3 mb-4">
@@ -199,15 +208,6 @@ const NewLaunchesCarousel: FC<{ properties: Property[] }> = ({ properties }) => 
                           Contact
                         </Button>
                       </CardContent>
-                      <div className="w-full md:w-2/3 h-64 md:h-full relative">
-                        <Image
-                          src={property.images[0]}
-                          alt={property.title}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width: 768px) 100vw, 50vw"
-                        />
-                      </div>
                     </Card>
                   </Link>
                 </CarouselItem>
@@ -248,7 +248,7 @@ const QuickLinksSection: FC = () => {
                     {categories.map((category) => {
                         const Icon = category.icon;
                         return (
-                            <Link href={category.href} key={category.label} className="group text-center flex flex-col items-center">
+                             <Link href={category.href} key={category.label} className="group text-center flex flex-col items-center">
                                 <div className="relative mb-3">
                                     <div className="relative h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-background flex items-center justify-center shadow-lg transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:scale-110 group-hover:-translate-y-2">
                                         <Icon className="h-8 w-8 sm:h-10 sm:w-10 transition-colors" />
@@ -360,5 +360,3 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
     </div>
   );
 }
-
-    
