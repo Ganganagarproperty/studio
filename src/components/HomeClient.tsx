@@ -16,17 +16,19 @@ import {
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 import { Search, Award, KeyRound, ArrowRight, Flame, Tag, BedDouble, Bath, Maximize, Upload, Building, Home as HomeIcon, LandPlot, Store } from 'lucide-react';
-import type { Property, Notification } from '@/lib/types';
+import type { Property, Notification, NewLaunch } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
 import { NotificationMarquee } from './NotificationMarquee';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Card, CardContent } from './ui/card';
+import { Logo } from './Logo';
 
 interface HomeClientProps {
   initialProperties: Property[];
   recentNotifications: Notification[];
+  initialNewLaunches: NewLaunch[];
 }
 
 const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
@@ -61,19 +63,26 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
           <p className="text-base sm:text-lg md:text-xl text-neutral-200 mb-8 max-w-3xl animate-fade-in-up">
             {t('discoverFineSelection')}
           </p>
-          <Button size="lg" asChild className="rounded-full font-bold text-base md:text-lg animate-fade-in-up hover:scale-105 transition-transform duration-300 hover:accent-glow" style={{ animationDelay: '0.5s' }}>
-            <Link href="/listings">
-              <Search className="mr-2 h-5 w-5" />
-              {t('startSearching')}
+          <div className="w-full max-w-2xl mt-4">
+             <Link href="/listings" className="block">
+                <div className="relative">
+                    <div className="flex items-center w-full h-16 bg-background rounded-full pl-6 pr-2 shadow-lg hover:shadow-primary/20 transition-shadow">
+                        <Search className="h-6 w-6 text-muted-foreground" />
+                        <span className="ml-4 text-muted-foreground text-lg hidden sm:inline-block">Search by property or location...</span>
+                        <Button className="ml-auto rounded-full font-bold h-12 w-32 text-base">
+                            Search
+                        </Button>
+                    </div>
+                </div>
             </Link>
-          </Button>
+          </div>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="relative w-full h-[50vh] md:h-[60vh] min-h-[350px] overflow-hidden bg-background">
+    <section className="relative w-full h-[60vh] md:h-[70vh] min-h-[400px] overflow-hidden bg-background">
       <Carousel
         setApi={setApi}
         plugins={[plugin.current]}
@@ -84,12 +93,9 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
       >
         <CarouselContent className="-ml-0 h-full">
           {properties.map((property, index) => (
-            <CarouselItem key={property.id} className="pl-0 basis-full sm:basis-5/6 md:basis-4/5 lg:basis-3/4 xl:basis-2/3">
-              <div className={cn(
-                "transition-all duration-500 ease-in-out h-full p-2",
-                index === current ? "opacity-100 scale-100" : "opacity-40 scale-90"
-              )}>
-                <Link href={`/property/${property.id}`} className="block h-full w-full relative group rounded-xl overflow-hidden shadow-lg border">
+            <CarouselItem key={property.id} className="pl-0 basis-full">
+              <div className="h-full w-full">
+                <Link href={`/property/${property.id}`} className="block h-full w-full relative group">
                   <Image
                     src={property.images[0]}
                     alt={property.title}
@@ -97,44 +103,45 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
                     priority={index < 2} // Prioritize only the first couple of images
                     className="object-cover"
                     data-ai-hint="house luxury"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 66vw"
+                    sizes="100vw"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-                  <div className="relative z-10 h-full flex flex-col justify-end items-start text-white p-4 sm:p-6 md:p-8">
-                    <Badge variant="default" className="text-sm sm:text-base font-bold mb-3 shadow-lg accent-glow py-1 px-2 sm:px-3 border-2 border-white/50 bg-primary hover:bg-primary/90">
-                      <Award className="mr-2 h-5 w-5" />
-                      {t('hotDeal')}
-                    </Badge>
-                    <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold font-headline mb-1 text-glow">
-                      {property.title}
-                    </h2>
-                    <p className="text-sm sm:text-base text-neutral-200 mb-2 max-w-2xl">
-                      {property.address}
-                    </p>
-                    <p className="text-xl sm:text-2xl md:text-3xl font-bold font-headline text-accent mb-4">
-                      ₹{property.price.toLocaleString('en-IN')}
-                      {property.type === 'rent' && <span className="text-sm sm:text-base text-neutral-300 font-body font-normal"> / {t('rent')}</span>}
-                    </p>
-                    <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <Button size="icon" className="rounded-full pointer-events-none">
-                        <ArrowRight className="h-5 w-5" />
-                      </Button>
-                    </div>
-                  </div>
                 </Link>
               </div>
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:inline-flex" />
-        <CarouselNext className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:inline-flex" />
       </Carousel>
+
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="relative z-10 container flex flex-col items-center text-center text-white px-4">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-headline mb-4 text-glow animate-fade-in-down">
+              {t('findYourDreamProperty')}
+            </h1>
+            <p className="text-base sm:text-lg md:text-xl text-neutral-200 mb-8 max-w-3xl animate-fade-in-up">
+              {t('discoverFineSelection')}
+            </p>
+            <div className="w-full max-w-2xl mt-4">
+             <Link href="/listings" className="block">
+                <div className="relative">
+                    <div className="flex items-center w-full h-16 bg-background rounded-full pl-6 pr-2 shadow-lg hover:shadow-primary/20 transition-shadow">
+                        <Search className="h-6 w-6 text-muted-foreground" />
+                        <span className="ml-4 text-muted-foreground text-lg hidden sm:inline-block">Search by property or location...</span>
+                        <Button className="ml-auto rounded-full font-bold h-12 w-32 text-base">
+                            Search
+                        </Button>
+                    </div>
+                </div>
+            </Link>
+          </div>
+        </div>
+      </div>
     </section>
   );
 };
 
 
-const NewLaunchesCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
+const NewLaunchesCarousel: FC<{ launches: NewLaunch[] }> = ({ launches }) => {
   const plugin = useRef(Autoplay({ delay: 4000, stopOnInteraction: true }));
   const [api, setApi] = useState<CarouselApi>();
   const [current, setCurrent] = useState(0);
@@ -149,7 +156,10 @@ const NewLaunchesCarousel: FC<{ properties: Property[] }> = ({ properties }) => 
     };
   }, [api]);
   
-  if (properties.length === 0) return null;
+  if (launches.length === 0) return null;
+
+  const inquiryText = (title: string) => `Hello, I am interested in the new launch project: "${title}". Please provide more details.`;
+  const whatsappUrl = (text: string) => `https://wa.me/919414876196?text=${encodeURIComponent(text)}`;
 
   return (
     <section className="py-12 md:py-20 bg-background overflow-hidden">
@@ -166,11 +176,10 @@ const NewLaunchesCarousel: FC<{ properties: Property[] }> = ({ properties }) => 
           className="w-full"
         >
           <CarouselContent className="-ml-4">
-            {properties.map((property, index) => {
+            {launches.map((launch, index) => {
               const isActive = index === current;
               return (
-                <CarouselItem key={property.id} className="pl-4 basis-full md:basis-4/5 lg:basis-3/4">
-                  <Link href={`/property/${property.id}`} className="block h-full">
+                <CarouselItem key={launch.id} className="pl-4 basis-full md:basis-4/5 lg:basis-3/4">
                     <Card
                       className={cn(
                         "flex flex-col md:flex-row items-center w-full h-full overflow-hidden transition-all duration-500 ease-in-out bg-gradient-to-br from-card to-primary/10",
@@ -179,8 +188,8 @@ const NewLaunchesCarousel: FC<{ properties: Property[] }> = ({ properties }) => 
                     >
                       <div className="relative w-full aspect-video md:w-2/3 md:h-full">
                         <Image
-                          src={property.images[0]}
-                          alt={property.title}
+                          src={launch.images[0]}
+                          alt={launch.title}
                           fill
                           className="object-cover"
                           sizes="(max-width: 768px) 100vw, 50vw"
@@ -189,27 +198,26 @@ const NewLaunchesCarousel: FC<{ properties: Property[] }> = ({ properties }) => 
                       <CardContent className="w-full md:w-1/3 p-6 space-y-4 flex flex-col justify-between self-stretch">
                         <div>
                            <div className="flex items-center gap-3 mb-4">
-                                <Avatar className="h-12 w-12 border-2 border-muted">
-                                    <AvatarImage src={`https://placehold.co/100x100.png`} alt="Builder" data-ai-hint="logo company" />
-                                    <AvatarFallback>S</AvatarFallback>
+                                <Avatar className="h-12 w-12 border-2 border-muted p-1 bg-background">
+                                    <Logo className="h-full w-full object-contain" />
                                 </Avatar>
                                 <div>
-                                    <p className="font-bold text-base">Builder Name</p>
-                                    <p className="text-xs text-primary hover:underline">View Projects</p>
+                                    <p className="font-bold text-base">Ganganagar Property</p>
                                 </div>
                             </div>
 
-                          <h3 className="font-headline text-xl font-bold">{property.title}</h3>
-                          <p className="text-muted-foreground text-sm">{property.address}</p>
-                          <p className="font-bold text-accent text-lg my-2">₹{property.price.toLocaleString('en-IN')}</p>
-                          <p className="text-sm text-muted-foreground">{property.propertyType}</p>
+                          <h3 className="font-headline text-xl font-bold">{launch.title}</h3>
+                          <p className="text-muted-foreground text-sm">{launch.location}</p>
+                          <p className="font-bold text-accent text-lg my-2">{launch.projectType}</p>
+                          <p className="text-sm text-muted-foreground">{launch.status}</p>
                         </div>
-                        <Button className="w-full rounded-full font-bold">
-                          Contact
+                        <Button asChild className="w-full rounded-full font-bold">
+                           <a href={whatsappUrl(inquiryText(launch.title))} target="_blank" rel="noopener noreferrer">
+                              Contact
+                           </a>
                         </Button>
                       </CardContent>
                     </Card>
-                  </Link>
                 </CarouselItem>
               );
             })}
@@ -240,7 +248,7 @@ const QuickLinksSection: FC = () => {
     return (
         <section className="py-12 md:py-16 bg-card">
             <div className="container">
-                <div className="sticky top-[80px] z-30 py-4 bg-card -mx-4 px-4 mb-8">
+                 <div className="sticky top-[80px] z-30 py-4 bg-card -mx-4 px-4 mb-8">
                     <Link href="/listings" className="block">
                         <div className="relative max-w-2xl mx-auto">
                             <div className="flex items-center w-full h-14 bg-background rounded-full pl-6 pr-2 shadow-lg hover:shadow-primary/20 transition-shadow">
@@ -330,7 +338,7 @@ const ViewAllPropertiesSection: FC = () => {
   );
 };
 
-export function HomeClient({ initialProperties, recentNotifications }: HomeClientProps) {
+export function HomeClient({ initialProperties, recentNotifications, initialNewLaunches }: HomeClientProps) {
   const { t } = useTranslation();
 
   const hotDeals = useMemo(() =>
@@ -366,7 +374,7 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
     <div className="flex flex-col">
       <HeroCarousel properties={heroProperties} />
       {recentNotifications.length > 0 && <NotificationMarquee notifications={recentNotifications} />}
-      <NewLaunchesCarousel properties={hotDeals} />
+      <NewLaunchesCarousel launches={initialNewLaunches} />
       <QuickLinksSection />
       <ListingsCarouselSection title={saleTitle} properties={newForSale} sectionClassName="bg-card" />
       <ListingsCarouselSection title={rentTitle} properties={newForRent} sectionClassName="bg-background" />

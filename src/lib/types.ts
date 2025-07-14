@@ -77,8 +77,8 @@ export type GenerateImageCaptionInput = {
 export type NewLaunch = {
   id: string;
   title: string;
-  projectType: 'Colony' | 'Apartments' | 'Commercial' | 'Township' | 'Villas' | 'Farmhouse Scheme' | 'Other';
-  status: 'Pre-launch' | 'Under Construction' | 'Ready to Move';
+  projectType: string;
+  status: string;
   description: string;
   location: string;
   amenities: string[];
