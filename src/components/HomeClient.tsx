@@ -240,6 +240,20 @@ const QuickLinksSection: FC = () => {
     return (
         <section className="py-12 md:py-16 bg-card">
             <div className="container">
+                <div className="sticky top-[80px] z-30 py-4 bg-card -mx-4 px-4 mb-8">
+                    <Link href="/listings" className="block">
+                        <div className="relative max-w-2xl mx-auto">
+                            <div className="flex items-center w-full h-14 bg-background rounded-full pl-6 pr-2 shadow-lg hover:shadow-primary/20 transition-shadow">
+                                <Search className="h-6 w-6 text-muted-foreground" />
+                                <span className="ml-4 text-muted-foreground text-lg">Search by property or location...</span>
+                                <Button className="ml-auto rounded-full font-bold h-10 w-28">
+                                    Search
+                                </Button>
+                            </div>
+                        </div>
+                    </Link>
+                </div>
+
                 <h2 className="text-2xl sm:text-3xl font-bold font-headline mb-4 text-center">{t('startYourSearch')}</h2>
                 <p className="text-sm sm:text-base text-muted-foreground mb-12 max-w-2xl mx-auto text-center">
                     {t('quicklyFindProperties')}
