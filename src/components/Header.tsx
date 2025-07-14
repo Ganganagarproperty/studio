@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
-import { LogOut, Heart, Upload, UserCircle, Languages, Menu, Home, List, Map as MapIcon, Bell, ShieldCheck } from 'lucide-react';
+import { LogOut, Heart, Upload, UserCircle, Languages, Menu, Home, List, Map as MapIcon, Bell, ShieldCheck, Rocket } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -107,9 +107,15 @@ export function Header() {
                     {isPremium && (
                       <>
                         <DropdownMenuItem asChild>
+                            <Link href="/new-launch">
+                                <Rocket className="mr-2 h-4 w-4" />
+                                <span>Add New Launch</span>
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
                             <Link href="/admin/approval">
                                 <ShieldCheck className="mr-2 h-4 w-4" />
-                                <span>Approval</span>
+                                <span>Approval Queue</span>
                             </Link>
                         </DropdownMenuItem>
                       </>
@@ -178,9 +184,14 @@ export function Header() {
                                <Link href="/my-properties" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Logo className="h-4 w-4"/> {t('myProperties')}</Link>
                             </SheetClose>
                             {isPremium && (
-                                 <SheetClose asChild>
-                                   <Link href="/admin/approval" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><ShieldCheck/> Approval</Link>
+                                <>
+                                <SheetClose asChild>
+                                   <Link href="/new-launch" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Rocket/> Add New Launch</Link>
                                 </SheetClose>
+                                 <SheetClose asChild>
+                                   <Link href="/admin/approval" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><ShieldCheck/> Approval Queue</Link>
+                                </SheetClose>
+                                </>
                             )}
                         </nav>
                     </ScrollArea>
@@ -208,4 +219,3 @@ export function Header() {
     </header>
   );
 }
-    

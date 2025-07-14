@@ -2,7 +2,7 @@
 'use server';
 
 import { db, auth, storageBucket } from './firebase-admin';
-import type { Property, Notification, MapData, UpdatePropertyPayload } from './types';
+import type { Property, Notification, MapData, UpdatePropertyPayload, NewLaunch } from './types';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { DocumentData, QueryDocumentSnapshot } from 'firebase-admin/firestore';
@@ -618,6 +618,82 @@ export async function deleteMapAction(mapId: string, userId: string) {
         return { success: 'Map deleted successfully.' };
     } catch (error: any) {
         return { error: error.message || "Failed to delete map." };
+    }
+}
+
+// --- NEW LAUNCH ACTIONS ---
+export async function addNewLaunchAction(formData: FormData, userId: string) {
+    if (!db || !storageBucket) return { error: "Server not initialized." };
+
+    try {
+        const user = await auth.getUser(userId);
+        const isPremium = user.phoneNumber ? PREMIUM_USERS.includes(user.phoneNumber) : false;
+        if (!isPremium) {
+            return { error: "You do not have permission to perform this action." };
+        }
+
+        const rawData = Object.fromEntries(formData.entries());
+        // Basic validation for required fields
+        if (!rawData.title || !rawData.developer || !rawData.projectType || !rawData.status || !rawData.description || !rawData.location || !rawData.amenities) {
+            return { error: 'Please fill out all required fields.' };
+        }
+
+        const imageUrls: string[] = [];
+        const imageFiles = Array.from(formData.entries())
+            .filter(([key]) => key.startsWith('image_'))
+            .map(([, value]) => value as File);
+
+        if (imageFiles.length === 0) {
+            return { error: 'Please upload at least one image.' };
+        }
+
+        for (const [index, fileData] of imageFiles.entries()) {
+            const buffer = Buffer.from(await fileData.arrayBuffer());
+            const filePath = `new_launches/${userId}/${Date.now()}-${index}-${fileData.name}`;
+            
+            const file = storageBucket.file(filePath);
+            await file.save(buffer, {
+                metadata: { contentType: fileData.type },
+            });
+            const [url] = await file.getSignedUrl({ action: 'read', expires: '03-09-2491' });
+            imageUrls.push(url);
+        }
+        
+        let brochureUrl: string | undefined = undefined;
+        const brochureFile = formData.get('brochure') as File | null;
+        if (brochureFile && brochureFile.size > 0) {
+            const buffer = Buffer.from(await brochureFile.arrayBuffer());
+            const filePath = `new_launches/${userId}/${Date.now()}-brochure-${brochureFile.name}`;
+            const file = storageBucket.file(filePath);
+            await file.save(buffer, { metadata: { contentType: brochureFile.type } });
+            [brochureUrl] = await file.getSignedUrl({ action: 'read', expires: '03-09-2491' });
+        }
+
+
+        const newLaunchData = {
+            title: rawData.title as string,
+            developer: rawData.developer as string,
+            projectType: rawData.projectType as NewLaunch['projectType'],
+            status: rawData.status as NewLaunch['status'],
+            description: rawData.description as string,
+            location: rawData.location as string,
+            amenities: (rawData.amenities as string).split(',').map(a => a.trim()).filter(Boolean),
+            images: imageUrls,
+            brochureUrl,
+            reraNumber: rawData.reraNumber as string || undefined,
+            createdAt: new Date(),
+            userId,
+        };
+
+        const docRef = await db.collection('new_launches').add(newLaunchData);
+
+        revalidatePath('/'); // Revalidate home page for new launches section
+        revalidatePath('/new-launch');
+
+        return { success: 'New Launch added successfully!', launchId: docRef.id };
+    } catch (error: any) {
+        console.error("Error in addNewLaunchAction:", error);
+        return { error: error.message || 'Failed to submit new launch.' };
     }
 }
 

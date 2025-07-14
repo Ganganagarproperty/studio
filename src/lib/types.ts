@@ -73,3 +73,19 @@ export type GenerateImageCaptionInput = {
   propertyType: string;
   keyFeatures: string;
 };
+
+export type NewLaunch = {
+  id: string;
+  title: string;
+  developer: string;
+  projectType: 'Colony' | 'Apartments' | 'Commercial' | 'Other';
+  status: 'Pre-launch' | 'Under Construction' | 'Ready to Move';
+  description: string;
+  location: string;
+  amenities: string[];
+  images: string[];
+  brochureUrl?: string;
+  reraNumber?: string;
+  createdAt: string;
+  userId: string;
+};
