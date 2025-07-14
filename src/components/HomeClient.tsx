@@ -135,12 +135,12 @@ const QuickLinksSection: FC = () => {
     const { t } = useTranslation();
 
     const categories = [
-        { label: t('houses'), href: '/listings?propertyType=House', imageUrl: 'https://placehold.co/300x400.png', hint: 'modern house' },
-        { label: t('apartments'), href: '/listings?propertyType=Apartment', imageUrl: 'https://placehold.co/300x400.png', hint: 'apartment building' },
-        { label: t('forSale'), href: '/listings?type=sale', imageUrl: 'https://placehold.co/300x400.png', hint: 'house for sale sign' },
-        { label: t('forRent'), href: '/listings?type=rent', imageUrl: 'https://placehold.co/300x400.png', hint: 'apartment interior' },
-        { label: t('land'), href: '/listings?propertyType=Land', imageUrl: 'https://placehold.co/300x400.png', hint: 'empty land' },
-        { label: t('commercial'), href: '/listings?propertyType=Shop%2FRretail', imageUrl: 'https://placehold.co/300x400.png', hint: 'storefront' },
+        { label: t('houses'), href: '/listings?propertyType=House', icon: HomeIcon },
+        { label: t('apartments'), href: '/listings?propertyType=Apartment', icon: Building },
+        { label: t('forSale'), href: '/listings?type=sale', icon: Tag },
+        { label: t('forRent'), href: '/listings?type=rent', icon: KeyRound },
+        { label: t('land'), href: '/listings?propertyType=Land', icon: LandPlot },
+        { label: t('commercial'), href: '/listings?propertyType=Shop%2FRretail', icon: Store },
     ];
 
     return (
@@ -151,22 +151,17 @@ const QuickLinksSection: FC = () => {
                     {t('quicklyFindProperties')}
                 </p>
                 <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 md:gap-6">
-                    {categories.map((category) => (
-                        <Link href={category.href} key={category.label} className="group text-center space-y-3">
-                            <div className="relative aspect-square w-full rounded-2xl overflow-hidden shadow-lg transform transition-all duration-300 group-hover:scale-105 group-hover:shadow-primary/30">
-                                <Image
-                                    src={category.imageUrl}
-                                    alt={category.label}
-                                    fill
-                                    className="object-cover"
-                                    sizes="(max-width: 640px) 33vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 16vw"
-                                    data-ai-hint={category.hint}
-                                />
-                                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
-                            </div>
-                            <span className="font-semibold text-sm sm:text-base group-hover:text-primary transition-colors">{category.label}</span>
-                        </Link>
-                    ))}
+                    {categories.map((category) => {
+                        const Icon = category.icon;
+                        return (
+                            <Link href={category.href} key={category.label} className="group text-center space-y-3 flex flex-col items-center">
+                                <div className="flex items-center justify-center h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-background group-hover:bg-primary group-hover:text-primary-foreground text-primary transition-all duration-300 shadow-md group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-primary/30">
+                                    <Icon className="h-8 w-8 sm:h-10 sm:w-10" />
+                                </div>
+                                <span className="font-semibold text-sm sm:text-base group-hover:text-primary transition-colors">{category.label}</span>
+                            </Link>
+                        );
+                    })}
                 </div>
             </div>
         </section>
