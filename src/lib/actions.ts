@@ -670,7 +670,7 @@ export async function addNewLaunchAction(formData: FormData, userId: string) {
         }
 
 
-        const newLaunchData = {
+        const newLaunchData: any = {
             title: rawData.title as string,
             projectType: rawData.projectType as NewLaunch['projectType'],
             status: rawData.status as NewLaunch['status'],
@@ -678,11 +678,15 @@ export async function addNewLaunchAction(formData: FormData, userId: string) {
             location: rawData.location as string,
             amenities: (rawData.amenities as string).split(',').map(a => a.trim()).filter(Boolean),
             images: imageUrls,
-            brochureUrl,
             reraNumber: rawData.reraNumber as string || undefined,
             createdAt: new Date(),
             userId,
         };
+        
+        if (brochureUrl) {
+            newLaunchData.brochureUrl = brochureUrl;
+        }
+
 
         const docRef = await db.collection('new_launches').add(newLaunchData);
 
