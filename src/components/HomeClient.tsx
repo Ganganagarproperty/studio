@@ -135,12 +135,12 @@ const QuickLinksSection: FC = () => {
     const { t } = useTranslation();
 
     const categories = [
-        { label: t('houses'), href: '/listings?propertyType=House', icon: HomeIcon },
-        { label: t('apartments'), href: '/listings?propertyType=Apartment', icon: Building },
-        { label: t('forSale'), href: '/listings?type=sale', icon: Tag },
-        { label: t('forRent'), href: '/listings?type=rent', icon: KeyRound },
-        { label: t('land'), href: '/listings?propertyType=Land', icon: LandPlot },
-        { label: t('commercial'), href: '/listings?propertyType=Shop%2FRretail', icon: Store },
+        { label: t('houses'), href: '/listings?propertyType=House', icon: HomeIcon, imageHint: 'modern house exterior' },
+        { label: t('apartments'), href: '/listings?propertyType=Apartment', icon: Building, imageHint: 'apartment building' },
+        { label: t('forSale'), href: '/listings?type=sale', icon: Tag, imageHint: 'house with for sale sign' },
+        { label: t('forRent'), href: '/listings?type=rent', icon: KeyRound, imageHint: 'apartment key' },
+        { label: t('land'), href: '/listings?propertyType=Land', icon: LandPlot, imageHint: 'empty land plot' },
+        { label: t('commercial'), href: '/listings?propertyType=Shop%2FRretail', icon: Store, imageHint: 'store front' },
     ];
 
     return (
@@ -150,18 +150,24 @@ const QuickLinksSection: FC = () => {
                 <p className="text-sm sm:text-base text-muted-foreground mb-10 max-w-2xl mx-auto text-center">
                     {t('quicklyFindProperties')}
                 </p>
-                <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 md:gap-6">
-                    {categories.map((category) => {
-                        const Icon = category.icon;
-                        return (
-                            <Link href={category.href} key={category.label} className="group text-center space-y-3 flex flex-col items-center">
-                                <div className="flex items-center justify-center h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-background group-hover:bg-primary group-hover:text-primary-foreground text-primary transition-all duration-300 shadow-md group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-primary/30">
-                                    <Icon className="h-8 w-8 sm:h-10 sm:w-10" />
+                <div className="grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-10 md:gap-x-6">
+                    {categories.map((category) => (
+                        <Link href={category.href} key={category.label} className="group text-center flex flex-col items-center">
+                            <div className="relative w-full max-w-[150px]">
+                                <div className="relative pt-[40%] bg-muted rounded-lg w-full transition-all duration-300 group-hover:bg-primary/80">
+                                    <Image
+                                        src={`https://placehold.co/200x200.png`}
+                                        alt={category.label}
+                                        width={200}
+                                        height={200}
+                                        data-ai-hint={category.imageHint}
+                                        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[90%] h-auto transition-transform duration-300 group-hover:scale-110"
+                                    />
                                 </div>
-                                <span className="font-semibold text-sm sm:text-base group-hover:text-primary transition-colors">{category.label}</span>
-                            </Link>
-                        );
-                    })}
+                            </div>
+                            <span className="font-semibold text-sm sm:text-base mt-3 group-hover:text-primary transition-colors">{category.label}</span>
+                        </Link>
+                    ))}
                 </div>
             </div>
         </section>
