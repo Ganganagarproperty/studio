@@ -82,7 +82,7 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   }
 
   return (
-    <section className="relative w-full h-[60vh] md:h-[70vh] min-h-[400px] overflow-hidden bg-background">
+    <section className="relative w-full h-[50vh] md:h-[60vh] min-h-[350px] overflow-hidden bg-background">
       <Carousel
         setApi={setApi}
         plugins={[plugin.current]}
@@ -93,9 +93,12 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
       >
         <CarouselContent className="-ml-0 h-full">
           {properties.map((property, index) => (
-            <CarouselItem key={property.id} className="pl-0 basis-full">
-              <div className="h-full w-full">
-                <Link href={`/property/${property.id}`} className="block h-full w-full relative group">
+            <CarouselItem key={property.id} className="pl-0 basis-full sm:basis-5/6 md:basis-4/5 lg:basis-3/4 xl:basis-2/3">
+              <div className={cn(
+                "transition-all duration-500 ease-in-out h-full p-2",
+                index === current ? "opacity-100 scale-100" : "opacity-40 scale-90"
+              )}>
+                <Link href={`/property/${property.id}`} className="block h-full w-full relative group rounded-xl overflow-hidden shadow-lg border">
                   <Image
                     src={property.images[0]}
                     alt={property.title}
@@ -103,39 +106,38 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
                     priority={index < 2} // Prioritize only the first couple of images
                     className="object-cover"
                     data-ai-hint="house luxury"
-                    sizes="100vw"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 66vw"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+                  <div className="relative z-10 h-full flex flex-col justify-end items-start text-white p-4 sm:p-6 md:p-8">
+                    <Badge variant="default" className="text-sm sm:text-base font-bold mb-3 shadow-lg accent-glow py-1 px-2 sm:px-3 border-2 border-white/50 bg-primary hover:bg-primary/90">
+                      <Award className="mr-2 h-5 w-5" />
+                      {t('hotDeal')}
+                    </Badge>
+                    <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold font-headline mb-1 text-glow">
+                      {property.title}
+                    </h2>
+                    <p className="text-sm sm:text-base text-neutral-200 mb-2 max-w-2xl">
+                      {property.address}
+                    </p>
+                    <p className="text-xl sm:text-2xl md:text-3xl font-bold font-headline text-accent mb-4">
+                      ₹{property.price.toLocaleString('en-IN')}
+                      {property.type === 'rent' && <span className="text-sm sm:text-base text-neutral-300 font-body font-normal"> / {t('rent')}</span>}
+                    </p>
+                    <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <Button size="icon" className="rounded-full pointer-events-none">
+                        <ArrowRight className="h-5 w-5" />
+                      </Button>
+                    </div>
+                  </div>
                 </Link>
               </div>
             </CarouselItem>
           ))}
         </CarouselContent>
+        <CarouselPrevious className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:inline-flex" />
+        <CarouselNext className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:inline-flex" />
       </Carousel>
-
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="relative z-10 container flex flex-col items-center text-center text-white px-4">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-headline mb-4 text-glow animate-fade-in-down">
-              {t('findYourDreamProperty')}
-            </h1>
-            <p className="text-base sm:text-lg md:text-xl text-neutral-200 mb-8 max-w-3xl animate-fade-in-up">
-              {t('discoverFineSelection')}
-            </p>
-            <div className="w-full max-w-2xl mt-4">
-             <Link href="/listings" className="block">
-                <div className="relative">
-                    <div className="flex items-center w-full h-16 bg-background rounded-full pl-6 pr-2 shadow-lg hover:shadow-primary/20 transition-shadow">
-                        <Search className="h-6 w-6 text-muted-foreground" />
-                        <span className="ml-4 text-muted-foreground text-lg hidden sm:inline-block">Search by property or location...</span>
-                        <Button className="ml-auto rounded-full font-bold h-12 w-32 text-base">
-                            Search
-                        </Button>
-                    </div>
-                </div>
-            </Link>
-          </div>
-        </div>
-      </div>
     </section>
   );
 };
@@ -348,7 +350,7 @@ export function HomeClient({ initialProperties, recentNotifications, initialNewL
       .slice(0, 5), 
     [initialProperties]
   );
-
+  
   const newForSale = useMemo(() =>
     initialProperties
       .filter(p => p.type === 'sale')
