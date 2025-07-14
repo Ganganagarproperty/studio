@@ -173,7 +173,7 @@ const NewLaunchesCarousel: FC<{ properties: Property[] }> = ({ properties }) => 
                   <Link href={`/property/${property.id}`} className="block h-full">
                     <Card
                       className={cn(
-                        "flex flex-col md:flex-row items-center w-full h-full overflow-hidden transition-all duration-500 ease-in-out",
+                        "flex flex-col md:flex-row items-center w-full h-full overflow-hidden transition-all duration-500 ease-in-out bg-gradient-to-br from-card to-primary/10",
                         isActive ? "opacity-100 scale-100" : "opacity-50 scale-90"
                       )}
                     >
