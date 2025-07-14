@@ -21,6 +21,8 @@ import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
 import { NotificationMarquee } from './NotificationMarquee';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { Card, CardContent } from './ui/card';
 
 interface HomeClientProps {
   initialProperties: Property[];
@@ -131,6 +133,98 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   );
 };
 
+
+const NewLaunchesCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
+  const plugin = useRef(Autoplay({ delay: 4000, stopOnInteraction: true }));
+  const [api, setApi] = useState<CarouselApi>();
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    if (!api) return;
+    setCurrent(api.selectedScrollSnap());
+    const onSelect = () => setCurrent(api.selectedScrollSnap());
+    api.on("select", onSelect);
+    return () => {
+      api.off("select", onSelect);
+    };
+  }, [api]);
+  
+  if (properties.length === 0) return null;
+
+  return (
+    <section className="py-12 md:py-20 bg-background overflow-hidden">
+      <div className="container">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-headline mb-12 relative text-center after:content-[''] after:absolute after:w-20 md:after:w-24 after:h-0.5 after:bg-primary after:left-1/2 after:-translate-x-1/2 after:bottom-[-1rem]">
+          New Launches
+        </h2>
+        <Carousel
+          setApi={setApi}
+          plugins={[plugin.current]}
+          opts={{ align: "center", loop: true }}
+          onMouseEnter={plugin.current.stop}
+          onMouseLeave={plugin.current.reset}
+          className="w-full"
+        >
+          <CarouselContent className="-ml-4">
+            {properties.map((property, index) => {
+              const isActive = index === current;
+              return (
+                <CarouselItem key={property.id} className="pl-4 basis-full md:basis-4/5 lg:basis-3/4">
+                  <Link href={`/property/${property.id}`} className="block h-full">
+                    <Card
+                      className={cn(
+                        "flex flex-col md:flex-row items-center w-full h-full overflow-hidden transition-all duration-500 ease-in-out",
+                        isActive ? "opacity-100 scale-100" : "opacity-50 scale-90"
+                      )}
+                    >
+                      <CardContent className="w-full md:w-1/3 p-6 space-y-4 flex flex-col justify-between self-stretch">
+                        <div>
+                           <div className="flex items-center gap-3 mb-4">
+                                <Avatar className="h-12 w-12 border-2 border-muted">
+                                    <AvatarImage src={`https://placehold.co/100x100.png`} alt="Builder" data-ai-hint="logo company" />
+                                    <AvatarFallback>S</AvatarFallback>
+                                </Avatar>
+                                <div>
+                                    <p className="font-bold text-base">Builder Name</p>
+                                    <p className="text-xs text-primary hover:underline">View Projects</p>
+                                </div>
+                            </div>
+
+                          <h3 className="font-headline text-xl font-bold">{property.title}</h3>
+                          <p className="text-muted-foreground text-sm">{property.address}</p>
+                          <p className="font-bold text-accent text-lg my-2">₹{property.price.toLocaleString('en-IN')}</p>
+                          <p className="text-sm text-muted-foreground">{property.propertyType}</p>
+                        </div>
+                        <Button className="w-full rounded-full font-bold">
+                          Contact
+                        </Button>
+                      </CardContent>
+                      <div className="w-full md:w-2/3 h-64 md:h-full relative">
+                        <Image
+                          src={property.images[0]}
+                          alt={property.title}
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                        />
+                      </div>
+                    </Card>
+                  </Link>
+                </CarouselItem>
+              );
+            })}
+          </CarouselContent>
+          <div className="hidden md:block">
+            <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 z-10" />
+            <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 z-10" />
+          </div>
+        </Carousel>
+      </div>
+    </section>
+  );
+};
+
+
 const QuickLinksSection: FC = () => {
     const { t } = useTranslation();
 
@@ -229,9 +323,11 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
     initialProperties
       .filter(p => p.isHotDeal)
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
-      .slice(0, 5), // Limit to 5 for the hero carousel
+      .slice(0, 8), // More items for the new carousel
     [initialProperties]
   );
+
+  const heroProperties = useMemo(() => hotDeals.slice(0, 5), [hotDeals]);
 
   const newForSale = useMemo(() =>
     initialProperties
@@ -254,8 +350,9 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
 
   return (
     <div className="flex flex-col">
-      <HeroCarousel properties={hotDeals} />
+      <HeroCarousel properties={heroProperties} />
       {recentNotifications.length > 0 && <NotificationMarquee notifications={recentNotifications} />}
+      <NewLaunchesCarousel properties={hotDeals} />
       <QuickLinksSection />
       <ListingsCarouselSection title={saleTitle} properties={newForSale} sectionClassName="bg-card" />
       <ListingsCarouselSection title={rentTitle} properties={newForRent} sectionClassName="bg-background" />
@@ -263,3 +360,5 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
     </div>
   );
 }
+
+    
