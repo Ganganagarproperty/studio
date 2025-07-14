@@ -678,13 +678,15 @@ export async function addNewLaunchAction(formData: FormData, userId: string) {
             location: rawData.location as string,
             amenities: (rawData.amenities as string).split(',').map(a => a.trim()).filter(Boolean),
             images: imageUrls,
-            reraNumber: rawData.reraNumber as string || undefined,
             createdAt: new Date(),
             userId,
         };
         
         if (brochureUrl) {
             newLaunchData.brochureUrl = brochureUrl;
+        }
+        if (rawData.reraNumber) {
+            newLaunchData.reraNumber = rawData.reraNumber as string;
         }
 
 
