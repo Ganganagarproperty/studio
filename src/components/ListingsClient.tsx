@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Search, ListRestart, SlidersHorizontal, Loader2 } from 'lucide-react';
-import type { Property } from '@/lib/types';
+import type { Property, NewLaunch } from '@/lib/types';
 import { Label } from './ui/label';
 import { Switch } from './ui/switch';
 import {
@@ -29,9 +29,12 @@ import {
 import { ScrollArea } from './ui/scroll-area';
 import { useTranslation } from '@/hooks/use-translation';
 import { getProperties } from '@/lib/actions';
+import { NewLaunchCard } from './NewLaunchCard';
+import { Separator } from './ui/separator';
 
 interface ListingsClientProps {
   initialProperties: Property[];
+  initialNewLaunches: NewLaunch[];
   initialLastVisible: string | null;
   pageSize: number;
 }
@@ -63,6 +66,7 @@ const priceRanges = [
 
 export const ListingsClient: FC<ListingsClientProps> = ({
   initialProperties,
+  initialNewLaunches,
   initialLastVisible,
   pageSize
 }) => {
@@ -72,7 +76,6 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   const [allProperties, setAllProperties] = useState<Property[]>(initialProperties);
   const [lastVisible, setLastVisible] = useState<string | null>(initialLastVisible);
   const [hasMore, setHasMore] = useState(!!initialLastVisible);
-  const [isFiltering, setIsFiltering] = useState(false);
   
   const [searchQuery, setSearchQuery] = useState('');
   const [listingType, setListingType] = useState(searchParams.get('type') || 'all');
@@ -96,7 +99,6 @@ export const ListingsClient: FC<ListingsClientProps> = ({
     setAllProperties(initialProperties);
     setLastVisible(initialLastVisible);
     setHasMore(!!initialLastVisible);
-    setIsFiltering(type !== 'all' || propType !== 'all' || hotDeal);
 
   }, [searchParams, initialProperties, initialLastVisible]);
 
@@ -147,7 +149,6 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   };
 
   const applyFilters = () => {
-    const filtersAreActive = listingType !== 'all' || propertyType !== 'all' || isHotDeal || priceRange !== 'any' || bedrooms !== 'any' || searchQuery !== '';
     // Client-side filtering is complex with pagination. We are letting the memoized filter handle the currently loaded set.
     // For a true backend filter, you'd trigger a re-fetch here with filter params.
   };
@@ -271,6 +272,19 @@ export const ListingsClient: FC<ListingsClientProps> = ({
           </Sheet>
         </div>
       </div>
+      
+      {initialNewLaunches.length > 0 && (
+          <div className='mb-12'>
+              <h2 className="text-2xl font-bold font-headline mb-6 text-center">New Launches & Featured Projects</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                  {initialNewLaunches.map(launch => (
+                      <NewLaunchCard key={launch.id} launch={launch} />
+                  ))}
+              </div>
+              <Separator className="my-12" />
+          </div>
+      )}
+
 
       {filteredAndSortedProperties.length > 0 ? (
         <>

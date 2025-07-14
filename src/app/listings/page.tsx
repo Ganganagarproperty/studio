@@ -1,16 +1,17 @@
 
-import { getProperties } from '@/lib/actions';
+import { getProperties, getNewLaunches } from '@/lib/actions';
 import { ListingsClient } from '@/components/ListingsClient';
 import ListingsLoading from './loading';
-import type { Property } from '@/lib/types';
+import type { Property, NewLaunch } from '@/lib/types';
 import { Suspense } from 'react';
 
 export const dynamic = 'force-dynamic';
 const PAGE_SIZE = 12;
 
 export default async function ListingsPage() {
-  // Pass the page size to get the first page
+  // Fetch both properties and new launches
   const { properties: initialProperties, lastVisible } = await getProperties(PAGE_SIZE);
+  const newLaunches = await getNewLaunches();
   
   // Ensure uniqueness to prevent React keying issues.
   const uniqueProperties = Array.from(new Map(initialProperties.map(p => [p.id, p])).values());
@@ -19,6 +20,7 @@ export default async function ListingsPage() {
     <Suspense fallback={<ListingsLoading />}>
       <ListingsClient 
         initialProperties={uniqueProperties} 
+        initialNewLaunches={newLaunches}
         initialLastVisible={lastVisible} // lastVisible is now a string (ID) or null
         pageSize={PAGE_SIZE}
       />

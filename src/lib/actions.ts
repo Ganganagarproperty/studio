@@ -622,6 +622,26 @@ export async function deleteMapAction(mapId: string, userId: string) {
 }
 
 // --- NEW LAUNCH ACTIONS ---
+export async function getNewLaunches(): Promise<NewLaunch[]> {
+    if (!db) return [];
+    try {
+        const snapshot = await db.collection('new_launches').orderBy('createdAt', 'desc').get();
+        if (snapshot.empty) return [];
+        return snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                id: doc.id,
+                ...data,
+                createdAt: data.createdAt.toDate().toISOString(),
+            } as NewLaunch;
+        });
+    } catch (error) {
+        console.error("Error fetching new launches:", error);
+        return [];
+    }
+}
+
+
 export async function addNewLaunchAction(formData: FormData, userId: string) {
     if (!db || !storageBucket) return { error: "Server not initialized." };
 
@@ -694,6 +714,7 @@ export async function addNewLaunchAction(formData: FormData, userId: string) {
 
         revalidatePath('/'); // Revalidate home page for new launches section
         revalidatePath('/new-launch');
+        revalidatePath('/listings');
 
         return { success: 'New Launch added successfully!', launchId: docRef.id };
     } catch (error: any) {
