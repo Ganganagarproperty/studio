@@ -140,7 +140,7 @@ const QuickLinksSection: FC = () => {
         { label: t('forSale'), href: '/listings?type=sale', icon: Tag },
         { label: t('forRent'), href: '/listings?type=rent', icon: KeyRound },
         { label: t('land'), href: '/listings?propertyType=Land', icon: LandPlot },
-        { label: t('commercial'), href: '/listings?propertyType=Shop%2FRretail', icon: Store },
+        { label: t('commercial'), href: '/listings?propertyType=Shop/Retail', icon: Store },
     ];
 
     return (
@@ -150,7 +150,7 @@ const QuickLinksSection: FC = () => {
                 <p className="text-sm sm:text-base text-muted-foreground mb-12 max-w-2xl mx-auto text-center">
                     {t('quicklyFindProperties')}
                 </p>
-                <div className="grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-12 md:gap-x-6">
+                <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-12 md:gap-x-6">
                     {categories.map((category) => {
                         const Icon = category.icon;
                         return (
@@ -161,7 +161,7 @@ const QuickLinksSection: FC = () => {
                                     </div>
                                 </div>
                                 <div className="bg-background rounded-lg p-4 pt-10 text-center w-full max-w-[150px] shadow-inner -mt-8">
-                                    <span className="font-semibold text-sm sm:text-base group-hover:text-primary transition-colors">{category.label}</span>
+                                    <span className="font-semibold text-xs sm:text-sm group-hover:text-primary transition-colors">{category.label}</span>
                                 </div>
                             </Link>
                         )
@@ -235,7 +235,7 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
 
   const newForSale = useMemo(() =>
     initialProperties
-      .filter(p => p.type === 'sale') // Exclude hot deals to avoid repetition
+      .filter(p => p.type === 'sale')
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
       .slice(0, 8),
     [initialProperties]
@@ -243,7 +243,7 @@ export function HomeClient({ initialProperties, recentNotifications }: HomeClien
 
   const newForRent = useMemo(() =>
     initialProperties
-      .filter(p => p.type === 'rent') // Exclude hot deals
+      .filter(p => p.type === 'rent')
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
       .slice(0, 8),
     [initialProperties]
