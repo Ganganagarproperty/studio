@@ -634,7 +634,7 @@ export async function addNewLaunchAction(formData: FormData, userId: string) {
 
         const rawData = Object.fromEntries(formData.entries());
         // Basic validation for required fields
-        if (!rawData.title || !rawData.developer || !rawData.projectType || !rawData.status || !rawData.description || !rawData.location || !rawData.amenities) {
+        if (!rawData.title || !rawData.projectType || !rawData.status || !rawData.description || !rawData.location || !rawData.amenities) {
             return { error: 'Please fill out all required fields.' };
         }
 
@@ -672,7 +672,6 @@ export async function addNewLaunchAction(formData: FormData, userId: string) {
 
         const newLaunchData = {
             title: rawData.title as string,
-            developer: rawData.developer as string,
             projectType: rawData.projectType as NewLaunch['projectType'],
             status: rawData.status as NewLaunch['status'],
             description: rawData.description as string,

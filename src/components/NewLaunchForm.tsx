@@ -30,8 +30,7 @@ const MAX_FILE_SIZE = 15 * 1024 * 1024; // 15MB
 
 const newLaunchSchema = z.object({
     title: z.string().min(5, "Title must be at least 5 characters."),
-    developer: z.string().min(2, "Developer name is required."),
-    projectType: z.enum(['Colony', 'Apartments', 'Commercial', 'Other']),
+    projectType: z.enum(['Colony', 'Apartments', 'Commercial', 'Township', 'Villas', 'Farmhouse Scheme', 'Other']),
     status: z.enum(['Pre-launch', 'Under Construction', 'Ready to Move']),
     description: z.string().min(20, "Please provide a detailed description."),
     location: z.string().min(10, "Location address is required."),
@@ -62,7 +61,6 @@ export function NewLaunchForm() {
         resolver: zodResolver(newLaunchSchema),
         defaultValues: {
             title: "",
-            developer: "",
             projectType: "Colony",
             status: "Under Construction",
             description: "",
@@ -177,22 +175,13 @@ export function NewLaunchForm() {
                     )}
                 />
 
-                <div className="grid md:grid-cols-2 gap-8">
-                    <FormField control={form.control} name="title" render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Project Title</FormLabel>
-                            <FormControl><Input placeholder="e.g. Royal Heights Apartments" {...field} /></FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )} />
-                    <FormField control={form.control} name="developer" render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Developer / Builder</FormLabel>
-                            <FormControl><Input placeholder="e.g. Ridhi Sidhi Builders" {...field} /></FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )} />
-                </div>
+                <FormField control={form.control} name="title" render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Project Title</FormLabel>
+                        <FormControl><Input placeholder="e.g. Royal Heights Apartments" {...field} /></FormControl>
+                        <FormMessage />
+                    </FormItem>
+                )} />
                 
                  <div className="grid md:grid-cols-2 gap-8">
                      <FormField control={form.control} name="projectType" render={({ field }) => (
@@ -204,6 +193,9 @@ export function NewLaunchForm() {
                                     <SelectItem value="Colony">Colony</SelectItem>
                                     <SelectItem value="Apartments">Apartments</SelectItem>
                                     <SelectItem value="Commercial">Commercial</SelectItem>
+                                    <SelectItem value="Township">Township</SelectItem>
+                                    <SelectItem value="Villas">Villas</SelectItem>
+                                    <SelectItem value="Farmhouse Scheme">Farmhouse Scheme</SelectItem>
                                     <SelectItem value="Other">Other</SelectItem>
                                 </SelectContent>
                             </Select>
