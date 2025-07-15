@@ -8,8 +8,55 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Building, Calendar, CheckCircle, Download, FileText, MapPin, Phone, Rocket, Wrench } from 'lucide-react';
+import type { Metadata, ResolvingMetadata } from 'next';
 
 export const dynamic = 'force-dynamic';
+
+type Props = {
+  params: { id: string }
+}
+
+export async function generateMetadata(
+  { params }: Props,
+  parent: ResolvingMetadata
+): Promise<Metadata> {
+  const id = params.id
+  const launch = await getNewLaunch(id)
+ 
+  if (!launch) {
+    return {
+      title: 'New Launch Not Found',
+      description: 'The project you are looking for does not exist.',
+    }
+  }
+
+  const previousImages = (await parent).openGraph?.images || []
+  const description = `View details for ${launch.title}, a new ${launch.projectType} project in ${launch.location}. Explore amenities, images, and contact Ganganagar Property for this exclusive real estate opportunity in Sri Ganganagar.`;
+ 
+  return {
+    title: `${launch.title} - New Project in ${launch.location} | Ganganagar Property`,
+    description: description,
+    keywords: [
+      'ganganagar property', 'ganganagar real estate', 'Ganganagar new projects', 'sri ganganagar',
+      'ridhi sidhi', 'new colony ganganagar', 'property dealer in sri ganganagar',
+      launch.title, launch.location, launch.projectType,
+    ],
+    openGraph: {
+      title: `${launch.title} | Ganganagar Property`,
+      description: description,
+      images: [launch.images[0], ...previousImages],
+      type: 'article',
+      url: `/new-launch/${launch.id}`,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${launch.title} | Ganganagar Property`,
+      description: description,
+      images: [launch.images[0]],
+    },
+  }
+}
+
 
 export default async function NewLaunchDetailsPage({ params }: { params: { id: string } }) {
     const launch = await getNewLaunch(params.id);
