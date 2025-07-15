@@ -21,7 +21,7 @@ export default function TermsAndConditionsPage() {
 
                     <h2 className="text-2xl font-bold font-headline mt-8">2. Service Description</h2>
                     <p>
-                        Ganganagar Property is a digital platform that connects individuals wishing to list properties for sale or rent ("Listers") with individuals seeking to buy or rent properties ("Seekers"). We are not a real estate agent, broker, or lender. We do not own, inspect, or have any involvement in the transactions between Listers and Seekers.
+                        Ganganagar Property is a real estate brokerage platform that connects individuals wishing to list properties for sale or rent ("Listers") with individuals seeking to buy or rent properties ("Seekers"). While we operate as brokers, we do not own any of the properties listed on our website. Our role is to facilitate the connection between property owners and potential buyers/renters.
                     </p>
 
                     <h2 className="text-2xl font-bold font-headline mt-8">3. User Obligations and Conduct</h2>
@@ -42,7 +42,7 @@ export default function TermsAndConditionsPage() {
                     
                     <h3 className="text-xl font-bold font-headline mt-6">4.1. No Responsibility for Listings</h3>
                     <p>
-                        Ganganagar Property is a neutral venue. We are not a party to any agreement or transaction between users. We have no control over the conduct of our users or the truth, accuracy, quality, legality, or safety of the properties listed on our Platform. <strong>We are not responsible for any properties or prices listed on our website.</strong> All listings are provided by third-party users, and we do not verify, endorse, or guarantee any listing.
+                        Ganganagar Property serves as an intermediary platform. We are not a direct party to any final agreement or transaction between users. <strong>No property listed on this website belongs to us in any way.</strong> We do not have control over the truth, accuracy, quality, legality, or safety of the properties listed. <strong>We are not responsible for the properties or prices listed on our website.</strong> All listings are provided by third-party users, and we do not verify, endorse, or guarantee any listing.
                     </p>
 
                     <h3 className="text-xl font-bold font-headline mt-6">4.2. Disclaimer of Property Value and Pricing</h3>
