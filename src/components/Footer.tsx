@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -33,6 +34,7 @@ export function Footer() {
               <li><Link href="/map" className="text-muted-foreground hover:text-primary transition-colors">{t('map')}</Link></li>
               <li><Link href="/upload" className="text-muted-foreground hover:text-primary transition-colors">{t('upload')}</Link></li>
               <li><Link href="/favourites" className="text-muted-foreground hover:text-primary transition-colors">{t('favourites')}</Link></li>
+              <li><Link href="/terms-and-conditions" className="text-muted-foreground hover:text-primary transition-colors">Terms & Conditions</Link></li>
             </ul>
           </div>
           <div className="md:col-span-1">
