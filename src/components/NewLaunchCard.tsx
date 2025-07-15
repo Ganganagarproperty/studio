@@ -5,9 +5,8 @@ import type { NewLaunch } from '@/lib/types';
 import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from './ui/carousel';
 import Image from 'next/image';
-import { Rocket, Star } from 'lucide-react';
+import { Rocket, Star, Building2, MapPin } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import Link from 'next/link';
 
@@ -23,70 +22,49 @@ export const NewLaunchCard = ({ launch }: NewLaunchCardProps) => {
 
     return (
         <Link href={`/new-launch/${launch.id}`} className="block h-full">
-            <Card className="overflow-hidden group border-2 border-transparent hover:border-primary transition-all duration-300 bg-gradient-to-br from-card to-primary/10 shadow-lg hover:shadow-primary/20 h-full">
-                <div className="grid md:grid-cols-2 h-full">
-                    <div className="relative w-full aspect-video md:aspect-auto">
-                        <Carousel className="w-full h-full">
-                            <CarouselContent>
-                                {launch.images.map((img, index) => (
-                                    <CarouselItem key={index}>
-                                        <div className="relative w-full h-full aspect-video md:aspect-[4/3.5]">
-                                            <Image
-                                                src={img}
-                                                alt={launch.title}
-                                                fill
-                                                className="object-cover"
-                                                sizes="(max-width: 768px) 100vw, 50vw"
-                                            />
-                                        </div>
-                                    </CarouselItem>
-                                ))}
-                            </CarouselContent>
-                            <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2 z-10 h-8 w-8 bg-black/30 hover:bg-black/60 text-white border-0" />
-                            <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2 z-10 h-8 w-8 bg-black/30 hover:bg-black/60 text-white border-0" />
-                        </Carousel>
-                    </div>
-                    <CardContent className="p-6 flex flex-col justify-between">
-                        <div>
-                            <Badge className="mb-2 bg-primary text-primary-foreground font-bold">
-                            <Rocket className="mr-2 h-4 w-4" /> New Launch
-                            </Badge>
-                            <h3 className="font-headline text-xl font-bold text-primary">{launch.title}</h3>
-                            <p className="text-sm text-muted-foreground mt-1 mb-3">{launch.location}</p>
-                            
-                            <div className="flex flex-wrap gap-2 mb-4">
-                                <Badge variant="secondary">{launch.projectType}</Badge>
-                                <Badge variant="outline">{launch.status}</Badge>
-                            </div>
-                            
-                            <p className="text-sm text-muted-foreground line-clamp-3 mb-4">{launch.description}</p>
-                            
-                            <h4 className="font-semibold text-sm mb-2">Amenities:</h4>
-                            <div className="flex flex-wrap gap-2 max-h-20 overflow-y-auto">
-                                {launch.amenities.map((amenity, index) => (
-                                    <div key={index} className="flex items-center text-xs text-foreground bg-secondary/50 px-2 py-1 rounded-md">
-                                        <Star className="h-3 w-3 mr-1.5 text-primary" />
-                                        <span>{amenity}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                        <div className="mt-6 flex gap-2">
-                            <Button asChild className="w-full font-bold">
-                                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                                    {t('inquireNow')}
-                                </a>
-                            </Button>
-                            {launch.brochureUrl && (
-                                <Button asChild variant="outline" className="w-full">
-                                    <a href={launch.brochureUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                                        Download Brochure
-                                    </a>
-                                </Button>
-                            )}
-                        </div>
-                    </CardContent>
+            <Card className="group relative flex flex-col h-full w-full overflow-hidden rounded-lg bg-gradient-to-br from-card to-primary/10 shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-primary/20 hover:shadow-2xl border-2 border-transparent hover:border-primary">
+                <div className="relative block w-full overflow-hidden aspect-[16/9]">
+                    <Image
+                        src={launch.images[0]}
+                        alt={launch.title}
+                        fill
+                        className="object-cover transition-transform duration-500 group-hover:scale-110"
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                    />
+                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                    <Badge className="absolute top-3 left-3 bg-primary text-primary-foreground font-bold shadow-lg">
+                        <Rocket className="mr-2 h-4 w-4" /> New Launch
+                    </Badge>
                 </div>
+                
+                <CardContent className="p-4 space-y-3 flex flex-col flex-grow">
+                    <div>
+                        <h3 className="font-headline text-lg font-bold text-primary truncate">{launch.title}</h3>
+                        <div className="flex items-center text-sm text-muted-foreground mt-1">
+                            <MapPin className="h-4 w-4 mr-1.5 flex-shrink-0"/>
+                            <span className="truncate">{launch.location}</span>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-4 text-sm pt-2">
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                             <Building2 className="h-4 w-4 text-accent" />
+                            <span>{launch.projectType}</span>
+                        </div>
+                         <div className="flex items-center gap-2 text-muted-foreground">
+                             <Star className="h-4 w-4 text-accent" />
+                            <span>{launch.status}</span>
+                        </div>
+                    </div>
+                   
+                    <div className="mt-auto pt-3 flex gap-2">
+                        <Button asChild className="w-full font-bold rounded-full bg-primary/90 hover:bg-primary hover:scale-105 transition-transform text-sm sm:text-base">
+                            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+                                {t('inquireNow')}
+                            </a>
+                        </Button>
+                    </div>
+                </CardContent>
             </Card>
         </Link>
     );
