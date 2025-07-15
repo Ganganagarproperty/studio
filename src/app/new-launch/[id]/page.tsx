@@ -98,13 +98,6 @@ export default async function NewLaunchDetailsPage({ params }: { params: { id: s
                                             </div>
                                         </div>
                                     )}
-                                     <div className="flex items-center gap-2">
-                                        <Calendar className="h-5 w-5 text-primary"/>
-                                        <div>
-                                            <p className="text-muted-foreground text-xs">Launched On</p>
-                                            <p className="font-semibold">{new Date(launch.createdAt).toLocaleDateString('en-IN')}</p>
-                                        </div>
-                                    </div>
                                 </div>
                                 <Separator />
                                  <div>
