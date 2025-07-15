@@ -182,24 +182,25 @@ const NewLaunchesCarousel: FC<{ launches: NewLaunch[] }> = ({ launches }) => {
               const isActive = index === current;
               return (
                 <CarouselItem key={launch.id} className="pl-4 basis-full md:basis-4/5 lg:basis-3/4">
-                    <Card
-                      className={cn(
-                        "flex flex-col md:flex-row items-center w-full h-full overflow-hidden transition-all duration-500 ease-in-out bg-gradient-to-br from-card to-primary/10",
-                        isActive ? "opacity-100 scale-100" : "opacity-50 scale-90"
-                      )}
-                    >
-                      <div className="relative w-full aspect-video md:w-2/3 md:h-full">
-                        <Image
-                          src={launch.images[0]}
-                          alt={launch.title}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width: 768px) 100vw, 50vw"
-                        />
-                      </div>
-                      <CardContent className="w-full md:w-1/3 p-6 space-y-4 flex flex-col justify-between self-stretch">
-                        <div>
-                           <div className="flex items-center gap-3 mb-4">
+                    <Link href={`/new-launch/${launch.id}`} className="block h-full">
+                        <Card
+                        className={cn(
+                            "flex flex-col md:flex-row items-center w-full h-full overflow-hidden transition-all duration-500 ease-in-out bg-gradient-to-br from-card to-primary/10",
+                            isActive ? "opacity-100 scale-100" : "opacity-50 scale-90"
+                        )}
+                        >
+                        <div className="relative w-full aspect-video md:w-2/3 md:h-full">
+                            <Image
+                            src={launch.images[0]}
+                            alt={launch.title}
+                            fill
+                            className="object-cover"
+                            sizes="(max-width: 768px) 100vw, 50vw"
+                            />
+                        </div>
+                        <CardContent className="w-full md:w-1/3 p-6 space-y-4 flex flex-col justify-between self-stretch">
+                            <div>
+                            <div className="flex items-center gap-3 mb-4">
                                 <Avatar className="h-12 w-12 border-2 border-muted p-1 bg-background">
                                     <Logo className="h-full w-full object-contain" />
                                 </Avatar>
@@ -208,18 +209,19 @@ const NewLaunchesCarousel: FC<{ launches: NewLaunch[] }> = ({ launches }) => {
                                 </div>
                             </div>
 
-                          <h3 className="font-headline text-xl font-bold">{launch.title}</h3>
-                          <p className="text-muted-foreground text-sm">{launch.location}</p>
-                          <p className="font-bold text-accent text-lg my-2">{launch.projectType}</p>
-                          <p className="text-sm text-muted-foreground">{launch.status}</p>
-                        </div>
-                        <Button asChild className="w-full rounded-full font-bold">
-                           <a href={whatsappUrl(inquiryText(launch.title))} target="_blank" rel="noopener noreferrer">
-                              Contact
-                           </a>
-                        </Button>
-                      </CardContent>
-                    </Card>
+                            <h3 className="font-headline text-xl font-bold">{launch.title}</h3>
+                            <p className="text-muted-foreground text-sm">{launch.location}</p>
+                            <p className="font-bold text-accent text-lg my-2">{launch.projectType}</p>
+                            <p className="text-sm text-muted-foreground">{launch.status}</p>
+                            </div>
+                            <Button asChild className="w-full rounded-full font-bold">
+                            <a href={whatsappUrl(inquiryText(launch.title))} target="_blank" rel="noopener noreferrer">
+                                Contact
+                            </a>
+                            </Button>
+                        </CardContent>
+                        </Card>
+                    </Link>
                 </CarouselItem>
               );
             })}

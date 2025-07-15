@@ -641,6 +641,24 @@ export async function getNewLaunches(): Promise<NewLaunch[]> {
     }
 }
 
+export async function getNewLaunch(id: string): Promise<NewLaunch | null> {
+    if (!db) return null;
+    try {
+        const doc = await db.collection('new_launches').doc(id).get();
+        if (!doc.exists) return null;
+
+        const data = doc.data()!;
+        return {
+            id: doc.id,
+            ...data,
+            createdAt: data.createdAt.toDate().toISOString(),
+        } as NewLaunch;
+    } catch (error) {
+        console.error(`Error fetching new launch ${id}:`, error);
+        return null;
+    }
+}
+
 
 export async function addNewLaunchAction(formData: FormData, userId: string) {
     if (!db || !storageBucket) return { error: "Server not initialized." };
