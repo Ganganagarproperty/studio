@@ -16,12 +16,12 @@ export default function TermsAndConditionsPage() {
 
                     <h2 className="text-2xl font-bold font-headline mt-8">1. Introduction</h2>
                     <p>
-                        Welcome to Ganganagar Homes Hub ("we", "us", "our", "Platform"). These Terms and Conditions govern your use of our website located at [Your Website URL] and any related services provided by us. By accessing or using our Platform, you agree to be bound by these Terms and Conditions and our Privacy Policy. If you do not agree with these terms, please do not use our Platform.
+                        Welcome to Ganganagar Property ("we", "us", "our", "Platform"). These Terms and Conditions govern your use of our website located at [Your Website URL] and any related services provided by us. By accessing or using our Platform, you agree to be bound by these Terms and Conditions and our Privacy Policy. If you do not agree with these terms, please do not use our Platform.
                     </p>
 
                     <h2 className="text-2xl font-bold font-headline mt-8">2. Service Description</h2>
                     <p>
-                        Ganganagar Homes Hub is a digital platform that connects individuals wishing to list properties for sale or rent ("Listers") with individuals seeking to buy or rent properties ("Seekers"). We are not a real estate agent, broker, or lender. We do not own, inspect, or have any involvement in the transactions between Listers and Seekers.
+                        Ganganagar Property is a digital platform that connects individuals wishing to list properties for sale or rent ("Listers") with individuals seeking to buy or rent properties ("Seekers"). We are not a real estate agent, broker, or lender. We do not own, inspect, or have any involvement in the transactions between Listers and Seekers.
                     </p>
 
                     <h2 className="text-2xl font-bold font-headline mt-8">3. User Obligations and Conduct</h2>
@@ -42,7 +42,7 @@ export default function TermsAndConditionsPage() {
                     
                     <h3 className="text-xl font-bold font-headline mt-6">4.1. No Responsibility for Listings</h3>
                     <p>
-                        Ganganagar Homes Hub is a neutral venue. We are not a party to any agreement or transaction between users. We have no control over the conduct of our users or the truth, accuracy, quality, legality, or safety of the properties listed on our Platform. <strong>We are not responsible for any properties or prices listed on our website.</strong> All listings are provided by third-party users, and we do not verify, endorse, or guarantee any listing.
+                        Ganganagar Property is a neutral venue. We are not a party to any agreement or transaction between users. We have no control over the conduct of our users or the truth, accuracy, quality, legality, or safety of the properties listed on our Platform. <strong>We are not responsible for any properties or prices listed on our website.</strong> All listings are provided by third-party users, and we do not verify, endorse, or guarantee any listing.
                     </p>
 
                     <h3 className="text-xl font-bold font-headline mt-6">4.2. Disclaimer of Property Value and Pricing</h3>
@@ -57,17 +57,17 @@ export default function TermsAndConditionsPage() {
                     
                     <h3 className="text-xl font-bold font-headline mt-6">4.4. Limitation of Liability</h3>
                     <p>
-                        To the fullest extent permitted by law, in no event shall Ganganagar Homes Hub, its affiliates, directors, employees, or agents be liable for any indirect, incidental, special, consequential, or punitive damages, including but not limited to, loss of profits, data, use, goodwill, or other intangible losses, resulting from (i) your access to or use of or inability to access or use the Platform; (ii) any conduct or content of any third party on the Platform; (iii) any content obtained from the Platform; and (iv) unauthorized access, use, or alteration of your transmissions or content, whether based on warranty, contract, tort (including negligence), or any other legal theory, whether or not we have been informed of the possibility of such damage.
+                        To the fullest extent permitted by law, in no event shall Ganganagar Property, its affiliates, directors, employees, or agents be liable for any indirect, incidental, special, consequential, or punitive damages, including but not limited to, loss of profits, data, use, goodwill, or other intangible losses, resulting from (i) your access to or use of or inability to access or use the Platform; (ii) any conduct or content of any third party on the Platform; (iii) any content obtained from the Platform; and (iv) unauthorized access, use, or alteration of your transmissions or content, whether based on warranty, contract, tort (including negligence), or any other legal theory, whether or not we have been informed of the possibility of such damage.
                     </p>
 
                     <h2 className="text-2xl font-bold font-headline mt-8">5. Intellectual Property</h2>
                     <p>
-                        All content on the Platform, including text, graphics, logos, and images, is the property of Ganganagar Homes Hub or its content suppliers and is protected by intellectual property laws. By posting content on our Platform, you grant us a non-exclusive, worldwide, royalty-free, irrevocable, sub-licensable license to use, reproduce, adapt, publish, and display such content.
+                        All content on the Platform, including text, graphics, logos, and images, is the property of Ganganagar Property or its content suppliers and is protected by intellectual property laws. By posting content on our Platform, you grant us a non-exclusive, worldwide, royalty-free, irrevocable, sub-licensable license to use, reproduce, adapt, publish, and display such content.
                     </p>
 
                     <h2 className="text-2xl font-bold font-headline mt-8">6. Indemnification</h2>
                     <p>
-                        You agree to defend, indemnify, and hold harmless Ganganagar Homes Hub and its employees, contractors, agents, officers, and directors from and against any and all claims, damages, obligations, losses, liabilities, costs or debt, and expenses (including but not limited to attorney's fees), resulting from or arising out of a) your use and access of the Service, or b) a breach of these Terms.
+                        You agree to defend, indemnify, and hold harmless Ganganagar Property and its employees, contractors, agents, officers, and directors from and against any and all claims, damages, obligations, losses, liabilities, costs or debt, and expenses (including but not limited to attorney's fees), resulting from or arising out of a) your use and access of the Service, or b) a breach of these Terms.
                     </p>
 
                     <h2 className="text-2xl font-bold font-headline mt-8">7. Changes to Terms</h2>
