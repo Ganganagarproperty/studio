@@ -257,7 +257,7 @@ const QuickLinksSection: FC = () => {
                         <div className="relative max-w-2xl mx-auto">
                             <div className="flex items-center w-full h-14 bg-background rounded-full pl-6 pr-2 shadow-lg hover:shadow-primary/20 transition-shadow">
                                 <Search className="h-6 w-6 text-muted-foreground" />
-                                <span className="ml-4 text-muted-foreground text-lg">Search by property or location...</span>
+                                <span className="ml-4 text-muted-foreground text-base hidden sm:inline-block">Search by property or location...</span>
                                 <Button className="ml-auto rounded-full font-bold h-10 w-28">
                                     Search
                                 </Button>
