@@ -67,10 +67,10 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
                                         </Badge>
                                         <h1 className="text-2xl md:text-3xl font-headline font-bold text-primary">{property.title}</h1>
                                         <p className="text-muted-foreground mt-1 text-sm md:text-base">{property.address}</p>
-                                        {isPremium && property.userId && (
+                                        {isPremium && property.listerPhone && (
                                             <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
                                                 <User className="h-3 w-3" />
-                                                <span>Listed by: {property.userId}</span>
+                                                <span>Listed by: {property.listerPhone}</span>
                                             </div>
                                         )}
                                     </div>

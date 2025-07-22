@@ -24,6 +24,7 @@ export type Property = {
   createdAt?: string;
   userId?: string;
   status: 'pending' | 'approved' | 'declined';
+  listerPhone?: string;
 };
 
 // This type is now different from the form values, as the form sends raw files

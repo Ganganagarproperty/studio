@@ -61,16 +61,28 @@ export async function getProperties(limit?: number, lastVisible?: string | null)
 
 export async function getProperty(id: string): Promise<Property | null> {
     try {
-        if (!db) throw new Error("Firestore not initialized.");
+        if (!db || !auth) throw new Error("Server not initialized.");
         const doc = await db.collection('properties').doc(id).get();
         if (!doc.exists) return null;
 
         const data = doc.data()!;
+        let listerPhone: string | undefined;
+
+        if (data.userId) {
+            try {
+                const userRecord = await auth.getUser(data.userId);
+                listerPhone = userRecord.phoneNumber;
+            } catch (e) {
+                console.error(`Could not fetch user phone for userId ${data.userId}`, e);
+            }
+        }
+
         return {
             id: doc.id,
             ...data,
             createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
             status: data.status || 'approved', // Default missing status to 'approved'
+            listerPhone,
         } as Property;
     } catch (error) {
         console.error(`Error fetching property ${id}:`, error);
