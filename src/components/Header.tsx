@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
-import { LogOut, Heart, Upload, UserCircle, Languages, Menu, Home, List, Map as MapIcon, Bell, ShieldCheck, Rocket } from 'lucide-react';
+import { LogOut, Heart, Upload, UserCircle, Languages, Menu, Home, List, Map as MapIcon, Bell, ShieldCheck, Rocket, FileText } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -104,6 +104,12 @@ export function Header() {
                             <span>{t('myProperties')}</span>
                         </Link>
                     </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                        <Link href="/requirements">
+                            <FileText className="mr-2 h-4 w-4" />
+                            <span>Submit Requirement</span>
+                        </Link>
+                    </DropdownMenuItem>
                     {isPremium && (
                       <>
                         <DropdownMenuItem asChild>
@@ -182,6 +188,9 @@ export function Header() {
                             </SheetClose>
                             <SheetClose asChild>
                                <Link href="/my-properties" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><Logo className="h-4 w-4"/> {t('myProperties')}</Link>
+                            </SheetClose>
+                            <SheetClose asChild>
+                                <Link href="/requirements" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted"><FileText/> Submit Requirement</Link>
                             </SheetClose>
                             {isPremium && (
                                 <>
