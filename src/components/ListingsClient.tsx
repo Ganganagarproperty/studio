@@ -259,10 +259,10 @@ export const ListingsClient: FC<ListingsClientProps> = ({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input id="search" type="search" placeholder={t('searchPlaceholder')} className="w-full pl-10 h-12 text-sm sm:text-base" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
           </div>
-          <Button asChild variant="secondary" className="h-12 flex-shrink-0 hidden sm:flex">
+          <Button asChild variant="secondary" className="h-12 flex-shrink-0 px-3 sm:px-4">
             <Link href="/requirements" className="flex items-center">
-              <FileText className="mr-2 h-4 w-4" />
-              Post Requirement
+              <FileText className="h-5 w-5 sm:mr-2" />
+              <span className="hidden sm:inline">Post Requirement</span>
             </Link>
           </Button>
           <Sheet>
