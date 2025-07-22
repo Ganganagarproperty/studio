@@ -4,13 +4,14 @@
 import type { Property } from '@/lib/types';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Badge } from '@/components/ui/badge';
-import { BedDouble, Bath, Maximize, CheckCircle, Phone } from 'lucide-react';
+import { BedDouble, Bath, Maximize, CheckCircle, Phone, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { PropertyCard } from '@/components/PropertyCard';
 import { useTranslation } from '@/hooks/use-translation';
 import Image from 'next/image';
+import { useAppStore } from '@/hooks/use-app-store';
 
 interface PropertyDetailsClientProps {
     property: Property;
@@ -19,6 +20,7 @@ interface PropertyDetailsClientProps {
 
 export function PropertyDetailsClient({ property, similarProperties }: PropertyDetailsClientProps) {
     const { t } = useTranslation();
+    const { isPremium } = useAppStore();
     
     const inquiryText = `Hello, I am interested in your property listed on Ganganagar Property: "${property.title}" (ID: ${property.id}). Please provide more details.`;
     const whatsappUrl = `https://wa.me/919414876196?text=${encodeURIComponent(inquiryText)}`;
@@ -65,6 +67,12 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
                                         </Badge>
                                         <h1 className="text-2xl md:text-3xl font-headline font-bold text-primary">{property.title}</h1>
                                         <p className="text-muted-foreground mt-1 text-sm md:text-base">{property.address}</p>
+                                        {isPremium && property.userId && (
+                                            <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
+                                                <User className="h-3 w-3" />
+                                                <span>Listed by: {property.userId}</span>
+                                            </div>
+                                        )}
                                     </div>
                                     {property.isHotDeal && <Badge className="bg-primary text-primary-foreground text-sm shadow-lg whitespace-nowrap mt-1">{t('hotDeal')}</Badge>}
                                 </div>
