@@ -254,17 +254,20 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       </div>
 
       <div className="sticky top-[81px] z-40 bg-background/90 backdrop-blur-sm mb-8 py-4">
-        <div className="flex gap-2 sm:gap-4">
+        <div className="flex gap-2 sm:gap-4 items-start">
           <div className="relative flex-grow">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input id="search" type="search" placeholder={t('searchPlaceholder')} className="w-full pl-10 h-12 text-sm sm:text-base" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
           </div>
-          <Button asChild variant="secondary" className="h-12 flex-shrink-0 px-3 sm:px-4">
-            <Link href="/requirements" className="flex items-center">
-              <FileText className="h-5 w-5 sm:mr-2" />
-              <span className="hidden sm:inline">Post Requirement</span>
-            </Link>
-          </Button>
+          <div className="flex flex-col items-center gap-1">
+            <Button asChild variant="secondary" className="h-12 flex-shrink-0 px-3 sm:px-4">
+              <Link href="/requirements" className="flex items-center">
+                <FileText className="h-5 w-5 sm:mr-2" />
+                <span className="hidden sm:inline">Post Requirement</span>
+              </Link>
+            </Button>
+             <span className="text-xs text-muted-foreground sm:hidden">Requirement</span>
+          </div>
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="h-12 w-12 flex-shrink-0">
