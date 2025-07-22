@@ -15,7 +15,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-import { Search, Award, KeyRound, ArrowRight, Flame, Tag, BedDouble, Bath, Maximize, Upload, Building, Home as HomeIcon, LandPlot, Store } from 'lucide-react';
+import { Search, Award, KeyRound, ArrowRight, Flame, Tag, BedDouble, Bath, Maximize, Upload, Building, Home as HomeIcon, LandPlot, Store, FileText } from 'lucide-react';
 import type { Property, Notification, NewLaunch } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
@@ -243,6 +243,7 @@ const QuickLinksSection: FC = () => {
     const categories = [
         { label: t('houses'), href: '/listings?propertyType=House', icon: HomeIcon },
         { label: t('apartments'), href: '/listings?propertyType=Apartment', icon: Building },
+        { label: 'Post Requirement', href: '/requirements', icon: FileText, highlighted: true },
         { label: t('forSale'), href: '/listings?type=sale', icon: Tag },
         { label: t('forRent'), href: '/listings?type=rent', icon: KeyRound },
         { label: t('land'), href: '/listings?propertyType=Land', icon: LandPlot },
@@ -270,18 +271,26 @@ const QuickLinksSection: FC = () => {
                 <p className="text-sm sm:text-base text-muted-foreground mb-12 max-w-2xl mx-auto text-center">
                     {t('quicklyFindProperties')}
                 </p>
-                <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-12 md:gap-x-6">
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-7 gap-x-4 gap-y-12 md:gap-x-6 justify-center">
                     {categories.map((category) => {
                         const Icon = category.icon;
                         return (
                              <Link href={category.href} key={category.label} className="group text-center flex flex-col items-center">
                                 <div className="relative mb-3">
-                                    <div className="relative h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-background flex items-center justify-center shadow-lg transition-all duration-300 group-hover:bg-primary group-hover:text-primary-foreground group-hover:scale-110 group-hover:-translate-y-2">
+                                    <div className={cn(
+                                        "relative h-16 w-16 sm:h-20 sm:w-20 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:-translate-y-2",
+                                        category.highlighted 
+                                            ? "bg-primary text-primary-foreground" 
+                                            : "bg-background group-hover:bg-primary group-hover:text-primary-foreground"
+                                    )}>
                                         <Icon className="h-8 w-8 sm:h-10 sm:w-10 transition-colors" />
                                     </div>
                                 </div>
                                 <div className="bg-background rounded-lg p-4 pt-10 text-center w-full max-w-[150px] shadow-inner -mt-8">
-                                    <span className="font-semibold text-xs sm:text-sm group-hover:text-primary transition-colors">{category.label}</span>
+                                    <span className={cn(
+                                        "font-semibold text-xs sm:text-sm transition-colors",
+                                        category.highlighted ? "text-primary" : "group-hover:text-primary"
+                                    )}>{category.label}</span>
                                 </div>
                             </Link>
                         )
