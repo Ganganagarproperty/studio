@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Search, ListRestart, SlidersHorizontal, Loader2, ChevronDown } from 'lucide-react';
+import { Search, ListRestart, SlidersHorizontal, Loader2, ChevronDown, FileText } from 'lucide-react';
 import type { Property, NewLaunch } from '@/lib/types';
 import { Label } from './ui/label';
 import { Switch } from './ui/switch';
@@ -31,6 +31,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { getProperties } from '@/lib/actions';
 import { NewLaunchCard } from './NewLaunchCard';
 import { Separator } from './ui/separator';
+import Link from 'next/link';
 
 interface ListingsClientProps {
   initialProperties: Property[];
@@ -258,6 +259,12 @@ export const ListingsClient: FC<ListingsClientProps> = ({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input id="search" type="search" placeholder={t('searchPlaceholder')} className="w-full pl-10 h-12 text-sm sm:text-base" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
           </div>
+          <Button asChild variant="secondary" className="h-12 flex-shrink-0 hidden sm:flex">
+            <Link href="/requirements" className="flex items-center">
+              <FileText className="mr-2 h-4 w-4" />
+              Post Requirement
+            </Link>
+          </Button>
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" size="icon" className="h-12 w-12 flex-shrink-0">
