@@ -11,5 +11,5 @@ export default async function Home() {
   const recentNotifications: Notification[] = await getRecentNotifications(); 
   const newLaunches: NewLaunch[] = await getNewLaunches();
   
-  return <HomeClient initialProperties={properties} recentNotifications={recentNotifications} initialNewLaunches={initialNewLaunches} />;
+  return <HomeClient initialProperties={properties} recentNotifications={recentNotifications} initialNewLaunches={newLaunches} />;
 }
