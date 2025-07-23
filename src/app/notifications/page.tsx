@@ -5,6 +5,8 @@ import { NotificationsClient } from './_components/NotificationsClient';
 import { Suspense } from 'react';
 import NotificationsLoading from './loading';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
     title: 'Property News & Updates in Sri Ganganagar | Ganganagar Property',
     description: 'Stay updated with the latest property news, real estate trends, and announcements in Sri Ganganagar. Your source for current information from Ganganagar Property.',
