@@ -46,7 +46,7 @@ const MAX_IMAGES = 3;
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 // This schema is for form validation, the action will receive a different type.
-const getUploadFormSchema = (isEditMode: boolean) => z.object({
+const getUploadFormSchema = (isEditMode: boolean, isPremium: boolean) => z.object({
   type: z.enum(["sale", "rent"], {
     required_error: "You need to select a listing type.",
   }),
@@ -65,8 +65,14 @@ const getUploadFormSchema = (isEditMode: boolean) => z.object({
   width: z.coerce.number().optional(),
   areaInputMode: z.enum(["sqft", "dimensions"]).default('sqft'),
   keyFeatures: z.string().min(5, { message: "Please list at least one key feature." }),
-  images: isEditMode
-    ? z.array(z.instanceof(File)).optional()
+  images: (isEditMode && isPremium)
+    ? z.array(z.instanceof(File))
+        .max(MAX_IMAGES, `You can upload a maximum of ${MAX_IMAGES} images.`)
+        .refine(
+          (files) => files.every((file) => file.size <= MAX_FILE_SIZE),
+          `Each image size must be less than 10MB.`
+        )
+        .optional()
     : z
         .array(z.instanceof(File))
         .min(1, "Please upload at least one image.")
@@ -97,7 +103,7 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   const { toast } = useToast();
   const [isGenerating, startGeneratingTransition] = useTransition();
   const [isSubmitting, startSubmittingTransition] = useTransition();
-  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>(propertyToEdit?.images || []);
   const { user } = useAppStore();
   const router = useRouter();
   const { t } = useTranslation();
@@ -109,7 +115,7 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
 
 
   const isEditMode = !!propertyToEdit;
-  const uploadFormSchema = getUploadFormSchema(isEditMode);
+  const uploadFormSchema = getUploadFormSchema(isEditMode, isPremium);
   type UploadFormValues = z.infer<typeof uploadFormSchema>;
 
   const form = useForm<UploadFormValues>({
@@ -178,36 +184,23 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
 
 
   useEffect(() => {
-    if (!user || isEditMode) {
-        setIsCheckingStatus(false);
-        return;
-    };
-
     const checkStatus = async () => {
-      setIsCheckingStatus(true);
-      const result = await checkUserStatus(user.uid);
-      if (result.error) {
-        toast({ variant: 'destructive', title: 'Error', description: result.error });
-      } else {
-        setLimitReached(result.hasReachedLimit ?? false);
-        setIsPremium(result.isPremium ?? false);
-      }
-      setIsCheckingStatus(false);
-    }
-    checkStatus();
-  }, [user, toast, isEditMode]);
-
-  useEffect(() => {
-    const checkPremium = async () => {
-        if (user) {
-            const result = await checkUserStatus(user.uid);
+        if (!user) {
+            setIsCheckingStatus(false);
+            return;
+        }
+        setIsCheckingStatus(true);
+        const result = await checkUserStatus(user.uid);
+        if (result.error) {
+            toast({ variant: 'destructive', title: 'Error', description: result.error });
+        } else {
+            setLimitReached(result.hasReachedLimit ?? false);
             setIsPremium(result.isPremium ?? false);
         }
+        setIsCheckingStatus(false);
     }
-    if (isEditMode) {
-        checkPremium();
-    }
-  }, [user, isEditMode]);
+    checkStatus();
+  }, [user, toast]);
 
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>, fieldChange: (files: File[]) => void) => {
@@ -215,8 +208,9 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
     if (files.length === 0) return;
 
     const currentFiles = form.getValues('images') || [];
+    const existingPreviews = imagePreviews.length - currentFiles.length; // Handle existing images in edit mode
 
-    if (files.length + currentFiles.length > MAX_IMAGES) {
+    if (files.length + currentFiles.length + existingPreviews > MAX_IMAGES) {
       toast({
         variant: 'destructive',
         title: 'Too many images',
@@ -273,9 +267,19 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
 
     startSubmittingTransition(async () => {
         try {
+            const formData = new FormData();
+            Object.entries(data).forEach(([key, value]) => {
+                if (key === 'images' && Array.isArray(value)) {
+                    (value as File[]).forEach((file, index) => {
+                        formData.append(`image_${index}`, file);
+                    });
+                } else if (value !== undefined && value !== null) {
+                    formData.append(key, String(value));
+                }
+            });
+
             if (isEditMode) {
-                const { images, ...updateData } = data;
-                const result = await updatePropertyAction(propertyToEdit.id, updateData, user.uid);
+                const result = await updatePropertyAction(propertyToEdit.id, formData, user.uid);
                 if (result.error) {
                     toast({ variant: "destructive", title: "Update Failed", description: result.error });
                 } else {
@@ -283,17 +287,6 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
                     router.push(`/my-properties`);
                 }
             } else {
-                const formData = new FormData();
-                Object.entries(data).forEach(([key, value]) => {
-                    if (key === 'images') {
-                        (value as File[]).forEach((file, index) => {
-                            formData.append(`image_${index}`, file);
-                        });
-                    } else if (value !== undefined && value !== null) {
-                        formData.append(key, String(value));
-                    }
-                });
-
                 const result = await addPropertyAction(formData, user.uid);
 
                 if (result.error) {
@@ -386,42 +379,42 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-          {!isEditMode && (
-              <FormField
-                  control={form.control}
-                  name="images"
-                  render={({ field }) => (
-                      <FormItem>
-                      <FormLabel>{t('propertyImages')}</FormLabel>
-                      <FormControl>
-                          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                          {imagePreviews.map((src, index) => (
-                              <div key={index} className="relative group">
-                              <Image src={src} alt={`Preview ${index + 1}`} width={200} height={200} className="rounded-md object-cover aspect-square w-full" />
-                              <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeImage(index, field.onChange)}>
-                                  <Trash2 className="h-4 w-4" />
-                                  <span className="sr-only">Remove image</span>
-                              </Button>
-                              </div>
-                          ))}
-                          {imagePreviews.length < MAX_IMAGES && (
-                              <label className="flex flex-col items-center justify-center w-full h-full aspect-square rounded-md border-2 border-dashed border-muted-foreground/50 cursor-pointer hover:bg-muted/50 transition-colors">
-                              <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center">
-                                  <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
-                                  <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">{t('clickToUpload')}</span> or drag and drop</p>
-                                  <p className="text-xs text-muted-foreground">{t('uploadDesc')}</p>
-                              </div>
-                              <input type="file" className="hidden" multiple accept="image/png, image/jpeg, image/webp" onChange={(e) => handleImageChange(e, field.onChange as (files: File[]) => void)} />
-                              </label>
-                          )}
-                          </div>
-                      </FormControl>
-                      <FormDescription>{t('uploadImagesDesc').replace('{maxImages}', MAX_IMAGES.toString())}</FormDescription>
-                      <FormMessage />
-                      </FormItem>
-                  )}
-                  />
-          )}
+           <FormField
+              control={form.control}
+              name="images"
+              render={({ field }) => (
+                  <FormItem>
+                  <FormLabel>{t('propertyImages')}</FormLabel>
+                   <FormControl>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            {imagePreviews.map((src, index) => (
+                                <div key={index} className="relative group">
+                                    <Image src={src} alt={`Preview ${index + 1}`} width={200} height={200} className="rounded-md object-cover aspect-square w-full" />
+                                    {isEditMode && isPremium && (
+                                        <Button type="button" variant="destructive" size="icon" className="absolute top-1 right-1 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeImage(index, field.onChange as any)}>
+                                            <Trash2 className="h-4 w-4" />
+                                            <span className="sr-only">Remove image</span>
+                                        </Button>
+                                    )}
+                                </div>
+                            ))}
+                            {imagePreviews.length < MAX_IMAGES && (!isEditMode || isPremium) && (
+                                <label className="flex flex-col items-center justify-center w-full h-full aspect-square rounded-md border-2 border-dashed border-muted-foreground/50 cursor-pointer hover:bg-muted/50 transition-colors">
+                                    <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center">
+                                        <UploadCloud className="w-8 h-8 mb-4 text-muted-foreground" />
+                                        <p className="mb-2 text-sm text-muted-foreground"><span className="font-semibold">{t('clickToUpload')}</span> or drag and drop</p>
+                                        <p className="text-xs text-muted-foreground">{t('uploadDesc')}</p>
+                                    </div>
+                                    <input type="file" className="hidden" multiple accept="image/png, image/jpeg, image/webp" onChange={(e) => handleImageChange(e, field.onChange as any)} />
+                                </label>
+                            )}
+                        </div>
+                   </FormControl>
+                  <FormDescription>{isEditMode && !isPremium ? "Image editing is a premium feature." : t('uploadImagesDesc').replace('{maxImages}', MAX_IMAGES.toString())}</FormDescription>
+                  <FormMessage />
+                  </FormItem>
+              )}
+            />
         
           
           <div className="grid md:grid-cols-2 gap-8">
@@ -732,3 +725,5 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
     </>
   );
 }
+
+    

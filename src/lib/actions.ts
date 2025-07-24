@@ -224,50 +224,69 @@ export async function addPropertyAction(formData: FormData, userId: string) {
     }
 }
 
-
-const updatePropertyFormSchema = z.object({
-  type: z.enum(["sale", "rent"]),
-  propertyType: z.string().min(1),
-  title: z.string().min(5),
-  description: z.string().min(10).max(1000),
-  price: z.coerce.number().min(0),
-  pricePerSqft: z.coerce.number().optional(),
-  priceInputMode: z.enum(['total', 'perSqft']).default('total'),
-  isNegotiable: z.boolean().default(false),
-  address: z.string().min(5),
-  bedrooms: z.coerce.number().min(0).max(10),
-  bathrooms: z.coerce.number().min(0).max(10),
-  area: z.coerce.number().min(1),
-  length: z.coerce.number().optional(),
-  width: z.coerce.number().optional(),
-  areaInputMode: z.enum(['sqft', 'dimensions']).default('sqft'),
-  keyFeatures: z.string().min(1),
-  isHotDeal: z.boolean().default(false),
-});
-
-
-export async function updatePropertyAction(propertyId: string, data: UpdatePropertyPayload, userId: string) {
-    if (!db) return { error: "Server not initialized." };
+export async function updatePropertyAction(propertyId: string, formData: FormData, userId: string) {
+    if (!db || !storageBucket) return { error: "Server not initialized." };
     try {
-        const validation = updatePropertyFormSchema.safeParse(data);
+        const rawData = Object.fromEntries(formData.entries());
+        const validation = propertyUploadSchema.safeParse(rawData);
+        
         if (!validation.success) {
-            return { error: "Invalid data provided." };
+            const formattedErrors = validation.error.format();
+            console.error("Zod validation failed:", formattedErrors);
+            return { error: `Invalid data provided. First error: ${validation.error.issues[0].message}` };
         }
-
+        
         const docRef = db.collection('properties').doc(propertyId);
-        const doc = await docRef.get();
-        if (!doc.exists || doc.data()?.userId !== userId) {
+        const docSnap = await docRef.get();
+        if (!docSnap.exists || docSnap.data()?.userId !== userId) {
             return { error: "Property not found or permission denied." };
         }
         
-        const propertyData = {
+        const user = await auth.getUser(userId);
+        const isPremium = user.phoneNumber ? PREMIUM_USERS.includes(user.phoneNumber) : false;
+
+        const updateData: { [key: string]: any } = {
             ...validation.data,
             features: validation.data.keyFeatures.split(',').map(f => f.trim()).filter(Boolean),
-            status: 'pending' as const, // Reset status to pending on edit
+            status: 'pending', // Reset status to pending on any edit
         };
-        const { keyFeatures, ...finalPropertyData } = propertyData;
+        delete updateData.keyFeatures;
+        
+        const imageFiles = Array.from(formData.entries())
+            .filter(([key]) => key.startsWith('image_'))
+            .map(([, value]) => value as File);
+        
+        // If new images are uploaded (only possible for premium), handle upload and deletion of old ones.
+        if (isPremium && imageFiles.length > 0) {
+            const oldImageUrls: string[] = docSnap.data()?.images || [];
+            
+            // Upload new images
+            const newImageUrls: string[] = [];
+            for (const [index, fileData] of imageFiles.entries()) {
+                const buffer = Buffer.from(await fileData.arrayBuffer());
+                const filePath = `properties/${userId}/${Date.now()}-edit-${index}-${fileData.name}`;
+                const file = storageBucket.file(filePath);
+                await file.save(buffer, { metadata: { contentType: fileData.type } });
+                const [url] = await file.getSignedUrl({ action: 'read', expires: '03-09-2491' });
+                newImageUrls.push(url);
+            }
+            updateData.images = newImageUrls;
+            
+            // Delete old images from storage
+            for (const imageUrl of oldImageUrls) {
+                try {
+                    const url = new URL(imageUrl);
+                    const pathName = decodeURIComponent(url.pathname.substring(url.pathname.indexOf('/o/') + 3));
+                    await storageBucket.file(pathName).delete();
+                } catch (storageError: any) {
+                    if (storageError.code !== 404) {
+                       console.error(`Failed to delete old image ${imageUrl} from storage:`, storageError);
+                    }
+                }
+            }
+        }
 
-        await docRef.update(finalPropertyData);
+        await docRef.update(updateData);
 
         revalidatePath(`/property/${propertyId}`);
         revalidatePath('/my-properties');
@@ -788,3 +807,5 @@ export async function generateCaptionAction(
 
   return { caption };
 }
+
+    

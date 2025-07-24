@@ -50,7 +50,26 @@ export type UploadFormValues = {
   isHotDeal: boolean;
 };
 
-export type UpdatePropertyPayload = Omit<UploadFormValues, 'images'>;
+export type UpdatePropertyPayload = {
+  type: "sale" | "rent";
+  propertyType: string;
+  title: string;
+  description: string;
+  price: number;
+  pricePerSqft?: number;
+  priceInputMode: "total" | "perSqft";
+  isNegotiable: boolean;
+  address: string;
+  bedrooms: number;
+  bathrooms: number;
+  area: number;
+  length?: number;
+  width?: number;
+  areaInputMode: "sqft" | "dimensions";
+  keyFeatures: string;
+  images?: File[]; // Images are optional on update
+  isHotDeal: boolean;
+};
 
 
 export type Notification = {
@@ -89,3 +108,5 @@ export type NewLaunch = {
   createdAt: string;
   userId: string;
 };
+
+    
