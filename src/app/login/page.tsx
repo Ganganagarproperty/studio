@@ -36,7 +36,18 @@ export default function LoginPage() {
     }
   }, [user, router]);
   
-  const initializeRecaptcha = useCallback(async () => {
+  const cleanupRecaptcha = useCallback(() => {
+    if (recaptchaVerifier) {
+      try {
+        recaptchaVerifier.clear();
+        recaptchaVerifier = null;
+      } catch (error) {
+        console.error("Error cleaning up reCAPTCHA:", error);
+      }
+    }
+  }, []);
+
+  const initializeRecaptcha = useCallback(() => {
     if (recaptchaVerifier || !recaptchaContainerRef.current) return;
     
     setRecaptchaLoading(true);
@@ -55,7 +66,18 @@ export default function LoginPage() {
         }
       });
       
-      await recaptchaVerifier.render();
+      recaptchaVerifier.render().then(() => {
+        setRecaptchaLoading(false);
+      }).catch(err => {
+        console.error("reCAPTCHA render error:", err);
+        toast({
+          variant: "destructive",
+          title: "reCAPTCHA Error",
+          description: "Failed to render security verification. Please refresh.",
+        });
+        setRecaptchaLoading(false);
+      })
+
     } catch (error) {
       console.error("Error initializing reCAPTCHA:", error);
       toast({
@@ -63,32 +85,19 @@ export default function LoginPage() {
         title: "reCAPTCHA Error",
         description: "Failed to initialize security verification. Please refresh the page.",
       });
-    } finally {
       setRecaptchaLoading(false);
     }
-  }, [toast]);
-
-  const cleanupRecaptcha = useCallback(() => {
-    if (recaptchaVerifier) {
-      try {
-        recaptchaVerifier.clear();
-        recaptchaVerifier = null;
-      } catch (error) {
-        console.error("Error cleaning up reCAPTCHA:", error);
-      }
-    }
-  }, []);
+  }, [toast, cleanupRecaptcha]);
 
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
+    if (step === 'phone') {
       initializeRecaptcha();
-    }, 100);
+    }
     
     return () => {
-      clearTimeout(timeoutId);
       cleanupRecaptcha();
     };
-  }, [initializeRecaptcha, cleanupRecaptcha]);
+  }, [initializeRecaptcha, cleanupRecaptcha, step]);
   
   const handleSendOtp = async () => {
     if (!recaptchaVerifier) {
