@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState, useTransition, useCallback } from 'react';
 import { useAppStore } from '@/hooks/use-app-store';
 import { getPendingProperties, updatePropertyStatusAction } from '@/lib/actions';
 import type { Property } from '@/lib/types';
@@ -33,7 +33,7 @@ export default function ApprovalPage() {
         }
     }, [isPremium]);
 
-    const handleAction = (propertyId: string, status: 'approved' | 'declined') => {
+    const handleAction = useCallback((propertyId: string, status: 'approved' | 'declined') => {
         if (!user) return;
         startProcessing(async () => {
             const result = await updatePropertyStatusAction(propertyId, status, user.uid);
@@ -44,7 +44,7 @@ export default function ApprovalPage() {
                 setPendingProperties(prev => prev.filter(p => p.id !== propertyId));
             }
         });
-    };
+    }, [user, toast]);
 
     if (loading) {
         return (

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState, useTransition, useCallback } from 'react';
 import { useAppStore } from '@/hooks/use-app-store';
 import type { Property } from '@/lib/types';
 import Link from 'next/link';
@@ -99,7 +99,7 @@ export default function MyPropertiesPage() {
         fetchProperties();
     }, [user]);
 
-    const handleDeleteProperty = async () => {
+    const handleDeleteProperty = useCallback(async () => {
         if (!propertyToDelete || !user) return;
 
         startDeletingTransition(async () => {
@@ -112,7 +112,7 @@ export default function MyPropertiesPage() {
             }
             setPropertyToDelete(null);
         });
-    };
+    }, [propertyToDelete, user, toast]);
     
     if (!user && !loading) {
         return (

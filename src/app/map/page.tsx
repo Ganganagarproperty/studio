@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo, useEffect, useTransition } from 'react';
+import { useState, useMemo, useEffect, useTransition, useCallback } from 'react';
 import Image from 'next/image';
 import { Search, ZoomIn, ZoomOut, X, PlusCircle, Loader2, Edit, Trash2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
@@ -351,18 +351,18 @@ export default function MapPage() {
     );
   }, [searchQuery, allMaps]);
 
-  const handleOpenModal = (map: MapData) => {
+  const handleOpenModal = useCallback((map: MapData) => {
     setSelectedMap(map);
     setZoom(1); 
     setImageDimensions(null);
-  };
+  }, []);
   
-  const handleCloseModal = () => {
+  const handleCloseModal = useCallback(() => {
       setSelectedMap(null);
       setImageDimensions(null);
-  }
+  }, []);
 
-  const handleAddMapSubmit = async (e: React.FormEvent) => {
+  const handleAddMapSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !newMapName || !newMapFile) {
         toast({ variant: 'destructive', title: 'Missing Information', description: 'Please provide a name and select an image file.' });
@@ -386,9 +386,9 @@ export default function MapPage() {
             setNewMapFile(null);
         }
     });
-  }
+  }, [user, newMapName, newMapFile, toast]);
   
-  const handleDeleteMap = async () => {
+  const handleDeleteMap = useCallback(async () => {
     if (!mapToDelete || !user) return;
     if (mapToDelete.id.startsWith('static-')) {
         toast({ variant: 'destructive', title: 'Action Not Allowed', description: 'This is a default map and cannot be deleted.' });
@@ -405,9 +405,9 @@ export default function MapPage() {
         }
         setMapToDelete(null);
     });
-  };
+  }, [mapToDelete, user, toast]);
 
-  const handleUpdateMapSubmit = async (e: React.FormEvent) => {
+  const handleUpdateMapSubmit = useCallback(async (e: React.FormEvent) => {
       e.preventDefault();
       if (!mapToEdit || !user || !editedMapName) return;
       if (mapToEdit.id.startsWith('static-')) {
@@ -433,7 +433,7 @@ export default function MapPage() {
               setMapToEdit(null);
           }
       });
-  };
+  }, [mapToEdit, user, editedMapName, editedMapFile, toast]);
 
 
   return (
