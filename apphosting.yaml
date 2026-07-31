@@ -5,3 +5,52 @@ runConfig:
   # Increase this value if you'd like to automatically spin up
   # more instances in response to increased traffic.
   maxInstances: 1
+
+env:
+  # --- Public client config (safe to expose; shipped to the browser) ---
+  # Available at both BUILD and RUNTIME so Next.js can inline NEXT_PUBLIC_* vars.
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: "AIzaSyD-oU96TVecOcRyut34DQofO7OkHotk9HQ"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: "ganganagar-homes-hub.firebaseapp.com"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: "ganganagar-homes-hub"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: "ganganagar-homes-hub.firebasestorage.app"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "34038601532"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: "1:34038601532:web:c6fe4ff7f35a79324b3039"
+    availability:
+      - BUILD
+      - RUNTIME
+
+  # --- Server-only secrets (stored in Cloud Secret Manager, referenced by name) ---
+  # Create each secret with: firebase apphosting:secrets:set <NAME>
+  - variable: FIREBASE_PROJECT_ID
+    secret: FIREBASE_PROJECT_ID
+    availability:
+      - RUNTIME
+  - variable: FIREBASE_CLIENT_EMAIL
+    secret: FIREBASE_CLIENT_EMAIL
+    availability:
+      - RUNTIME
+  - variable: FIREBASE_PRIVATE_KEY
+    secret: FIREBASE_PRIVATE_KEY
+    availability:
+      - RUNTIME
