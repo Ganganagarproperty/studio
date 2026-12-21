@@ -147,6 +147,10 @@ const propertyUploadSchema = z.object({
   areaInputMode: z.enum(["sqft", "dimensions"]).default('sqft'),
   keyFeatures: z.string().min(5, { message: "Please list at least one key feature." }),
   isHotDeal: booleanFromString,
+  videoUrl: z.string().trim().max(500).optional().default('').refine(
+    (v) => !v || /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|instagram\.com)\//i.test(v),
+    { message: 'Video link sirf YouTube ya Instagram ka hona chahiye.' }
+  ),
 });
 
 

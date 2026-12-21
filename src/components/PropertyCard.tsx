@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Heart, BedDouble, Bath, Maximize, Share2 } from 'lucide-react';
+import { Heart, BedDouble, Bath, Maximize, Share2, PlayCircle } from 'lucide-react';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
 import type { Property } from '@/lib/types';
@@ -101,6 +101,9 @@ export function PropertyCard({ property, aspectRatio = 'aspect-[4/3]' }: Propert
                 {property.propertyType && (
                     <Badge variant="secondary" className="shadow-lg">{property.propertyType}</Badge>
                 )}
+                {property.videoUrl && (
+                    <Badge className="bg-red-600 border-red-600 text-white shadow-lg"><PlayCircle className="h-3.5 w-3.5 mr-1" />Video</Badge>
+                )}
               </div>
               <Button
                 size="icon"
@@ -128,9 +131,12 @@ export function PropertyCard({ property, aspectRatio = 'aspect-[4/3]' }: Propert
               </p>
               {property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
                 <span className="text-xs sm:text-sm text-muted-foreground">/ {t('sqft')}</span> :
-                (property.type === 'rent' && <span className="text-xs sm:text-sm text-muted-foreground">/ {t('rent')}</span>)
+                (property.type === 'rent' && <span className="text-xs sm:text-sm text-muted-foreground">{t('perMonth')}</span>)
               }
           </div>
+          {property.type === 'sale' && property.priceInputMode !== 'perSqft' && property.price > 0 && property.area > 0 && (
+            <p className="text-xs sm:text-sm text-muted-foreground -mt-1">≈ ₹{Math.round(property.price / property.area).toLocaleString('en-IN')} / {t('sqft')}</p>
+          )}
           <div className="flex justify-around text-sm text-muted-foreground border-t pt-3 sm:pt-4">
              {property.bedrooms > 0 && (
                 <div className="flex flex-col items-center gap-1">
