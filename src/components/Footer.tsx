@@ -49,7 +49,7 @@ export function Footer() {
             <h3 className="font-headline font-bold text-lg mb-4">{t('followUs')}</h3>
             <div className="flex space-x-4">
                 <a href="https://www.facebook.com/100069512683881" target="_blank" rel="noopener noreferrer" aria-label="Ganganagar Property on Facebook" className="p-2 bg-secondary rounded-full text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"><Facebook className="h-5 w-5"/></a>
-                <a href="https://www.instagram.com/ganganagarproperty777" target="_blank" rel="noopener noreferrer" aria-label="Ganganagar Property on Instagram" className="p-2 bg-secondary rounded-full text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"><Instagram className="h-5 w-5"/></a>
+                <a href="https://www.instagram.com/ganganagarproperty777/" target="_blank" rel="noopener noreferrer" aria-label="Ganganagar Property on Instagram" className="p-2 bg-secondary rounded-full text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"><Instagram className="h-5 w-5"/></a>
             </div>
           </div>
         </div>
