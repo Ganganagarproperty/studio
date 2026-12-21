@@ -82,6 +82,10 @@ const getUploadFormSchema = (isEditMode: boolean, isPremium: boolean) => z.objec
           `Each image size must be less than 10MB.`
         ),
   isHotDeal: z.boolean().default(false),
+  videoUrl: z.string().trim().max(500).optional().default('').refine(
+    (v) => !v || /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|instagram\.com)\//i.test(v),
+    { message: 'Video link sirf YouTube ya Instagram Reel ka hona chahiye.' }
+  ),
 });
 
 
@@ -139,6 +143,7 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
       keyFeatures: propertyToEdit?.features?.join(', ') || "",
       images: [],
       isHotDeal: propertyToEdit?.isHotDeal || false,
+      videoUrl: propertyToEdit?.videoUrl || "",
     },
     mode: "onChange",
   });
@@ -716,6 +721,15 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
             </div>
           )}
 
+
+          <FormField control={form.control} name="videoUrl" render={({ field }) => (
+            <FormItem>
+              <FormLabel>Property Video Link (YouTube / Instagram Reel) — optional</FormLabel>
+              <FormControl><Input placeholder="https://youtube.com/watch?v=... ya https://instagram.com/reel/..." {...field} /></FormControl>
+              <FormDescription>Video pehle YouTube ya Instagram par upload karke uska link yaha paste karein. Khali chhod sakte hain.</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )} />
 
           <Button type="submit" size="lg" disabled={isSubmitting}>
             {isSubmitting ? (isEditMode ? t('saving') : t('submitting')) : (isEditMode ? t('saveChanges') : t('submitProperty'))}

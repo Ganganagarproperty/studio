@@ -24,6 +24,8 @@ import { NotificationMarquee } from './NotificationMarquee';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Card, CardContent } from './ui/card';
 import { Logo } from './Logo';
+import { getVideoThumbnail } from './PropertyVideo';
+import { PlayCircle } from 'lucide-react';
 
 interface HomeClientProps {
   initialProperties: Property[];
@@ -441,6 +443,35 @@ const ViewAllPropertiesSection: FC = () => {
   );
 };
 
+const PropertyVideosSection: FC<{ properties: Property[] }> = ({ properties }) => {
+  const withVideo = properties.filter(p => p.videoUrl).slice(0, 8);
+  if (withVideo.length === 0) return null;
+  return (
+    <section className="py-12 md:py-20 bg-background">
+      <div className="container">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-headline mb-8 text-center">Property <span className="text-primary">Videos</span></h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {withVideo.map(p => (
+            <Link key={p.id} href={`/property/${p.id}`} className="group block overflow-hidden rounded-lg bg-card shadow-lg">
+              <div className="relative aspect-video overflow-hidden">
+                <Image src={getVideoThumbnail(p.videoUrl) || p.images[0]} alt={p.title} fill className="object-cover transition-transform duration-500 group-hover:scale-110" sizes="(max-width:640px) 100vw, 25vw" />
+                <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                  <PlayCircle className="h-14 w-14 text-white drop-shadow-lg" />
+                </div>
+              </div>
+              <div className="p-4">
+                <h3 className="font-headline font-bold truncate">{p.title}</h3>
+                <p className="text-sm text-muted-foreground truncate">{p.address}</p>
+                <p className="mt-1 font-bold text-primary">₹{p.price.toLocaleString('en-IN')}{p.type === 'rent' ? ' / month' : ''}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
 export function HomeClient({ initialProperties, recentNotifications, initialNewLaunches }: HomeClientProps) {
   const { t } = useTranslation();
 
@@ -480,6 +511,7 @@ export function HomeClient({ initialProperties, recentNotifications, initialNewL
       <QuickLinksSection />
       <ListingsCarouselSection title={saleTitle} properties={newForSale} sectionClassName="bg-card" />
       <ListingsCarouselSection title={rentTitle} properties={newForRent} sectionClassName="bg-background" />
+      <PropertyVideosSection properties={initialProperties} />
       <TeamSection />
       <ViewAllPropertiesSection />
     </div>

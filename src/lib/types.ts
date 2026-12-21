@@ -25,6 +25,7 @@ export type Property = {
   userId?: string;
   status: 'pending' | 'approved' | 'declined';
   listerPhone?: string;
+  videoUrl?: string;
 };
 
 // This type is now different from the form values, as the form sends raw files
@@ -48,6 +49,7 @@ export type UploadFormValues = {
   keyFeatures: string;
   images: File[];
   isHotDeal: boolean;
+  videoUrl?: string;
 };
 
 export type UpdatePropertyPayload = {
@@ -69,6 +71,7 @@ export type UpdatePropertyPayload = {
   keyFeatures: string;
   images?: File[]; // Images are optional on update
   isHotDeal: boolean;
+  videoUrl?: string;
 };
 
 
