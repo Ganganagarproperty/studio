@@ -2,7 +2,7 @@
 'use server';
 
 import { db, auth, storageBucket } from './firebase-admin';
-import type { Property, Notification, MapData, UpdatePropertyPayload, NewLaunch } from './types';
+import type { Property, Notification, MapData, UpdatePropertyPayload, NewLaunch, NewsItem } from './types';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { DocumentData, QueryDocumentSnapshot } from 'firebase-admin/firestore';
@@ -813,3 +813,150 @@ export async function generateCaptionAction(
 }
 
     
+// --- NEWS ACTIONS ---
+
+async function isPremiumUser(userId: string): Promise<boolean> {
+    if (!auth || !userId) return false;
+    try {
+        const user = await auth.getUser(userId);
+        return user.phoneNumber ? PREMIUM_USERS.includes(user.phoneNumber) : false;
+    } catch {
+        return false;
+    }
+}
+
+function newsFromDoc(doc: QueryDocumentSnapshot): NewsItem {
+    const data = doc.data();
+    const toIso = (v: any) => {
+        if (!v) return new Date().toISOString();
+        if (typeof v.toDate === 'function') return v.toDate().toISOString();
+        return new Date(v).toISOString();
+    };
+    return {
+        id: doc.id,
+        title: data.title || '',
+        body: data.body || '',
+        date: toIso(data.date || data.createdAt),
+        imageUrl: data.imageUrl || undefined,
+        sourceUrl: data.sourceUrl || undefined,
+        createdAt: toIso(data.createdAt),
+        userId: data.userId,
+    };
+}
+
+export async function getNews(limitCount?: number): Promise<NewsItem[]> {
+    try {
+        if (!db) return [];
+        let query = db.collection('news').orderBy('date', 'desc');
+        if (limitCount) query = query.limit(limitCount);
+        const snapshot = await query.get();
+        if (snapshot.empty) return [];
+        return snapshot.docs.map(newsFromDoc);
+    } catch (error) {
+        console.error("Error fetching news:", error);
+        return [];
+    }
+}
+
+export async function getNewsItem(id: string): Promise<NewsItem | null> {
+    try {
+        if (!db) return null;
+        const doc = await db.collection('news').doc(id).get();
+        if (!doc.exists) return null;
+        return newsFromDoc(doc as QueryDocumentSnapshot);
+    } catch (error) {
+        console.error("Error fetching news item:", error);
+        return null;
+    }
+}
+
+const newsSchema = z.object({
+    title: z.string().trim().min(5, 'Title kam se kam 5 akshar ka ho.').max(200),
+    body: z.string().trim().min(20, 'News ki detail kam se kam 20 akshar ki ho.').max(10000),
+    date: z.string().trim().min(1, 'Date zaroor dalein.'),
+    imageUrl: z.string().trim().url('Image link sahi URL ho.').optional().or(z.literal('')),
+    sourceUrl: z.string().trim().url('Source link sahi URL ho.').optional().or(z.literal('')),
+});
+
+function parseNewsForm(formData: FormData) {
+    return newsSchema.safeParse({
+        title: formData.get('title') || '',
+        body: formData.get('body') || '',
+        date: formData.get('date') || '',
+        imageUrl: formData.get('imageUrl') || '',
+        sourceUrl: formData.get('sourceUrl') || '',
+    });
+}
+
+export async function addNewsAction(formData: FormData, userId: string) {
+    if (!db) return { error: "Server not initialized." };
+    if (!(await isPremiumUser(userId))) {
+        return { error: "Sirf admin hi news daal sakta hai." };
+    }
+    const parsed = parseNewsForm(formData);
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message || 'Form sahi bharein.' };
+    try {
+        const { title, body, date, imageUrl, sourceUrl } = parsed.data;
+        await db.collection('news').add({
+            title,
+            body,
+            date: new Date(date),
+            imageUrl: imageUrl || '',
+            sourceUrl: sourceUrl || '',
+            userId,
+            createdAt: new Date(),
+        });
+        revalidatePath('/');
+        revalidatePath('/news');
+        revalidatePath('/admin/news');
+        return { success: 'News website par live ho gayi!' };
+    } catch (error: any) {
+        console.error("Error adding news:", error);
+        return { error: error.message || 'News dalne me dikkat aayi.' };
+    }
+}
+
+export async function updateNewsAction(newsId: string, formData: FormData, userId: string) {
+    if (!db) return { error: "Server not initialized." };
+    if (!(await isPremiumUser(userId))) {
+        return { error: "Sirf admin hi news badal sakta hai." };
+    }
+    const parsed = parseNewsForm(formData);
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message || 'Form sahi bharein.' };
+    try {
+        const { title, body, date, imageUrl, sourceUrl } = parsed.data;
+        await db.collection('news').doc(newsId).update({
+            title,
+            body,
+            date: new Date(date),
+            imageUrl: imageUrl || '',
+            sourceUrl: sourceUrl || '',
+            updatedAt: new Date(),
+        });
+        revalidatePath('/');
+        revalidatePath('/news');
+        revalidatePath(`/news/${newsId}`);
+        revalidatePath('/admin/news');
+        return { success: 'News update ho gayi!' };
+    } catch (error: any) {
+        console.error("Error updating news:", error);
+        return { error: error.message || 'News update me dikkat aayi.' };
+    }
+}
+
+export async function deleteNewsAction(newsId: string, userId: string) {
+    if (!db) return { error: "Server not initialized." };
+    if (!(await isPremiumUser(userId))) {
+        return { error: "Sirf admin hi news hata sakta hai." };
+    }
+    try {
+        await db.collection('news').doc(newsId).delete();
+        revalidatePath('/');
+        revalidatePath('/news');
+        revalidatePath('/admin/news');
+        return { success: 'News hata di gayi.' };
+    } catch (error: any) {
+        console.error("Error deleting news:", error);
+        return { error: error.message || 'News hatane me dikkat aayi.' };
+    }
+}

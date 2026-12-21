@@ -113,3 +113,13 @@ export type NewLaunch = {
 };
 
     
+export type NewsItem = {
+  id: string;
+  title: string;
+  body: string;
+  date: string; // ISO date string (news ki tareekh)
+  imageUrl?: string;
+  sourceUrl?: string;
+  createdAt: string; // ISO string
+  userId?: string;
+};

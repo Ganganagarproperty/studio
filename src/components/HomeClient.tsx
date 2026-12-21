@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 import { Search, Award, KeyRound, ArrowRight, Flame, Tag, BedDouble, Bath, Maximize, Upload, Building, Home as HomeIcon, LandPlot, Store, FileText } from 'lucide-react';
-import type { Property, Notification, NewLaunch } from '@/lib/types';
+import type { Property, Notification, NewLaunch, NewsItem } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
@@ -26,11 +26,13 @@ import { Card, CardContent } from './ui/card';
 import { Logo } from './Logo';
 import { getVideoThumbnail } from './PropertyVideo';
 import { PlayCircle } from 'lucide-react';
+import { NewsCard } from './NewsCard';
 
 interface HomeClientProps {
   initialProperties: Property[];
   recentNotifications: Notification[];
   initialNewLaunches: NewLaunch[];
+  latestNews: NewsItem[];
 }
 
 
@@ -472,7 +474,36 @@ const PropertyVideosSection: FC<{ properties: Property[] }> = ({ properties }) =
   );
 };
 
-export function HomeClient({ initialProperties, recentNotifications, initialNewLaunches }: HomeClientProps) {
+const HotNewsSection: FC<{ news: NewsItem[] }> = ({ news }) => {
+  if (news.length === 0) return null;
+  return (
+    <section className="py-12 md:py-20 bg-card">
+      <div className="container">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-headline mb-4 text-center flex items-center justify-center gap-2">
+          <Flame className="h-7 w-7 md:h-9 md:w-9 text-primary" />
+          Property Hot News
+        </h2>
+        <p className="text-sm sm:text-base text-muted-foreground mb-12 max-w-2xl mx-auto text-center">
+          Sri Ganganagar ki taaza property khabrein — roz update.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {news.map((item) => (
+            <NewsCard key={item.id} news={item} />
+          ))}
+        </div>
+        <div className="text-center mt-10">
+          <Button asChild variant="outline" className="rounded-full font-bold">
+            <Link href="/news">
+              Saari khabrein dekhein <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export function HomeClient({ initialProperties, recentNotifications, initialNewLaunches, latestNews }: HomeClientProps) {
   const { t } = useTranslation();
 
   const heroProperties = useMemo(() => 
@@ -511,6 +542,7 @@ export function HomeClient({ initialProperties, recentNotifications, initialNewL
       <QuickLinksSection />
       <ListingsCarouselSection title={saleTitle} properties={newForSale} sectionClassName="bg-card" />
       <ListingsCarouselSection title={rentTitle} properties={newForRent} sectionClassName="bg-background" />
+      <HotNewsSection news={latestNews} />
       <PropertyVideosSection properties={initialProperties} />
       <TeamSection />
       <ViewAllPropertiesSection />

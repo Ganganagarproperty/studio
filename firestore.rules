@@ -12,5 +12,16 @@ service cloud.firestore {
       // Users can only update or delete their own properties
       allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
     }
+
+    match /news/{newsId} {
+      // Hot news sab padh sakte hain
+      allow read: if true;
+
+      // News sirf admin (premium number) hi daal/badal/hata sakta hai.
+      // Note: website ke server actions Admin SDK se chalte hain, ye rule
+      // client-side seedhi access ko rokne ke liye hai.
+      allow create, update, delete: if request.auth != null
+        && request.auth.token.phone_number in ['+919414876196', '+918290776196'];
+    }
   }
 }

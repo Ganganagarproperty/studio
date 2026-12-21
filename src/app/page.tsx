@@ -1,7 +1,7 @@
 
 import { HomeClient } from '@/components/HomeClient';
-import { getProperties, getRecentNotifications, getNewLaunches } from '@/lib/actions';
-import type { Property, Notification, NewLaunch } from '@/lib/types';
+import { getProperties, getRecentNotifications, getNewLaunches, getNews } from '@/lib/actions';
+import type { Property, Notification, NewLaunch, NewsItem } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +18,7 @@ export default async function Home() {
   const { properties } = await getProperties(20); 
   const recentNotifications: Notification[] = await getRecentNotifications(); 
   const newLaunches: NewLaunch[] = await getNewLaunches();
+  const latestNews: NewsItem[] = await getNews(3);
   
-  return <HomeClient initialProperties={properties} recentNotifications={recentNotifications} initialNewLaunches={newLaunches} />;
+  return <HomeClient initialProperties={properties} recentNotifications={recentNotifications} initialNewLaunches={newLaunches} latestNews={latestNews} />;
 }

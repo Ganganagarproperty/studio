@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
-import { LogOut, Heart, Upload, UserCircle, Languages, Menu, Home, List, Map as MapIcon, Bell, ShieldCheck, Rocket, FileText } from 'lucide-react';
+import { LogOut, Heart, Upload, UserCircle, Languages, Menu, Home, List, Map as MapIcon, Bell, ShieldCheck, Rocket, FileText, Flame } from 'lucide-react';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -39,6 +39,7 @@ export function Header() {
     { href: '/', label: t('home') },
     { href: '/listings', label: t('listings') },
     { href: '/notifications', label: t('notifications') },
+    { href: '/news', label: 'Hot News' },
     { href: '/map', label: t('map') },
   ];
 
@@ -116,6 +117,12 @@ export function Header() {
                             <Link href="/new-launch">
                                 <Rocket className="mr-2 h-4 w-4" />
                                 <span>Add New Launch</span>
+                            </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href="/admin/news">
+                                <Flame className="mr-2 h-4 w-4" />
+                                <span>Hot News Dalein</span>
                             </Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem asChild>
