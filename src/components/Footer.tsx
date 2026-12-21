@@ -2,7 +2,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Facebook, Twitter, Instagram } from 'lucide-react';
+import { Facebook, Instagram, Phone, Mail, MapPin } from 'lucide-react';
 import { Logo } from './Logo';
 import { useTranslation } from '@/hooks/use-translation';
 
@@ -39,17 +39,17 @@ export function Footer() {
           </div>
           <div className="md:col-span-1">
             <h3 className="font-headline font-bold text-lg mb-4">{t('contactUs')}</h3>
-            <ul className="space-y-2 text-muted-foreground">
-                <li>{t('contactPhone')}</li>
-                <li>{t('contactAddress')}</li>
+            <ul className="space-y-3 text-muted-foreground text-sm">
+                <li className="flex items-start gap-2"><Phone className="h-4 w-4 mt-0.5 shrink-0" /><span>Deepak Aggarwal: <a href="tel:+919414876196" className="hover:text-primary transition-colors">+91 94148 76196</a><br />Rekha Saxena: <a href="tel:+919694855999" className="hover:text-primary transition-colors">+91 96948 55999</a></span></li>
+                <li className="flex items-start gap-2"><Mail className="h-4 w-4 mt-0.5 shrink-0" /><a href="mailto:propertyganganagar@gmail.com" className="hover:text-primary transition-colors">propertyganganagar@gmail.com</a></li>
+                <li className="flex items-start gap-2"><MapPin className="h-4 w-4 mt-0.5 shrink-0" /><span>{t('contactAddress')}</span></li>
             </ul>
           </div>
            <div className="md:col-span-1">
             <h3 className="font-headline font-bold text-lg mb-4">{t('followUs')}</h3>
             <div className="flex space-x-4">
-                <Link href="#" className="p-2 bg-secondary rounded-full text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"><Facebook className="h-5 w-5"/></Link>
-                <Link href="#" className="p-2 bg-secondary rounded-full text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"><Twitter className="h-5 w-5"/></Link>
-                <Link href="#" className="p-2 bg-secondary rounded-full text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"><Instagram className="h-5 w-5"/></Link>
+                <a href="https://www.facebook.com/100069512683881" target="_blank" rel="noopener noreferrer" aria-label="Ganganagar Property on Facebook" className="p-2 bg-secondary rounded-full text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"><Facebook className="h-5 w-5"/></a>
+                <a href="https://www.instagram.com/ganganagarproperty777" target="_blank" rel="noopener noreferrer" aria-label="Ganganagar Property on Instagram" className="p-2 bg-secondary rounded-full text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors"><Instagram className="h-5 w-5"/></a>
             </div>
           </div>
         </div>

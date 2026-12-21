@@ -31,6 +31,116 @@ interface HomeClientProps {
   initialNewLaunches: NewLaunch[];
 }
 
+
+const HeroSearchForm: FC<{ large?: boolean }> = ({ large }) => {
+  const [query, setQuery] = useState('');
+  return (
+    <form
+      action="/listings"
+      method="get"
+      className="w-full max-w-2xl mx-auto"
+      onSubmit={(e) => {
+        e.preventDefault();
+        window.location.href = query.trim() ? `/listings?q=${encodeURIComponent(query.trim())}` : '/listings';
+      }}
+    >
+      <div className={`flex items-center w-full ${large ? 'h-16' : 'h-14'} bg-background rounded-full pl-6 pr-2 shadow-lg hover:shadow-primary/20 transition-shadow`}>
+        <Search className="h-6 w-6 text-muted-foreground shrink-0" />
+        <input
+          type="search"
+          name="q"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search by property or location..."
+          aria-label="Search by property or location"
+          className="ml-4 flex-1 min-w-0 bg-transparent text-foreground text-base sm:text-lg outline-none placeholder:text-muted-foreground"
+        />
+        <Button type="submit" className={`ml-auto rounded-full font-bold ${large ? 'h-12 w-32 text-base' : 'h-10 w-28'}`}>
+          Search
+        </Button>
+      </div>
+    </form>
+  );
+};
+
+const HeroHeadlineSection: FC = () => {
+  const { t } = useTranslation();
+  return (
+    <section className="relative w-full bg-background text-center overflow-hidden">
+      <div className="container px-4 pt-12 pb-10 md:pt-16 md:pb-12 flex flex-col items-center">
+        <p className="text-primary font-bold tracking-widest text-xs sm:text-sm mb-3">GANGANAGAR PROPERTY (BLACK BROKERS) • BUY • SELL • RENT</p>
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-headline mb-4 max-w-4xl">
+          {t('findYourDreamProperty')}
+        </h1>
+        <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-3xl">
+          {t('discoverFineSelection')}
+        </p>
+        <HeroSearchForm large />
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Button asChild size="lg" className="rounded-full font-bold">
+            <Link href="/listings">View Properties</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="rounded-full font-bold">
+            <Link href="/upload">List your property here</Link>
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const TeamSection: FC = () => {
+  const team = [
+    {
+      name: 'Deepak Aggarwal',
+      role: 'Property Consultant, Ganganagar Property (Black Brokers)',
+      photo: '/deepak-aggarwal.jpg',
+      phone: '+91 94148 76196',
+      tel: 'tel:+919414876196',
+      whatsapp: 'https://wa.me/919414876196',
+    },
+    {
+      name: 'Rekha Saxena',
+      role: 'Property Consultant, Ganganagar Property (Black Brokers)',
+      photo: '/rekha-saxena.jpg',
+      phone: '+91 96948 55999',
+      tel: 'tel:+919694855999',
+      whatsapp: 'https://wa.me/919694855999',
+    },
+  ];
+  return (
+    <section className="py-12 md:py-20 bg-card">
+      <div className="container">
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-headline mb-4 text-center">Meet Your Property Partners</h2>
+        <p className="text-sm sm:text-base text-muted-foreground mb-12 max-w-2xl mx-auto text-center">
+          Sri Ganganagar me ghar, plot ya dukaan ke liye seedha baat karein — sahi daam, sahi jagah, poora bharosa.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-3xl mx-auto">
+          {team.map((member) => (
+            <Card key={member.name} className="overflow-hidden text-center">
+              <div className="relative aspect-[4/5] w-full">
+                <Image src={member.photo} alt={member.name} fill className="object-cover" sizes="(max-width: 640px) 100vw, 400px" />
+              </div>
+              <CardContent className="p-6 space-y-2">
+                <h3 className="font-headline text-xl font-bold">{member.name}</h3>
+                <p className="text-muted-foreground text-sm">{member.role}</p>
+                <div className="flex justify-center gap-3 pt-2">
+                  <Button asChild className="rounded-full font-bold">
+                    <a href={member.tel}>{member.phone}</a>
+                  </Button>
+                  <Button asChild variant="outline" className="rounded-full font-bold">
+                    <a href={member.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
 const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
   const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
   const [api, setApi] = useState<CarouselApi>();
@@ -57,24 +167,14 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
         />
         <div className="absolute inset-0 bg-black/60" />
         <div className="relative z-10 container flex flex-col items-center px-4">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-headline mb-4 text-glow animate-fade-in-down">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-headline mb-4 text-glow animate-fade-in-down">
             {t('findYourDreamProperty')}
-          </h1>
+          </h2>
           <p className="text-base sm:text-lg md:text-xl text-neutral-200 mb-8 max-w-3xl animate-fade-in-up">
             {t('discoverFineSelection')}
           </p>
           <div className="w-full max-w-2xl mt-4">
-             <Link href="/listings" className="block">
-                <div className="relative">
-                    <div className="flex items-center w-full h-16 bg-background rounded-full pl-6 pr-2 shadow-lg hover:shadow-primary/20 transition-shadow">
-                        <Search className="h-6 w-6 text-muted-foreground" />
-                        <span className="ml-4 text-muted-foreground text-lg hidden sm:inline-block">Search by property or location...</span>
-                        <Button className="ml-auto rounded-full font-bold h-12 w-32 text-base">
-                            Search
-                        </Button>
-                    </div>
-                </div>
-            </Link>
+            <HeroSearchForm large />
           </div>
         </div>
       </section>
@@ -254,17 +354,7 @@ const QuickLinksSection: FC = () => {
         <section className="py-12 md:py-16 bg-card">
             <div className="container">
                  <div className="sticky top-[80px] z-30 py-4 bg-card -mx-4 px-4 mb-8">
-                    <Link href="/listings" className="block">
-                        <div className="relative max-w-2xl mx-auto">
-                            <div className="flex items-center w-full h-14 bg-background rounded-full pl-6 pr-2 shadow-lg hover:shadow-primary/20 transition-shadow">
-                                <Search className="h-6 w-6 text-muted-foreground" />
-                                <span className="ml-4 text-muted-foreground text-base hidden sm:inline-block">Search by property or location...</span>
-                                <Button className="ml-auto rounded-full font-bold h-10 w-28">
-                                    Search
-                                </Button>
-                            </div>
-                        </div>
-                    </Link>
+                    <HeroSearchForm />
                 </div>
 
                 <h2 className="text-2xl sm:text-3xl font-bold font-headline mb-4 text-center">{t('startYourSearch')}</h2>
@@ -383,12 +473,14 @@ export function HomeClient({ initialProperties, recentNotifications, initialNewL
 
   return (
     <div className="flex flex-col">
+      <HeroHeadlineSection />
       <HeroCarousel properties={heroProperties} />
       {recentNotifications.length > 0 && <NotificationMarquee notifications={recentNotifications} />}
       <NewLaunchesCarousel launches={initialNewLaunches} />
       <QuickLinksSection />
       <ListingsCarouselSection title={saleTitle} properties={newForSale} sectionClassName="bg-card" />
       <ListingsCarouselSection title={rentTitle} properties={newForRent} sectionClassName="bg-background" />
+      <TeamSection />
       <ViewAllPropertiesSection />
     </div>
   );

@@ -3,6 +3,13 @@ import { getProperties, getNewLaunches } from '@/lib/actions';
 import { ListingsClient } from '@/components/ListingsClient';
 import ListingsLoading from './loading';
 import type { Property, NewLaunch } from '@/lib/types';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Properties for Sale & Rent in Sri Ganganagar',
+  description: 'Sri Ganganagar me bikau aur kiraye ke ghar, plot, flat aur dukaan ki latest listings dekhein — Ganganagar Property (Black Brokers).',
+  alternates: { canonical: '/listings' },
+};
 import { Suspense } from 'react';
 
 export const dynamic = 'force-dynamic';

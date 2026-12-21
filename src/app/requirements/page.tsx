@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Post Your Property Requirement in Sri Ganganagar',
+  description: 'Sri Ganganagar me ghar, plot ya dukaan chahiye? Apni requirement bhejein, Ganganagar Property (Black Brokers) sahi option dhundh kar dega.',
+  alternates: { canonical: '/requirements' },
+};
+
 
 import { RequirementForm } from '@/components/RequirementForm';
 import { FileText } from 'lucide-react';
