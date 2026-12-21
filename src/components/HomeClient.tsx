@@ -119,7 +119,7 @@ const TeamSection: FC = () => {
           {team.map((member) => (
             <Card key={member.name} className="overflow-hidden text-center">
               <div className="relative aspect-[4/5] w-full">
-                <Image src={member.photo} alt={member.name} fill className="object-cover" sizes="(max-width: 640px) 100vw, 400px" />
+                <Image src={member.photo} alt={member.name} fill className="object-cover object-top" sizes="(max-width: 640px) 100vw, 400px" />
               </div>
               <CardContent className="p-6 space-y-2">
                 <h3 className="font-headline text-xl font-bold">{member.name}</h3>
