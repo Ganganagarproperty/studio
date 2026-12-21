@@ -78,7 +78,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   const [lastVisible, setLastVisible] = useState<string | null>(initialLastVisible);
   const [hasMore, setHasMore] = useState(!!initialLastVisible);
   
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [listingType, setListingType] = useState(searchParams.get('type') || 'all');
   const [propertyType, setPropertyType] = useState(searchParams.get('propertyType') || 'all');
   const [priceRange, setPriceRange] = useState('any');
