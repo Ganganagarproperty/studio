@@ -76,9 +76,25 @@ const HeroHeadlineSection: FC = () => {
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-headline mb-4 max-w-4xl">
           {t('findYourDreamProperty')}
         </h1>
-        <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-3xl">
+        <p className="text-base sm:text-lg text-muted-foreground mb-5 max-w-3xl">
           {t('discoverFineSelection')}
         </p>
+        <div className="mb-6 flex flex-col items-center">
+          <p className="text-primary font-bold tracking-widest text-[11px] sm:text-xs mb-3">MEET YOUR PROPERTY PARTNERS</p>
+          <div className="flex items-start justify-center gap-8 sm:gap-12">
+            {[
+              { name: 'Deepak Aggarwal', photo: '/deepak-aggarwal.jpg' },
+              { name: 'Rekha Saxena', photo: '/rekha-saxena.jpg' },
+            ].map((partner) => (
+              <div key={partner.name} className="flex flex-col items-center">
+                <div className="relative h-20 w-20 sm:h-24 sm:w-24 overflow-hidden rounded-full border-2 border-primary shadow-lg">
+                  <Image src={partner.photo} alt={partner.name} fill className="object-cover object-top" sizes="96px" priority />
+                </div>
+                <p className="mt-2 text-sm sm:text-base font-bold text-primary">{partner.name}</p>
+              </div>
+            ))}
+          </div>
+        </div>
         <HeroSearchForm large />
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button asChild size="lg" className="rounded-full font-bold">
