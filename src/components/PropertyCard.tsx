@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { useTranslation } from '@/hooks/use-translation';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
+import { getPropertyImages } from '@/lib/property-image';
 
 interface PropertyCardProps {
   property: Property;
@@ -84,7 +85,7 @@ export function PropertyCard({ property, aspectRatio = 'aspect-[4/3]' }: Propert
       <div className="group relative flex flex-col h-full w-full overflow-hidden rounded-lg bg-card shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-accent/20 hover:shadow-2xl">
         <div className={cn("relative block w-full overflow-hidden", aspectRatio)}>
           <Image
-            src={property.images[0]}
+            src={getPropertyImages(property)[0]}
             alt={property.title}
             fill
             className="object-cover transition-transform duration-500 group-hover:scale-110"

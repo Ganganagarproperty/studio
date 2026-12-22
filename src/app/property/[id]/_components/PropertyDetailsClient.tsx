@@ -14,6 +14,7 @@ import { PropertyCard } from '@/components/PropertyCard';
 import { useTranslation } from '@/hooks/use-translation';
 import Image from 'next/image';
 import { useAppStore } from '@/hooks/use-app-store';
+import { getPropertyImages } from '@/lib/property-image';
 
 interface PropertyDetailsClientProps {
     property: Property;
@@ -38,6 +39,7 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
     const inquiryText = `Hello, I am interested in your property listed on Ganganagar Property: "${property.title}" (ID: ${property.id}). Please provide more details.`;
     const whatsappUrl = `https://wa.me/919414876196?text=${encodeURIComponent(inquiryText)}`;
 
+    const displayImages = getPropertyImages(property);
     const similarPropertiesTitle = <>{t('similar')} <span className="text-primary">{t('properties')}</span></>;
 
     return (
@@ -48,7 +50,7 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
                     <div className="md:col-span-3">
                         <Carousel className="w-full rounded-lg overflow-hidden shadow-lg border">
                             <CarouselContent>
-                                {property.images.map((img, index) => (
+                                {displayImages.map((img, index) => (
                                     <CarouselItem key={index}>
                                         <div className="aspect-video relative">
                                             <Image
@@ -67,9 +69,9 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
                              <CarouselPrevious className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm" />
                              <CarouselNext className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm" />
                         </Carousel>
-                        {property.images.length > 1 && (
+                        {displayImages.length > 1 && (
                             <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
-                                {property.images.map((img, i) => (
+                                {displayImages.map((img, i) => (
                                     <div key={i} className="relative h-16 w-24 shrink-0 overflow-hidden rounded-md border">
                                         <Image src={img} alt={`${property.title} thumbnail ${i + 1}`} fill className="object-cover" sizes="96px" />
                                     </div>
