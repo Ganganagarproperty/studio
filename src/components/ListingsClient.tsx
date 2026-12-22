@@ -39,6 +39,7 @@ interface ListingsClientProps {
   initialNewLaunches: NewLaunch[];
   initialLastVisible: string | null;
   pageSize: number;
+  initialSharedImages?: string[];
 }
 
 const propertyTypes = [
@@ -70,7 +71,8 @@ export const ListingsClient: FC<ListingsClientProps> = ({
   initialProperties,
   initialNewLaunches,
   initialLastVisible,
-  pageSize
+  pageSize,
+  initialSharedImages
 }) => {
   const searchParams = useSearchParams();
   const { t } = useTranslation();
@@ -314,7 +316,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
             {filteredAndSortedProperties.map((property) => (
-              <PropertyCard key={property.id} property={property} sharedImages={sharedImageKeys(allProperties)} />
+              <PropertyCard key={property.id} property={property} sharedImages={new Set([...(initialSharedImages || []), ...sharedImageKeys(allProperties)])} />
             ))}
           </div>
           {hasMore && (
