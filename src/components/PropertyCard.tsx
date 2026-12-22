@@ -1,7 +1,6 @@
-
 'use client';
 
-import { Heart, BedDouble, Bath, Maximize, Share2, PlayCircle } from 'lucide-react';
+import { Heart, BedDouble, Bath, Maximize, Share2, PlayCircle, Phone, MessageCircle, MapPin, Camera } from 'lucide-react';
 import { Button } from './ui/button';
 import { useAppStore } from '@/hooks/use-app-store';
 import type { Property } from '@/lib/types';
@@ -18,11 +17,25 @@ interface PropertyCardProps {
   aspectRatio?: string;
 }
 
-export function PropertyCard({ property, aspectRatio = 'aspect-[4/3]' }: PropertyCardProps) {
+// Housing.com style bada price: ₹95 Lakh / ₹1.25 Crore
+function formatPrice(price: number): string {
+  if (price >= 10000000) {
+    const crore = price / 10000000;
+    return `₹${Number.isInteger(crore) ? crore : crore.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')} Crore`;
+  }
+  if (price >= 100000) {
+    const lakh = price / 100000;
+    return `₹${Number.isInteger(lakh) ? lakh : lakh.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')} Lakh`;
+  }
+  return `₹${price.toLocaleString('en-IN')}`;
+}
+
+export function PropertyCard({ property, aspectRatio = 'aspect-[16/10]' }: PropertyCardProps) {
   const { isFavourite, addFavourite, removeFavourite } = useAppStore();
   const { t } = useTranslation();
   const { toast } = useToast();
   const isFav = isFavourite(property.id);
+  const images = getPropertyImages(property);
 
   const toggleFavourite = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -33,14 +46,20 @@ export function PropertyCard({ property, aspectRatio = 'aspect-[4/3]' }: Propert
       addFavourite(property.id);
     }
   };
-  
+
   const inquiryText = `Hello, I am interested in your property listed on Ganganagar Property: "${property.title}" (ID: ${property.id}). Please provide more details.`;
   const whatsappUrl = `https://wa.me/919414876196?text=${encodeURIComponent(inquiryText)}`;
 
-  const handleInquire = (e: React.MouseEvent) => {
+  const handleWhatsApp = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleCall = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    window.location.href = 'tel:+919414876196';
   };
 
   const handleShare = async (e: React.MouseEvent) => {
@@ -79,94 +98,139 @@ export function PropertyCard({ property, aspectRatio = 'aspect-[4/3]' }: Propert
     }
   };
 
+  const isPerSqft = property.type === 'sale' && property.priceInputMode === 'perSqft' && !!property.pricePerSqft;
+  const pricePerSqft = isPerSqft
+    ? property.pricePerSqft
+    : property.type === 'sale' && property.price > 0 && property.area > 0
+      ? Math.round(property.price / property.area)
+      : null;
+
+  const sizeText = property.areaInputMode === 'dimensions' && property.length && property.width
+    ? property.area > 0
+      ? `${property.area.toLocaleString('en-IN')} ${t('sqft')} (${property.length}×${property.width})`
+      : `${property.length}×${property.width} ft`
+    : property.area > 0
+      ? `${property.area.toLocaleString('en-IN')} ${t('sqft')}`
+      : null;
 
   return (
     <Link href={`/property/${property.id}`} className="block h-full">
-      <div className="group relative flex flex-col h-full w-full overflow-hidden rounded-lg bg-card shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-accent/20 hover:shadow-2xl">
+      <div className="group relative flex flex-col h-full w-full overflow-hidden rounded-2xl border border-primary/25 bg-card shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-accent/20 hover:shadow-2xl">
+        {/* Badi photo */}
         <div className={cn("relative block w-full overflow-hidden", aspectRatio)}>
           <Image
-            src={getPropertyImages(property)[0]}
+            src={images[0]}
             alt={property.title}
             fill
-            className="object-cover transition-transform duration-500 group-hover:scale-110"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             data-ai-hint="house exterior"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-          
-          <div className="absolute top-3 left-3 right-3 flex justify-between items-start">
-              <div className="flex flex-wrap gap-2">
-                {property.isHotDeal && (
-                    <Badge className="bg-primary border-primary text-primary-foreground shadow-lg">{t('hotDeal')}</Badge>
-                )}
-                {property.propertyType && (
-                    <Badge variant="secondary" className="shadow-lg">{property.propertyType}</Badge>
-                )}
-                {property.videoUrl && (
-                    <Badge className="bg-red-600 border-red-600 text-white shadow-lg"><PlayCircle className="h-3.5 w-3.5 mr-1" />Video</Badge>
-                )}
-              </div>
-              <Button
-                size="icon"
-                variant="secondary"
-                className={cn("rounded-full h-9 w-9 sm:h-10 sm:w-10 bg-white/20 backdrop-blur-sm border-white/30 transition-colors", isFav ? 'text-red-500' : 'text-white')}
-                onClick={toggleFavourite}
-              >
-                <Heart className={cn('h-5 w-5', isFav && 'fill-current')} />
-              </Button>
+
+          {/* Photo count */}
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-xs font-semibold text-white">
+            <Camera className="h-3.5 w-3.5" />1 / {images.length}
+          </span>
+
+          {/* Favourite + Share */}
+          <div className="absolute top-3 right-3 flex gap-2">
+            <Button
+              size="icon"
+              variant="secondary"
+              aria-label="Share"
+              className="rounded-full h-9 w-9 bg-black/50 backdrop-blur-sm border-white/20 text-white transition-colors hover:bg-black/70"
+              onClick={handleShare}
+            >
+              <Share2 className="h-4.5 w-4.5" />
+            </Button>
+            <Button
+              size="icon"
+              variant="secondary"
+              aria-label="Favourite"
+              className={cn("rounded-full h-9 w-9 bg-black/50 backdrop-blur-sm border-white/20 transition-colors hover:bg-black/70", isFav ? 'text-red-500' : 'text-white')}
+              onClick={toggleFavourite}
+            >
+              <Heart className={cn('h-5 w-5', isFav && 'fill-current')} />
+            </Button>
           </div>
 
-          <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 text-white">
-              <h3 className="text-lg sm:text-xl font-headline font-bold truncate">{property.title}</h3>
-              <p className="text-sm text-neutral-300 truncate">{property.address}</p>
+          {/* Badges photo ke neeche */}
+          <div className="absolute bottom-3 left-3 flex flex-wrap gap-2">
+            <Badge className="bg-primary border-primary text-primary-foreground shadow-lg uppercase tracking-wide">
+              {property.type === 'rent' ? t('forRent') : t('forSale')}
+            </Badge>
+            {property.isHotDeal && (
+              <Badge className="bg-red-600 border-red-600 text-white shadow-lg">★ {t('hotDeal')}</Badge>
+            )}
+            {property.videoUrl && (
+              <Badge className="bg-red-600 border-red-600 text-white shadow-lg"><PlayCircle className="h-3.5 w-3.5 mr-1" />Video</Badge>
+            )}
           </div>
         </div>
-        
-        <div className="p-3 sm:p-4 space-y-3 sm:space-y-4 flex flex-col flex-grow">
-          <div className="flex items-baseline justify-between">
-              <p className="text-xl sm:text-2xl font-bold font-headline text-primary">
-              {property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
-                `₹${property.pricePerSqft.toLocaleString('en-IN')}` :
-                `₹${property.price.toLocaleString('en-IN')}`
-              }
-              </p>
-              {property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
-                <span className="text-xs sm:text-sm text-muted-foreground">/ {t('sqft')}</span> :
-                (property.type === 'rent' && <span className="text-xs sm:text-sm text-muted-foreground">{t('perMonth')}</span>)
-              }
-          </div>
-          {property.type === 'sale' && property.priceInputMode !== 'perSqft' && property.price > 0 && property.area > 0 && (
-            <p className="text-xs sm:text-sm text-muted-foreground -mt-1">≈ ₹{Math.round(property.price / property.area).toLocaleString('en-IN')} / {t('sqft')}</p>
-          )}
-          <div className="flex justify-around text-sm text-muted-foreground border-t pt-3 sm:pt-4">
-             {property.bedrooms > 0 && (
-                <div className="flex flex-col items-center gap-1">
-                <BedDouble className="h-5 w-5 text-accent" />
-                <span className="text-xs text-foreground">{property.bedrooms} {t('beds')}</span>
-                </div>
+
+        {/* Detail */}
+        <div className="p-4 flex flex-col flex-grow">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <p className="text-2xl sm:text-3xl font-bold font-headline text-primary">
+              {isPerSqft
+                ? `₹${property.pricePerSqft!.toLocaleString('en-IN')}`
+                : property.type === 'rent'
+                  ? `₹${property.price.toLocaleString('en-IN')}`
+                  : formatPrice(property.price)}
+            </p>
+            {isPerSqft && (
+              <span className="text-sm text-muted-foreground">/ {t('sqft')}</span>
             )}
-            {property.bathrooms > 0 && (
-                <div className="flex flex-col items-center gap-1">
-                <Bath className="h-5 w-5 text-accent" />
-                <span className="text-xs text-foreground">{property.bathrooms} {t('baths')}</span>
-                </div>
+            {property.type === 'rent' && (
+              <span className="text-sm text-muted-foreground">{t('perMonth')}</span>
             )}
-            <div className="flex flex-col items-center gap-1">
-              <Maximize className="h-5 w-5 text-accent" />
-              <span className="text-xs text-foreground">
-                {property.areaInputMode === 'dimensions' && property.length && property.width
-                    ? `${property.length}x${property.width} ft`
-                    : `${property.area} ${t('sqft')}`
-                }
+            {!isPerSqft && pricePerSqft && (
+              <span className="text-sm text-muted-foreground">
+                ₹{pricePerSqft.toLocaleString('en-IN')} / {t('sqft')}
               </span>
-            </div>
+            )}
           </div>
-           <div className="mt-auto pt-3 sm:pt-4 flex gap-2">
-            <Button onClick={handleInquire} className="w-full font-bold rounded-full bg-primary/90 hover:bg-primary hover:scale-105 transition-transform text-sm sm:text-base">
-              {t('inquireNow')}
+
+          <h3 className="mt-1.5 text-lg font-headline font-bold leading-snug line-clamp-1">{property.title}</h3>
+          <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" />
+            <span className="truncate">{property.address}</span>
+          </p>
+
+          {(property.bedrooms > 0 || property.bathrooms > 0 || sizeText) && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground">
+              {property.bedrooms > 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <BedDouble className="h-4 w-4 text-accent" />{property.bedrooms} {t('beds')}
+                </span>
+              )}
+              {property.bathrooms > 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Bath className="h-4 w-4 text-accent" />{property.bathrooms} {t('baths')}
+                </span>
+              )}
+              {sizeText && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Maximize className="h-4 w-4 text-accent" />{sizeText}
+                </span>
+              )}
+            </div>
+          )}
+
+          {/* Call + WhatsApp card par hi */}
+          <div className="mt-auto pt-4 flex gap-2.5">
+            <Button
+              onClick={handleCall}
+              variant="outline"
+              className="flex-1 font-bold rounded-xl border-primary text-primary bg-transparent hover:bg-primary hover:text-primary-foreground transition-colors"
+            >
+              <Phone className="h-4 w-4 mr-1.5" />Call
             </Button>
-             <Button onClick={handleShare} variant="outline" size="icon" className="rounded-full flex-shrink-0">
-                <Share2 className="h-5 w-5" />
+            <Button
+              onClick={handleWhatsApp}
+              className="flex-1 font-bold rounded-xl bg-[#25D366] text-black hover:bg-[#1eb856] transition-colors"
+            >
+              <MessageCircle className="h-4 w-4 mr-1.5" />WhatsApp
             </Button>
           </div>
         </div>
