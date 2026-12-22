@@ -15,6 +15,7 @@ import { getPropertyImages } from '@/lib/property-image';
 interface PropertyCardProps {
   property: Property;
   aspectRatio?: string;
+  sharedImages?: Set<string>;
 }
 
 // Housing.com style bada price: ₹95 Lakh / ₹1.25 Crore
@@ -30,12 +31,12 @@ function formatPrice(price: number): string {
   return `₹${price.toLocaleString('en-IN')}`;
 }
 
-export function PropertyCard({ property, aspectRatio = 'aspect-[16/10]' }: PropertyCardProps) {
+export function PropertyCard({ property, aspectRatio = 'aspect-[16/10]', sharedImages }: PropertyCardProps) {
   const { isFavourite, addFavourite, removeFavourite } = useAppStore();
   const { t } = useTranslation();
   const { toast } = useToast();
   const isFav = isFavourite(property.id);
-  const images = getPropertyImages(property);
+  const images = getPropertyImages(property, sharedImages);
 
   const toggleFavourite = (e: React.MouseEvent) => {
     e.preventDefault();
