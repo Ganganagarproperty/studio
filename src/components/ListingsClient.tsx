@@ -4,6 +4,7 @@
 import { useState, useMemo, type FC, useEffect, useTransition } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { PropertyCard } from '@/components/PropertyCard';
+import { sharedImageKeys } from '@/lib/property-image';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -313,7 +314,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
             {filteredAndSortedProperties.map((property) => (
-              <PropertyCard key={property.id} property={property} />
+              <PropertyCard key={property.id} property={property} sharedImages={sharedImageKeys(allProperties)} />
             ))}
           </div>
           {hasMore && (

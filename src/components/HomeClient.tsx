@@ -3,6 +3,7 @@
 
 import { useMemo, useRef, type FC, useState, useEffect } from 'react';
 import { PropertyCard } from '@/components/PropertyCard';
+import { sharedImageKeys } from '@/lib/property-image';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -430,7 +431,7 @@ const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property
           <CarouselContent className="-ml-4">
             {properties.map((property) => (
               <CarouselItem key={property.id} className="pl-4 basis-full xs:basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
-                <PropertyCard property={property} />
+                <PropertyCard property={property} sharedImages={sharedImageKeys(properties)} />
               </CarouselItem>
             ))}
           </CarouselContent>
