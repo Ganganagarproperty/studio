@@ -242,8 +242,8 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
                       {property.address}
                     </p>
                     <p className="text-xl sm:text-2xl md:text-3xl font-bold font-headline text-accent mb-4">
-                      ₹{property.price.toLocaleString('en-IN')}
-                      {property.type === 'rent' && <span className="text-sm sm:text-base text-neutral-300 font-body font-normal"> / {t('rent')}</span>}
+                      {property.priceOnRequest ? 'Ask' : <>₹{property.price.toLocaleString('en-IN')}
+                      {property.type === 'rent' && <span className="text-sm sm:text-base text-neutral-300 font-body font-normal"> / {t('rent')}</span>}</>}
                     </p>
                     <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <Button size="icon" className="rounded-full pointer-events-none">
@@ -481,7 +481,7 @@ const PropertyVideosSection: FC<{ properties: Property[] }> = ({ properties }) =
               <div className="p-4">
                 <h3 className="font-headline font-bold truncate">{p.title}</h3>
                 <p className="text-sm text-muted-foreground truncate">{p.address}</p>
-                <p className="mt-1 font-bold text-primary">₹{p.price.toLocaleString('en-IN')}{p.type === 'rent' ? ' / month' : ''}</p>
+                <p className="mt-1 font-bold text-primary">{p.priceOnRequest ? 'Ask' : `₹${p.price.toLocaleString('en-IN')}${p.type === 'rent' ? ' / month' : ''}`}</p>
               </div>
             </Link>
           ))}

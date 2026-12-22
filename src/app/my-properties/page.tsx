@@ -180,7 +180,7 @@ export default function MyPropertiesPage() {
                                         <h3 className="font-bold font-headline text-base sm:text-lg hover:text-primary transition-colors">{property.title}</h3>
                                     </Link>
                                     <p className="text-xs sm:text-sm text-muted-foreground">{property.address}</p>
-                                    <p className="text-lg font-bold text-accent mt-1">₹{property.price.toLocaleString('en-IN')}</p>
+                                    <p className="text-lg font-bold text-accent mt-1">{property.priceOnRequest ? 'Ask' : `₹${property.price.toLocaleString('en-IN')}`}</p>
                                 </div>
                            </div>
                            <div className="flex-shrink-0 w-full sm:w-auto flex items-center justify-end gap-2">

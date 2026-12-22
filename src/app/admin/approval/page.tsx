@@ -85,7 +85,7 @@ export default function ApprovalPage() {
                                 <div className="relative w-full aspect-video">
                                     <Image src={property.images[0]} alt={property.title} fill className="rounded-md object-cover" />
                                 </div>
-                                <p className="text-lg font-bold text-primary">₹{property.price.toLocaleString('en-IN')}</p>
+                                <p className="text-lg font-bold text-primary">{property.priceOnRequest ? 'Ask' : `₹${property.price.toLocaleString('en-IN')}`}</p>
                                 <p className="text-sm text-muted-foreground line-clamp-3">{property.description}</p>
                                 <Dialog>
                                     <DialogTrigger asChild>
@@ -179,7 +179,7 @@ export default function ApprovalPage() {
                                     <Separator className="my-4" />
 
                                     <p className="text-3xl font-bold font-headline text-accent">
-                                        ₹{selectedProperty.price.toLocaleString('en-IN')}
+                                        {selectedProperty.priceOnRequest ? 'Ask' : `₹${selectedProperty.price.toLocaleString('en-IN')}`}
                                     </p>
                                     
                                     <div className="grid grid-cols-3 gap-4 text-center my-4">

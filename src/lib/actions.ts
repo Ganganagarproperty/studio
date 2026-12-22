@@ -137,6 +137,7 @@ const propertyUploadSchema = z.object({
   price: z.coerce.number().min(0, { message: "Price must be a positive number." }),
   pricePerSqft: z.coerce.number().optional().nullable(),
   priceInputMode: z.enum(["total", "perSqft"]).default('total'),
+  priceOnRequest: booleanFromString.default(false),
   isNegotiable: booleanFromString,
   address: z.string().min(5, { message: "Address is required." }),
   bedrooms: z.coerce.number().min(0).max(10),
@@ -151,6 +152,11 @@ const propertyUploadSchema = z.object({
     (v) => !v || /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|instagram\.com)\//i.test(v),
     { message: 'Video link sirf YouTube ya Instagram ka hona chahiye.' }
   ),
+}).superRefine((data, ctx) => {
+  // Ask for Price ON ho to rate zaroori nahi; OFF ho to positive price chahiye
+  if (!data.priceOnRequest && !(data.price > 0)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['price'], message: 'Price daliye, ya "Ask for Price" wala option ON kijiye.' });
+  }
 });
 
 
@@ -167,6 +173,12 @@ export async function addPropertyAction(formData: FormData, userId: string) {
              return { error: `Invalid data provided. First error: ${validation.error.issues[0].message}` };
         }
         
+        // Ask for Price: koi public rate store nahi hota
+        if (validation.data.priceOnRequest) {
+            validation.data.price = 0;
+            validation.data.pricePerSqft = null;
+        }
+
         const userRecord = await auth.getUser(userId);
         const userPhone = userRecord.phoneNumber;
         const isPremium = userPhone ? PREMIUM_USERS.includes(userPhone) : false;
@@ -240,6 +252,11 @@ export async function updatePropertyAction(propertyId: string, formData: FormDat
             return { error: `Invalid data provided. First error: ${validation.error.issues[0].message}` };
         }
         
+        if (validation.data.priceOnRequest) {
+            validation.data.price = 0;
+            validation.data.pricePerSqft = null;
+        }
+
         const docRef = db.collection('properties').doc(propertyId);
         const docSnap = await docRef.get();
         if (!docSnap.exists || docSnap.data()?.userId !== userId) {
