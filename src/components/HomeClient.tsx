@@ -497,7 +497,7 @@ const HotNewsSection: FC<{ news: NewsItem[] }> = ({ news }) => {
       <div className="container">
         <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-headline mb-4 text-center flex items-center justify-center gap-2">
           <Flame className="h-7 w-7 md:h-9 md:w-9 text-primary" />
-          Property Hot News
+          Property News
         </h2>
         <p className="text-sm sm:text-base text-muted-foreground mb-12 max-w-2xl mx-auto text-center">
           Sri Ganganagar ki taaza property khabrein — roz update.
@@ -509,7 +509,7 @@ const HotNewsSection: FC<{ news: NewsItem[] }> = ({ news }) => {
         </div>
         <div className="text-center mt-10">
           <Button asChild variant="outline" className="rounded-full font-bold">
-            <Link href="/news">
+            <Link href="/notifications">
               Saari khabrein dekhein <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>

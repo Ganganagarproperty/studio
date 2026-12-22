@@ -39,7 +39,6 @@ export function Header() {
     { href: '/', label: t('home') },
     { href: '/listings', label: t('listings') },
     { href: '/notifications', label: t('notifications') },
-    { href: '/news', label: 'Hot News' },
     { href: '/map', label: t('map') },
   ];
 
@@ -122,7 +121,7 @@ export function Header() {
                         <DropdownMenuItem asChild>
                             <Link href="/admin/news">
                                 <Flame className="mr-2 h-4 w-4" />
-                                <span>Hot News Dalein</span>
+                                <span>Property News Dalein</span>
                             </Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem asChild>

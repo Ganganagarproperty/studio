@@ -558,7 +558,7 @@ export default function MapPage() {
           </DialogHeader>
           
           <div className="flex-grow bg-muted/20 rounded-md border overflow-auto">
-            <div className="p-4 min-h-full min-w-full flex items-center justify-center">
+            <div className="p-2 sm:p-4 min-h-full min-w-full flex items-center justify-center">
               {selectedMap && (
                 <>
                   {!imageDimensions && (
@@ -569,13 +569,16 @@ export default function MapPage() {
                   <img
                       src={formatImageUrl(selectedMap.image)}
                       alt={selectedMap.name}
-                      className="max-w-none rounded-md shadow-lg block"
+                      className="rounded-md shadow-lg block object-contain"
                       style={{
-                          width: imageDimensions ? `${imageDimensions.width * zoom}px` : 'auto',
-                          height: imageDimensions ? `${imageDimensions.height * zoom}px` : 'auto',
+                          // Map picture ko container ke andar poori fit karo — aspect ratio
+                          // hamesha asal wala rahega, picture failegi (stretch) nahi.
+                          // Zoom badhane par width badhti hai aur scroll se ghoom sakte hain.
+                          width: `${zoom * 100}%`,
+                          maxWidth: zoom <= 1 ? '100%' : 'none',
+                          maxHeight: zoom <= 1 ? 'calc(90vh - 140px)' : 'none',
+                          height: 'auto',
                           visibility: imageDimensions ? 'visible' : 'hidden',
-                          minWidth: imageDimensions ? `${imageDimensions.width * zoom}px` : 'auto',
-                          minHeight: imageDimensions ? `${imageDimensions.height * zoom}px` : 'auto',
                       }}
                       onLoad={(e) => {
                           const img = e.currentTarget;

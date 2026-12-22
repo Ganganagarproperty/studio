@@ -132,7 +132,7 @@ export default function AdminNewsPage() {
     <div className="container py-12 max-w-3xl">
       <h1 className="text-3xl md:text-4xl font-bold font-headline mb-10 text-center flex items-center justify-center gap-2">
         <Flame className="h-8 w-8 text-primary" />
-        {editing ? 'News Badlein' : 'Nayi Hot News Dalein'}
+        {editing ? 'News Badlein' : 'Nayi Property News Dalein'}
       </h1>
 
       <Card className="mb-12">

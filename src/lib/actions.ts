@@ -413,6 +413,39 @@ export async function updatePropertyStatusAction(propertyId: string, status: 'ap
 
 // --- NOTIFICATION ACTIONS ---
 
+// --- Property News ek hi jagah ---
+// Site ka asal "Property News" purana notifications system hai (/notifications).
+// Beech me kuch din ke liye alag 'news' collection (Hot News) bana tha; usme dali
+// gayi khabrein bhi yahi Property News me dikhti hain, taaki do jagah na bane.
+function newsItemToNotification(item: NewsItem): Notification {
+    const text = [item.title, item.body, item.sourceUrl ? `Source: ${item.sourceUrl}` : '']
+        .filter(Boolean).join('\n\n');
+    return {
+        id: item.id,
+        type: item.imageUrl ? 'image' : 'text',
+        content: item.imageUrl || text,
+        description: text,
+        createdAt: item.date || item.createdAt,
+        userId: item.userId || '',
+    } as Notification;
+}
+
+async function getLegacyNewsAsNotifications(): Promise<Notification[]> {
+    if (!db) return [];
+    try {
+        const snapshot = await db.collection('news').orderBy('date', 'desc').get();
+        return snapshot.docs.map(doc => newsItemToNotification(newsFromDoc(doc as QueryDocumentSnapshot)));
+    } catch {
+        return [];
+    }
+}
+
+function mergeNotifications(notifications: Notification[], legacy: Notification[]): Notification[] {
+    const seen = new Set(notifications.map(n => n.id));
+    return [...notifications, ...legacy.filter(n => !seen.has(n.id))]
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
+
 export async function getRecentNotifications(): Promise<Notification[]> {
     try {
         if (!db) return [];
@@ -427,9 +460,7 @@ export async function getRecentNotifications(): Promise<Notification[]> {
             .orderBy('createdAt', 'desc')
             .get();
             
-        if (snapshot.empty) return [];
-
-        return snapshot.docs.map(doc => {
+        const notifications = snapshot.docs.map(doc => {
             const data = doc.data();
             return {
                 id: doc.id,
@@ -437,6 +468,9 @@ export async function getRecentNotifications(): Promise<Notification[]> {
                 createdAt: data.createdAt.toDate().toISOString(),
             } as Notification;
         });
+        const legacy = (await getLegacyNewsAsNotifications())
+            .filter(n => new Date(n.createdAt) >= twoDaysAgo);
+        return mergeNotifications(notifications, legacy);
     } catch (error) {
         console.error("Error fetching recent notifications:", error);
         return [];
@@ -447,9 +481,7 @@ export async function getNotifications(): Promise<Notification[]> {
     try {
         if (!db) throw new Error("Firestore not initialized.");
         const snapshot = await db.collection('notifications').orderBy('createdAt', 'desc').get();
-        if (snapshot.empty) return [];
-
-        return snapshot.docs.map(doc => {
+        const notifications = snapshot.docs.map(doc => {
             const data = doc.data();
             return {
                 id: doc.id,
@@ -457,6 +489,7 @@ export async function getNotifications(): Promise<Notification[]> {
                 createdAt: data.createdAt.toDate().toISOString(),
             } as Notification;
         });
+        return mergeNotifications(notifications, await getLegacyNewsAsNotifications());
     } catch (error) {
         console.error("Error fetching notifications:", error);
         return [];
@@ -847,11 +880,29 @@ function newsFromDoc(doc: QueryDocumentSnapshot): NewsItem {
 export async function getNews(limitCount?: number): Promise<NewsItem[]> {
     try {
         if (!db) return [];
-        let query = db.collection('news').orderBy('date', 'desc');
-        if (limitCount) query = query.limit(limitCount);
-        const snapshot = await query.get();
-        if (snapshot.empty) return [];
-        return snapshot.docs.map(newsFromDoc);
+        const snapshot = await db.collection('news').orderBy('date', 'desc').get();
+        const legacy = snapshot.docs.map(newsFromDoc);
+        // Admin form se dali gayi nayi khabrein purane Property News
+        // (notifications) me jaati hain, unpar 'admin-news' ka nishan hota hai.
+        const tagged = await db.collection('notifications')
+            .where('source', '==', 'admin-news').get();
+        const fromNotifications: NewsItem[] = tagged.docs.map(doc => {
+            const data = doc.data();
+            const toIso = (v: any) => v?.toDate ? v.toDate().toISOString() : new Date(v).toISOString();
+            return {
+                id: doc.id,
+                title: data.title || '',
+                body: data.body || '',
+                date: toIso(data.date || data.createdAt),
+                imageUrl: data.imageUrl || undefined,
+                sourceUrl: data.sourceUrl || undefined,
+                createdAt: toIso(data.createdAt),
+                userId: data.userId,
+            };
+        });
+        const all = [...legacy, ...fromNotifications]
+            .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        return limitCount ? all.slice(0, limitCount) : all;
     } catch (error) {
         console.error("Error fetching news:", error);
         return [];
@@ -862,8 +913,23 @@ export async function getNewsItem(id: string): Promise<NewsItem | null> {
     try {
         if (!db) return null;
         const doc = await db.collection('news').doc(id).get();
-        if (!doc.exists) return null;
-        return newsFromDoc(doc as QueryDocumentSnapshot);
+        if (doc.exists) return newsFromDoc(doc as QueryDocumentSnapshot);
+        // Nayi khabrein Property News (notifications) me hoti hain.
+        const notif = await db.collection('notifications').doc(id).get();
+        if (!notif.exists) return null;
+        const data = notif.data()!;
+        if (data.source !== 'admin-news') return null;
+        const toIso = (v: any) => v?.toDate ? v.toDate().toISOString() : new Date(v).toISOString();
+        return {
+            id: notif.id,
+            title: data.title || '',
+            body: data.body || '',
+            date: toIso(data.date || data.createdAt),
+            imageUrl: data.imageUrl || undefined,
+            sourceUrl: data.sourceUrl || undefined,
+            createdAt: toIso(data.createdAt),
+            userId: data.userId,
+        };
     } catch (error) {
         console.error("Error fetching news item:", error);
         return null;
@@ -897,19 +963,26 @@ export async function addNewsAction(formData: FormData, userId: string) {
     if (!parsed.success) return { error: parsed.error.issues[0]?.message || 'Form sahi bharein.' };
     try {
         const { title, body, date, imageUrl, sourceUrl } = parsed.data;
-        await db.collection('news').add({
+        // News purane Property News (notifications) me hi jaati hai.
+        const text = [title, body, sourceUrl ? `Source: ${sourceUrl}` : '']
+            .filter(Boolean).join('\n\n');
+        await db.collection('notifications').add({
+            type: imageUrl ? 'image' : 'text',
+            content: imageUrl || text,
+            description: text,
+            source: 'admin-news',
             title,
             body,
             date: new Date(date),
             imageUrl: imageUrl || '',
             sourceUrl: sourceUrl || '',
             userId,
-            createdAt: new Date(),
+            createdAt: new Date(date),
         });
         revalidatePath('/');
-        revalidatePath('/news');
+        revalidatePath('/notifications');
         revalidatePath('/admin/news');
-        return { success: 'News website par live ho gayi!' };
+        return { success: 'News Property News me live ho gayi!' };
     } catch (error: any) {
         console.error("Error adding news:", error);
         return { error: error.message || 'News dalne me dikkat aayi.' };
@@ -925,16 +998,28 @@ export async function updateNewsAction(newsId: string, formData: FormData, userI
     if (!parsed.success) return { error: parsed.error.issues[0]?.message || 'Form sahi bharein.' };
     try {
         const { title, body, date, imageUrl, sourceUrl } = parsed.data;
-        await db.collection('news').doc(newsId).update({
-            title,
-            body,
-            date: new Date(date),
-            imageUrl: imageUrl || '',
-            sourceUrl: sourceUrl || '',
-            updatedAt: new Date(),
-        });
+        const text = [title, body, sourceUrl ? `Source: ${sourceUrl}` : '']
+            .filter(Boolean).join('\n\n');
+        const legacyRef = db.collection('news').doc(newsId);
+        if ((await legacyRef.get()).exists) {
+            await legacyRef.update({
+                title, body, date: new Date(date),
+                imageUrl: imageUrl || '', sourceUrl: sourceUrl || '',
+                updatedAt: new Date(),
+            });
+        } else {
+            await db.collection('notifications').doc(newsId).update({
+                type: imageUrl ? 'image' : 'text',
+                content: imageUrl || text,
+                description: text,
+                title, body, date: new Date(date),
+                imageUrl: imageUrl || '', sourceUrl: sourceUrl || '',
+                createdAt: new Date(date),
+                updatedAt: new Date(),
+            });
+        }
         revalidatePath('/');
-        revalidatePath('/news');
+        revalidatePath('/notifications');
         revalidatePath(`/news/${newsId}`);
         revalidatePath('/admin/news');
         return { success: 'News update ho gayi!' };
@@ -950,9 +1035,10 @@ export async function deleteNewsAction(newsId: string, userId: string) {
         return { error: "Sirf admin hi news hata sakta hai." };
     }
     try {
-        await db.collection('news').doc(newsId).delete();
+        await db.collection('news').doc(newsId).delete().catch(() => {});
+        await db.collection('notifications').doc(newsId).delete().catch(() => {});
         revalidatePath('/');
-        revalidatePath('/news');
+        revalidatePath('/notifications');
         revalidatePath('/admin/news');
         return { success: 'News hata di gayi.' };
     } catch (error: any) {
