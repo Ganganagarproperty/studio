@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
   const description = news.body.slice(0, 155).trim();
   return {
-    title: `${news.title} | Ganganagar Property Hot News`,
+    title: `${news.title} | Ganganagar Property News`,
     description,
     alternates: { canonical: `/news/${news.id}` },
     openGraph: {
@@ -38,7 +38,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="container py-12 max-w-3xl">
-      <Link href="/news" className="inline-flex items-center gap-1 text-sm font-semibold text-primary mb-6 hover:gap-2 transition-all">
+      <Link href="/notifications" className="inline-flex items-center gap-1 text-sm font-semibold text-primary mb-6 hover:gap-2 transition-all">
         <ArrowLeft className="h-4 w-4" /> Saari khabrein
       </Link>
 

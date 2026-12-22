@@ -10,7 +10,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ['/upload', 0.8, 'weekly'],
     ['/requirements', 0.8, 'weekly'],
     ['/notifications', 0.7, 'daily'],
-    ['/news', 0.8, 'daily'],
     ['/map', 0.6, 'weekly'],
     ['/terms-and-conditions', 0.3, 'yearly'],
   ];
