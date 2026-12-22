@@ -10,6 +10,8 @@ export type Property = {
   price: number;
   pricePerSqft?: number;
   priceInputMode?: 'total' | 'perSqft';
+  // true = rate public nahi dikhana, "Ask for Price" lagega (price 0 store hota hai)
+  priceOnRequest?: boolean;
   address: string;
   bedrooms: number;
   bathrooms: number;
@@ -38,6 +40,7 @@ export type UploadFormValues = {
   price: number;
   pricePerSqft?: number;
   priceInputMode: "total" | "perSqft";
+  priceOnRequest: boolean;
   isNegotiable: boolean;
   address: string;
   bedrooms: number;
@@ -60,6 +63,7 @@ export type UpdatePropertyPayload = {
   price: number;
   pricePerSqft?: number;
   priceInputMode: "total" | "perSqft";
+  priceOnRequest: boolean;
   isNegotiable: boolean;
   address: string;
   bedrooms: number;

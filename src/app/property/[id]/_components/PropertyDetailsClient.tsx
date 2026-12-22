@@ -112,17 +112,19 @@ export function PropertyDetailsClient({ property, similarProperties }: PropertyD
                                     <div className="flex items-end gap-x-2">
                                         <p className="text-3xl md:text-4xl font-bold font-headline text-accent flex items-baseline gap-x-2">
                                             <span>
-                                                {property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
+                                                {property.priceOnRequest ?
+                                                    'Ask' :
+                                                    property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
                                                     `₹${property.pricePerSqft.toLocaleString('en-IN')}` :
                                                     `₹${property.price.toLocaleString('en-IN')}`
                                                 }
                                             </span>
-                                            {property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
+                                            {!property.priceOnRequest && (property.type === 'sale' && property.priceInputMode === 'perSqft' && property.pricePerSqft ?
                                                 <span className="text-lg text-muted-foreground font-body font-normal"> / {t('sqft')}</span> :
-                                                (property.type === 'rent' && <span className="text-lg text-muted-foreground font-body font-normal"> {t('perMonth')}</span>)
+                                                (property.type === 'rent' && <span className="text-lg text-muted-foreground font-body font-normal"> {t('perMonth')}</span>))
                                             }
                                         </p>
-                                        {property.isNegotiable && (
+                                        {!property.priceOnRequest && property.isNegotiable && (
                                             <Badge variant="outline" className="text-xs mb-1">Negotiable</Badge>
                                         )}
                                     </div>

@@ -56,6 +56,7 @@ const getUploadFormSchema = (isEditMode: boolean, isPremium: boolean) => z.objec
   price: z.coerce.number().min(0, { message: "Price must be a positive number." }),
   pricePerSqft: z.coerce.number().optional(),
   priceInputMode: z.enum(["total", "perSqft"]).default('total'),
+  priceOnRequest: z.boolean().default(false),
   isNegotiable: z.boolean().default(false),
   address: z.string().min(5, { message: "Address is required." }),
   bedrooms: z.coerce.number().min(0).max(10),
@@ -86,6 +87,10 @@ const getUploadFormSchema = (isEditMode: boolean, isPremium: boolean) => z.objec
     (v) => !v || /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|instagram\.com)\//i.test(v),
     { message: 'Video link sirf YouTube ya Instagram Reel ka hona chahiye.' }
   ),
+}).superRefine((data, ctx) => {
+  if (!data.priceOnRequest && !(data.price > 0)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['price'], message: 'Price daliye, ya "Ask for Price" wala option ON kijiye.' });
+  }
 });
 
 
@@ -132,6 +137,7 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
       price: propertyToEdit?.price || 0,
       pricePerSqft: propertyToEdit?.pricePerSqft || undefined,
       priceInputMode: propertyToEdit?.priceInputMode || 'total',
+      priceOnRequest: propertyToEdit?.priceOnRequest || false,
       isNegotiable: propertyToEdit?.isNegotiable || false,
       address: propertyToEdit?.address || "",
       bedrooms: propertyToEdit?.bedrooms || 0,
@@ -155,6 +161,7 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   const area = watch("area");
   const pricePerSqft = watch("pricePerSqft");
   const currentPriceInputMode = watch("priceInputMode");
+  const priceOnRequest = watch("priceOnRequest");
   const currentAreaInputMode = watch("areaInputMode");
 
   useEffect(() => {
@@ -172,10 +179,10 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
   }, [length, width, currentAreaInputMode, setValue]);
 
   useEffect(() => {
-    if (listingType === 'sale' && currentPriceInputMode === 'perSqft' && pricePerSqft && area && pricePerSqft > 0 && area > 0) {
+    if (!priceOnRequest && listingType === 'sale' && currentPriceInputMode === 'perSqft' && pricePerSqft && area && pricePerSqft > 0 && area > 0) {
       setValue('price', pricePerSqft * area, { shouldValidate: true });
     }
-  }, [pricePerSqft, area, listingType, currentPriceInputMode, setValue]);
+  }, [pricePerSqft, area, listingType, currentPriceInputMode, priceOnRequest, setValue]);
 
   const propertyType = form.watch("propertyType");
   const showResidentialFields = [
@@ -457,6 +464,35 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
                       </FormItem>
                   )} />
                   
+                  <FormField
+                        control={form.control}
+                        name="priceOnRequest"
+                        render={({ field }) => (
+                            <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-4">
+                                <FormControl>
+                                    <Switch
+                                        checked={field.value}
+                                        onCheckedChange={(checked) => {
+                                            field.onChange(checked);
+                                            if (checked) {
+                                                setValue('price', 0, { shouldValidate: true });
+                                                setValue('pricePerSqft', undefined);
+                                            }
+                                        }}
+                                    />
+                                </FormControl>
+                                <div className="space-y-1 leading-none">
+                                    <FormLabel>
+                                        Ask for Price (rate nahi dikhana)
+                                    </FormLabel>
+                                    <FormDescription>
+                                        ON karne par site par price ki jagah sirf "Ask" dikhega. Price bharna zaroori nahi rahega.
+                                    </FormDescription>
+                                </div>
+                            </FormItem>
+                        )}
+                    />
+
                   {listingType === 'sale' ? (
                     <FormField
                       control={form.control}
@@ -480,7 +516,7 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
                                   {...field}
                                   value={field.value || ''}
                                   onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)}
-                                  disabled={currentPriceInputMode === 'perSqft'}
+                                  disabled={priceOnRequest || currentPriceInputMode === 'perSqft'}
                                 />
                               </FormControl>
                             </TabsContent>
@@ -497,6 +533,7 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
                                         {...perSqftField}
                                         value={perSqftField.value || ''}
                                         onChange={(e) => perSqftField.onChange(parseFloat(e.target.value) || undefined)}
+                                        disabled={priceOnRequest}
                                       />
                                     </FormControl>
                                     <FormMessage />
@@ -505,7 +542,7 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
                               />
                             </TabsContent>
                           </Tabs>
-                          {currentPriceInputMode === 'perSqft' && field.value > 0 && (
+                          {!priceOnRequest && currentPriceInputMode === 'perSqft' && field.value > 0 && (
                             <p className="mt-2 text-sm text-muted-foreground">
                               {t('calculatedPrice')}: <span className="font-bold text-primary">₹{field.value.toLocaleString('en-IN')}</span>
                             </p>
@@ -518,7 +555,7 @@ export function UploadForm({ propertyToEdit }: { propertyToEdit?: Property }) {
                     <FormField control={form.control} name="price" render={({ field }) => (
                       <FormItem>
                         <FormLabel>{t('priceInr')}</FormLabel>
-                        <FormControl><Input type="number" placeholder="e.g. 15000" {...field} value={field.value || ''} onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)} /></FormControl>
+                        <FormControl><Input type="number" placeholder="e.g. 15000" {...field} value={field.value || ''} onChange={(e) => field.onChange(parseFloat(e.target.value) || undefined)} disabled={priceOnRequest} /></FormControl>
                         <FormMessage />
                       </FormItem>
                     )} />

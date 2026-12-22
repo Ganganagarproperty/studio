@@ -26,7 +26,7 @@ export async function generateMetadata(
   }
 
   const previousImages = (await parent).openGraph?.images || []
-  const description = `View details for ${property.title}, a ${property.propertyType} for ${property.type} in ${property.address}. Price: ₹${property.price.toLocaleString('en-IN')}.`;
+  const description = `View details for ${property.title}, a ${property.propertyType} for ${property.type} in ${property.address}. ${property.priceOnRequest ? 'Price: Ask.' : `Price: ₹${property.price.toLocaleString('en-IN')}.`}`;
  
   return {
     title: `${property.title} | Ganganagar Property`,

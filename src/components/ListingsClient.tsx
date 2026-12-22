@@ -118,7 +118,7 @@ export const ListingsClient: FC<ListingsClientProps> = ({
       const searchMatch = searchQuery.toLowerCase() === '' || property.title.toLowerCase().includes(searchQuery.toLowerCase()) || property.address.toLowerCase().includes(searchQuery.toLowerCase());
       const listingTypeMatch = listingType === 'all' || property.type === listingType;
       const propertyTypeMatch = propertyType === 'all' || property.propertyType === propertyType;
-      const priceMatch = priceRange === 'any' || (property.price >= parseInt(priceRange.split('-')[0]) && property.price <= parseInt(priceRange.split('-')[1]));
+      const priceMatch = priceRange === 'any' || (!property.priceOnRequest && property.price >= parseInt(priceRange.split('-')[0]) && property.price <= parseInt(priceRange.split('-')[1]));
       const bedroomsMatch = bedrooms === 'any' || property.bedrooms >= parseInt(bedrooms, 10);
       const hotDealMatch = !isHotDeal || property.isHotDeal;
       return searchMatch && listingTypeMatch && propertyTypeMatch && priceMatch && bedroomsMatch && hotDealMatch;
@@ -126,10 +126,11 @@ export const ListingsClient: FC<ListingsClientProps> = ({
 
     switch (sortBy) {
       case 'price-asc':
-        filtered.sort((a, b) => a.price - b.price);
+        // Ask for Price wali listings hamesha aakhir me
+        filtered.sort((a, b) => (a.priceOnRequest ? 1 : 0) - (b.priceOnRequest ? 1 : 0) || a.price - b.price);
         break;
       case 'price-desc':
-        filtered.sort((a, b) => b.price - a.price);
+        filtered.sort((a, b) => (a.priceOnRequest ? 1 : 0) - (b.priceOnRequest ? 1 : 0) || b.price - a.price);
         break;
       case 'newest':
       default:

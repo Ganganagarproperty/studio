@@ -11,6 +11,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
 import { getPropertyImages } from '@/lib/property-image';
+import { ASK_PRICE_LABEL, isAskPrice } from '@/lib/price';
 
 interface PropertyCardProps {
   property: Property;
@@ -99,7 +100,8 @@ export function PropertyCard({ property, aspectRatio = 'aspect-[16/10]', sharedI
     }
   };
 
-  const isPerSqft = property.type === 'sale' && property.priceInputMode === 'perSqft' && !!property.pricePerSqft;
+  const askPrice = isAskPrice(property);
+  const isPerSqft = !askPrice && property.type === 'sale' && property.priceInputMode === 'perSqft' && !!property.pricePerSqft;
   const pricePerSqft = isPerSqft
     ? property.pricePerSqft
     : property.type === 'sale' && property.price > 0 && property.area > 0
@@ -173,7 +175,9 @@ export function PropertyCard({ property, aspectRatio = 'aspect-[16/10]', sharedI
         <div className="p-4 flex flex-col flex-grow">
           <div className="flex flex-wrap items-baseline gap-x-2">
             <p className="text-2xl sm:text-3xl font-bold font-headline text-primary">
-              {isPerSqft
+              {askPrice
+                ? ASK_PRICE_LABEL
+                : isPerSqft
                 ? `₹${property.pricePerSqft!.toLocaleString('en-IN')}`
                 : property.type === 'rent'
                   ? `₹${property.price.toLocaleString('en-IN')}`
@@ -182,7 +186,7 @@ export function PropertyCard({ property, aspectRatio = 'aspect-[16/10]', sharedI
             {isPerSqft && (
               <span className="text-sm text-muted-foreground">/ {t('sqft')}</span>
             )}
-            {property.type === 'rent' && (
+            {!askPrice && property.type === 'rent' && (
               <span className="text-sm text-muted-foreground">{t('perMonth')}</span>
             )}
             {!isPerSqft && pricePerSqft && (
