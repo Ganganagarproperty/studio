@@ -413,7 +413,7 @@ const QuickLinksSection: FC = () => {
     );
 };
 
-const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property[]; sectionClassName?: string }> = ({ title, properties, sectionClassName }) => {
+const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property[]; sectionClassName?: string; serverSharedImages?: string[] }> = ({ title, properties, sectionClassName, serverSharedImages }) => {
   const plugin = useRef(Autoplay({ delay: 3000, stopOnInteraction: true }));
   if (properties.length === 0) return null;
   return (
@@ -558,8 +558,8 @@ export function HomeClient({ initialProperties, recentNotifications, initialNewL
       {recentNotifications.length > 0 && <NotificationMarquee notifications={recentNotifications} />}
       <NewLaunchesCarousel launches={initialNewLaunches} />
       <QuickLinksSection />
-      <ListingsCarouselSection title={saleTitle} properties={newForSale} sectionClassName="bg-card" />
-      <ListingsCarouselSection title={rentTitle} properties={newForRent} sectionClassName="bg-background" />
+      <ListingsCarouselSection title={saleTitle} properties={newForSale} sectionClassName="bg-card" serverSharedImages={serverSharedImages} />
+      <ListingsCarouselSection title={rentTitle} properties={newForRent} sectionClassName="bg-background" serverSharedImages={serverSharedImages} />
       <HotNewsSection news={latestNews} />
       <PropertyVideosSection properties={initialProperties} />
       <TeamSection />
