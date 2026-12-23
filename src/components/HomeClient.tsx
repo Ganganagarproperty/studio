@@ -116,7 +116,7 @@ const TeamSection: FC = () => {
     {
       name: 'Deepak Aggarwal',
       role: 'Property Consultant, Ganganagar Property (Black Brokers)',
-      photo: '/deepak-aggarwal.jpg',
+      photo: '/deepak-aggarwal-card.jpg',
       phone: '+91 94148 76196',
       tel: 'tel:+919414876196',
       whatsapp: 'https://wa.me/919414876196',
