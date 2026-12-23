@@ -85,7 +85,7 @@ const HeroHeadlineSection: FC = () => {
           <p className="text-primary font-bold tracking-widest text-[11px] sm:text-xs mb-3">MEET YOUR PROPERTY PARTNERS</p>
           <div className="flex items-start justify-center gap-8 sm:gap-12">
             {[
-              { name: 'Deepak Aggarwal', photo: '/deepak-aggarwal.jpg' },
+              { name: 'Deepak Aggarwal', photo: '/deepak-aggarwal-round.jpg' },
               { name: 'Rekha Saxena', photo: '/rekha-saxena.jpg' },
             ].map((partner) => (
               <div key={partner.name} className="flex flex-col items-center">
