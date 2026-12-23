@@ -465,6 +465,24 @@ async function getLegacyNewsAsNotifications(): Promise<Notification[]> {
     }
 }
 
+
+// Firestore doc ko saaf Notification banao. Admin-news khabron me date/
+// updatedAt Timestamp hote hain — ...data spread karne se wo Timestamp
+// object server se client component ko jaata tha aur /notifications page
+// "Application error" par crash ho jata tha. Sirf plain fields bhejo.
+function notificationFromDoc(doc: QueryDocumentSnapshot): Notification {
+    const data = doc.data();
+    const toIso = (v: any) => v?.toDate ? v.toDate().toISOString() : new Date(v || Date.now()).toISOString();
+    return {
+        id: doc.id,
+        type: data.type || 'text',
+        content: data.content || '',
+        description: data.description || '',
+        createdAt: toIso(data.createdAt),
+        userId: data.userId || '',
+    };
+}
+
 function mergeNotifications(notifications: Notification[], legacy: Notification[]): Notification[] {
     const seen = new Set(notifications.map(n => n.id));
     return [...notifications, ...legacy.filter(n => !seen.has(n.id))]
@@ -485,14 +503,7 @@ export async function getRecentNotifications(): Promise<Notification[]> {
             .orderBy('createdAt', 'desc')
             .get();
             
-        const notifications = snapshot.docs.map(doc => {
-            const data = doc.data();
-            return {
-                id: doc.id,
-                ...data,
-                createdAt: data.createdAt.toDate().toISOString(),
-            } as Notification;
-        });
+        const notifications = snapshot.docs.map(doc => notificationFromDoc(doc as QueryDocumentSnapshot));
         const legacy = (await getLegacyNewsAsNotifications())
             .filter(n => new Date(n.createdAt) >= twoDaysAgo);
         return mergeNotifications(notifications, legacy);
@@ -506,14 +517,7 @@ export async function getNotifications(): Promise<Notification[]> {
     try {
         if (!db) throw new Error("Firestore not initialized.");
         const snapshot = await db.collection('notifications').orderBy('createdAt', 'desc').get();
-        const notifications = snapshot.docs.map(doc => {
-            const data = doc.data();
-            return {
-                id: doc.id,
-                ...data,
-                createdAt: data.createdAt.toDate().toISOString(),
-            } as Notification;
-        });
+        const notifications = snapshot.docs.map(doc => notificationFromDoc(doc as QueryDocumentSnapshot));
         return mergeNotifications(notifications, await getLegacyNewsAsNotifications());
     } catch (error) {
         console.error("Error fetching notifications:", error);
@@ -581,11 +585,7 @@ export async function editNotificationAction(notificationId: string, newContent:
         revalidatePath('/notifications');
         return {
             success: 'News item updated.',
-            notification: {
-                id: updatedDoc.id,
-                ...data,
-                createdAt: data.createdAt.toDate().toISOString(),
-            } as Notification
+            notification: notificationFromDoc(updatedDoc as QueryDocumentSnapshot)
         };
     } catch (error: any) {
         return { error: error.message || 'Failed to update news item.' };
