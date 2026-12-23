@@ -6,13 +6,14 @@ import type { Property, Notification, MapData, UpdatePropertyPayload, NewLaunch,
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { DocumentData, QueryDocumentSnapshot } from 'firebase-admin/firestore';
+import { sharedImageKeys } from './property-image';
 
 const PREMIUM_USERS = ['+919414876196', '+918290776196'];
 const FREE_LISTING_LIMIT = 3;
 
 // --- PROPERTY ACTIONS ---
 
-export async function getProperties(limit?: number, lastVisible?: string | null): Promise<{ properties: Property[], lastVisible: string | null }> {
+export async function getProperties(limit?: number, lastVisible?: string | null): Promise<{ properties: Property[], lastVisible: string | null, sharedImages: string[] }> {
   try {
     if (!db) throw new Error("Firestore not initialized.");
     
@@ -51,10 +52,12 @@ export async function getProperties(limit?: number, lastVisible?: string | null)
     }
 
 
-    return { properties: paginatedProperties, lastVisible: newLastVisible };
+    // Card/logo photo ki pehchan saari listings par gin kar bhejo — client
+    // ke paas sirf ek page (12) hota hai, waha ginne se card photo choot jati thi.
+    return { properties: paginatedProperties, lastVisible: newLastVisible, sharedImages: [...sharedImageKeys(approvedProperties)] };
   } catch (error) {
     console.error("Error fetching properties from Firestore:", error);
-    return { properties: [], lastVisible: null };
+    return { properties: [], lastVisible: null, sharedImages: [] };
   }
 }
 
@@ -450,9 +453,14 @@ function newsItemToNotification(item: NewsItem): Notification {
 async function getLegacyNewsAsNotifications(): Promise<Notification[]> {
     if (!db) return [];
     try {
-        const snapshot = await db.collection('news').orderBy('date', 'desc').get();
-        return snapshot.docs.map(doc => newsItemToNotification(newsFromDoc(doc as QueryDocumentSnapshot)));
-    } catch {
+        // orderBy('date') nahi: date field na ho/type alag ho to Firestore
+        // doc chhod deta hai aur khabar gayab ho jati thi. Sort code me karo.
+        const snapshot = await db.collection('news').get();
+        return snapshot.docs
+            .map(doc => newsItemToNotification(newsFromDoc(doc as QueryDocumentSnapshot)))
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    } catch (error) {
+        console.error('Error fetching legacy news:', error);
         return [];
     }
 }
@@ -897,7 +905,7 @@ function newsFromDoc(doc: QueryDocumentSnapshot): NewsItem {
 export async function getNews(limitCount?: number): Promise<NewsItem[]> {
     try {
         if (!db) return [];
-        const snapshot = await db.collection('news').orderBy('date', 'desc').get();
+        const snapshot = await db.collection('news').get();
         const legacy = snapshot.docs.map(newsFromDoc);
         // Admin form se dali gayi nayi khabrein purane Property News
         // (notifications) me jaati hain, unpar 'admin-news' ka nishan hota hai.

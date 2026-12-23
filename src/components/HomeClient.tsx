@@ -34,6 +34,7 @@ interface HomeClientProps {
   recentNotifications: Notification[];
   initialNewLaunches: NewLaunch[];
   latestNews: NewsItem[];
+  sharedImages?: string[];
 }
 
 
@@ -431,7 +432,7 @@ const ListingsCarouselSection: FC<{ title: React.ReactNode; properties: Property
           <CarouselContent className="-ml-4">
             {properties.map((property) => (
               <CarouselItem key={property.id} className="pl-4 basis-full xs:basis-[85%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
-                <PropertyCard property={property} sharedImages={sharedImageKeys(properties)} />
+                <PropertyCard property={property} sharedImages={new Set([...(serverSharedImages || []), ...sharedImageKeys(properties)])} />
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -520,7 +521,7 @@ const HotNewsSection: FC<{ news: NewsItem[] }> = ({ news }) => {
   );
 };
 
-export function HomeClient({ initialProperties, recentNotifications, initialNewLaunches, latestNews }: HomeClientProps) {
+export function HomeClient({ initialProperties, recentNotifications, initialNewLaunches, latestNews, sharedImages: serverSharedImages }: HomeClientProps) {
   const { t } = useTranslation();
 
   const heroProperties = useMemo(() => 

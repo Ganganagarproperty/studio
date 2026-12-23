@@ -17,7 +17,7 @@ const PAGE_SIZE = 12;
 
 export default async function ListingsPage() {
   // Fetch both properties and new launches
-  const { properties: initialProperties, lastVisible } = await getProperties(PAGE_SIZE);
+  const { properties: initialProperties, lastVisible, sharedImages } = await getProperties(PAGE_SIZE);
   const newLaunches = await getNewLaunches();
   
   // Ensure uniqueness to prevent React keying issues.
@@ -30,6 +30,7 @@ export default async function ListingsPage() {
         initialNewLaunches={newLaunches}
         initialLastVisible={lastVisible} // lastVisible is now a string (ID) or null
         pageSize={PAGE_SIZE}
+        initialSharedImages={sharedImages}
       />
     </Suspense>
   );

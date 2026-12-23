@@ -40,12 +40,25 @@ export function imageKey(url: string): string {
 // photo nahi ho sakti — visiting card/logo hi hota hai (AMBIKA CITY PLOT
 // jaisi listings par yahi card photo lagi thi, naam se pehchan nahi hui).
 export function sharedImageKeys(properties: Property[]): Set<string> {
-  const counts = new Map<string, number>();
+  const seen = new Map<string, { count: number; types: Set<string>; titles: Set<string> }>();
   for (const property of properties) {
     const keys = new Set((property.images || []).map(imageKey));
-    keys.forEach((k) => counts.set(k, (counts.get(k) || 0) + 1));
+    keys.forEach((k) => {
+      const entry = seen.get(k) || { count: 0, types: new Set<string>(), titles: new Set<string>() };
+      entry.count += 1;
+      entry.types.add((property.propertyType || '').toLowerCase());
+      entry.titles.add((property.title || '').toLowerCase().trim());
+      seen.set(k, entry);
+    });
   }
-  return new Set([...counts.entries()].filter(([, n]) => n >= 3).map(([k]) => k));
+  // 3+ listings me dohraayi photo = card/logo. Sirf 2 me ho lekin alag
+  // type/title ki listings me ho (jaise plot aur shop dono par wahi card),
+  // to bhi placeholder hai — asli photo ek hi property ki hoti hai.
+  return new Set(
+    [...seen.entries()]
+      .filter(([, e]) => e.count >= 3 || (e.count === 2 && (e.types.size > 1 || e.titles.size > 1)))
+      .map(([k]) => k)
+  );
 }
 
 // Asli photos hi rakho; ek bhi asli photo na ho to category illustration.
