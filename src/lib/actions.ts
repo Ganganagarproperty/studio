@@ -715,19 +715,29 @@ export async function deleteMapAction(mapId: string, userId: string) {
 }
 
 // --- NEW LAUNCH ACTIONS ---
+// Removed project (Deepak, 25 Dec 2026): H G Eaton Plaza must not show on site.
+const REMOVED_NEW_LAUNCH_IDS = ['dSTUqKBE4IA8boaGjqGF'];
+function isRemovedNewLaunch(id: string, title?: unknown): boolean {
+    if (REMOVED_NEW_LAUNCH_IDS.includes(id)) return true;
+    const t = String(title || '').toUpperCase();
+    return t.includes('EATON') || t.includes('ELTON');
+}
+
 export async function getNewLaunches(): Promise<NewLaunch[]> {
     if (!db) return [];
     try {
         const snapshot = await db.collection('new_launches').orderBy('createdAt', 'desc').get();
         if (snapshot.empty) return [];
-        return snapshot.docs.map(doc => {
-            const data = doc.data();
-            return {
-                id: doc.id,
-                ...data,
-                createdAt: data.createdAt.toDate().toISOString(),
-            } as NewLaunch;
-        });
+        return snapshot.docs
+            .filter(doc => !isRemovedNewLaunch(doc.id, doc.data().title))
+            .map(doc => {
+                const data = doc.data();
+                return {
+                    id: doc.id,
+                    ...data,
+                    createdAt: data.createdAt.toDate().toISOString(),
+                } as NewLaunch;
+            });
     } catch (error) {
         console.error("Error fetching new launches:", error);
         return [];
@@ -736,11 +746,13 @@ export async function getNewLaunches(): Promise<NewLaunch[]> {
 
 export async function getNewLaunch(id: string): Promise<NewLaunch | null> {
     if (!db) return null;
+    if (isRemovedNewLaunch(id)) return null;
     try {
         const doc = await db.collection('new_launches').doc(id).get();
         if (!doc.exists) return null;
 
         const data = doc.data()!;
+        if (isRemovedNewLaunch(doc.id, data.title)) return null;
         return {
             id: doc.id,
             ...data,
