@@ -175,33 +175,10 @@ const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
     api.on("select", () => setCurrent(api.selectedScrollSnap()));
   }, [api]);
 
-  if (properties.length === 0) {
-    return (
-      <section className="relative h-[50vh] md:h-[60vh] min-h-[350px] w-full flex items-center justify-center text-center text-white overflow-hidden">
-        <Image
-          src="https://placehold.co/1920x1080.png"
-          alt="Modern buildings"
-          fill
-          priority
-          className="object-cover"
-          data-ai-hint="modern city skyline"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-black/60" />
-        <div className="relative z-10 container flex flex-col items-center px-4">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-headline mb-4 text-glow animate-fade-in-down">
-            {t('findYourDreamProperty')}
-          </h2>
-          <p className="text-base sm:text-lg md:text-xl text-neutral-200 mb-8 max-w-3xl animate-fade-in-up">
-            {t('discoverFineSelection')}
-          </p>
-          <div className="w-full max-w-2xl mt-4">
-            <HeroSearchForm large />
-          </div>
-        </div>
-      </section>
-    );
-  }
+  // No hot-deal properties: render nothing. The slogan/search already
+  // appear once in HeroHeadlineSection above; repeating them here made
+  // the homepage show the same slogan twice (Deepak, 28 Dec 2026).
+  if (properties.length === 0) return null;
 
   return (
     <section className="relative w-full h-[50vh] md:h-[60vh] min-h-[350px] overflow-hidden bg-background">
