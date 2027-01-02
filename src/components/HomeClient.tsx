@@ -16,10 +16,9 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-import { Search, Award, KeyRound, ArrowRight, Flame, Tag, BedDouble, Bath, Maximize, Upload, Building, Home as HomeIcon, LandPlot, Store, FileText } from 'lucide-react';
+import { Search, KeyRound, ArrowRight, Flame, Tag, BedDouble, Bath, Maximize, Upload, Building, Home as HomeIcon, LandPlot, Store, FileText } from 'lucide-react';
 import type { Property, Notification, NewLaunch, NewsItem } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { Badge } from './ui/badge';
 import { useTranslation } from '@/hooks/use-translation';
 import { NotificationMarquee } from './NotificationMarquee';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -162,108 +161,6 @@ const TeamSection: FC = () => {
     </section>
   );
 };
-
-const HeroCarousel: FC<{ properties: Property[] }> = ({ properties }) => {
-  const plugin = useRef(Autoplay({ delay: 5000, stopOnInteraction: true }));
-  const [api, setApi] = useState<CarouselApi>();
-  const [current, setCurrent] = useState(0);
-  const { t } = useTranslation();
-
-  useEffect(() => {
-    if (!api) return;
-    setCurrent(api.selectedScrollSnap());
-    api.on("select", () => setCurrent(api.selectedScrollSnap()));
-  }, [api]);
-
-  if (properties.length === 0) {
-    return (
-      <section className="relative h-[50vh] md:h-[60vh] min-h-[350px] w-full flex items-center justify-center text-center text-white overflow-hidden">
-        <Image
-          src="https://placehold.co/1920x1080.png"
-          alt="Modern buildings"
-          fill
-          priority
-          className="object-cover"
-          data-ai-hint="modern city skyline"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-black/60" />
-        <div className="relative z-10 container flex flex-col items-center px-4">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold font-headline mb-4 text-glow animate-fade-in-down">
-            {t('findYourDreamProperty')}
-          </h2>
-          <p className="text-base sm:text-lg md:text-xl text-neutral-200 mb-8 max-w-3xl animate-fade-in-up">
-            {t('discoverFineSelection')}
-          </p>
-          <div className="w-full max-w-2xl mt-4">
-            <HeroSearchForm large />
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="relative w-full h-[50vh] md:h-[60vh] min-h-[350px] overflow-hidden bg-background">
-      <Carousel
-        setApi={setApi}
-        plugins={[plugin.current]}
-        className="w-full h-full"
-        onMouseEnter={plugin.current.stop}
-        onMouseLeave={plugin.current.reset}
-        opts={{ align: "center", loop: true }}
-      >
-        <CarouselContent className="-ml-0 h-full">
-          {properties.map((property, index) => (
-            <CarouselItem key={property.id} className="pl-0 basis-full sm:basis-5/6 md:basis-4/5 lg:basis-3/4 xl:basis-2/3">
-              <div className={cn(
-                "transition-all duration-500 ease-in-out h-full p-2",
-                index === current ? "opacity-100 scale-100" : "opacity-40 scale-90"
-              )}>
-                <Link href={`/property/${property.id}`} className="block h-full w-full relative group rounded-xl overflow-hidden shadow-lg border">
-                  <Image
-                    src={property.images[0]}
-                    alt={property.title}
-                    fill
-                    priority={index < 2} // Prioritize only the first couple of images
-                    className="object-cover"
-                    data-ai-hint="house luxury"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 80vw, 66vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-                  <div className="relative z-10 h-full flex flex-col justify-end items-start text-white p-4 sm:p-6 md:p-8">
-                    <Badge variant="default" className="text-sm sm:text-base font-bold mb-3 shadow-lg accent-glow py-1 px-2 sm:px-3 border-2 border-white/50 bg-primary hover:bg-primary/90">
-                      <Award className="mr-2 h-5 w-5" />
-                      {t('hotDeal')}
-                    </Badge>
-                    <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold font-headline mb-1 text-glow">
-                      {property.title}
-                    </h2>
-                    <p className="text-sm sm:text-base text-neutral-200 mb-2 max-w-2xl">
-                      {property.address}
-                    </p>
-                    <p className="text-xl sm:text-2xl md:text-3xl font-bold font-headline text-accent mb-4">
-                      {property.priceOnRequest ? 'Ask' : <>₹{property.price.toLocaleString('en-IN')}
-                      {property.type === 'rent' && <span className="text-sm sm:text-base text-neutral-300 font-body font-normal"> / {t('rent')}</span>}</>}
-                    </p>
-                    <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <Button size="icon" className="rounded-full pointer-events-none">
-                        <ArrowRight className="h-5 w-5" />
-                      </Button>
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <CarouselPrevious className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:inline-flex" />
-        <CarouselNext className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 h-10 w-10 md:h-12 md:w-12 bg-black/30 hover:bg-black/60 text-white border-0 backdrop-blur-sm hidden md:inline-flex" />
-      </Carousel>
-    </section>
-  );
-};
-
 
 const NewLaunchesCarousel: FC<{ launches: NewLaunch[] }> = ({ launches }) => {
   const plugin = useRef(Autoplay({ delay: 4000, stopOnInteraction: true }));
@@ -524,14 +421,6 @@ const HotNewsSection: FC<{ news: NewsItem[] }> = ({ news }) => {
 export function HomeClient({ initialProperties, recentNotifications, initialNewLaunches, latestNews, sharedImages: serverSharedImages }: HomeClientProps) {
   const { t } = useTranslation();
 
-  const heroProperties = useMemo(() => 
-    initialProperties
-      .filter(p => p.isHotDeal)
-      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
-      .slice(0, 5), 
-    [initialProperties]
-  );
-  
   const newForSale = useMemo(() =>
     initialProperties
       .filter(p => p.type === 'sale')
@@ -554,7 +443,6 @@ export function HomeClient({ initialProperties, recentNotifications, initialNewL
   return (
     <div className="flex flex-col">
       <HeroHeadlineSection />
-      <HeroCarousel properties={heroProperties} />
       {recentNotifications.length > 0 && <NotificationMarquee notifications={recentNotifications} />}
       <NewLaunchesCarousel launches={initialNewLaunches} />
       <QuickLinksSection />
